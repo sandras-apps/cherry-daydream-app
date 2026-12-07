@@ -105,7 +105,9 @@ header .date{color:var(--soft);font-size:.875rem;margin:4px 0 0}
 <section id="p-home"></section>
 
 <style>
-.top{display:flex;align-items:center;gap:8px;margin:8px 0 10px}
+.top{display:flex;align-items:center;gap:10px;margin:8px 0 10px}
+section:not(#p-home)>.top:first-child,#p-cal>.mhead:first-child{padding-top:calc(26px + env(safe-area-inset-top,0px));margin-bottom:22px}
+section:not(#p-home)>.top:first-child h2{line-height:1.1}
 .top h2{font-size:1.9rem;color:var(--accent);flex:1;overflow-wrap:anywhere}
 .ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
 .ib svg{width:20px;height:20px}
