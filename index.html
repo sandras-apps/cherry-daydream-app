@@ -230,6 +230,7 @@ ul.items{list-style:none;margin:0;padding:0}
 .tourc{text-align:center}.tic{width:64px;height:64px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:var(--blush);color:var(--accent)}.tic svg{width:32px;height:32px}
 .tdots{display:flex;gap:6px;justify-content:center}.tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.tdots i.on{background:var(--accent);width:20px;border-radius:4px}
 #tour{z-index:9}
+.padd input[type=date]{flex:0 0 auto;width:auto;min-width:0}.padd [name=text]{flex:1 1 110px}.padd [name=note]{flex:2 1 160px}.padd{flex-wrap:wrap;margin-bottom:12px}
 .pform{display:grid;gap:10px;margin-bottom:12px}.pform label{display:grid;gap:6px;font-weight:700;font-size:.85rem;color:var(--soft)}.pform .field{width:100%;box-sizing:border-box}.pform textarea,.ncard,.pnote p{font:inherit}
 .pgrp{margin-bottom:10px;padding:0}.pgrp summary{display:flex;align-items:baseline;gap:8px;padding:14px 16px;cursor:pointer;list-style:none}.pgrp summary::-webkit-details-marker{display:none}
 .pgrp summary b{flex:1;font-size:1.05rem;color:var(--accent)}.pgrp summary small{color:var(--soft)}
@@ -484,9 +485,7 @@ function rPeople(l){const groups={};for(const i of l.items){const k=(i.text||'')
  const last=g=>g.its.reduce((m,i)=>(i.when||'')>m?i.when:m,'');const gs=Object.values(groups).sort((a,b)=>last(b).localeCompare(last(a))||a.name.localeCompare(b.name));
  const names=gs.map(g=>g.name);
  $('p-list').innerHTML=`<div class="top">${back('home')}<h2>${esc(l.name)}</h2><button class="ib" data-act="editlist" aria-label="List settings">${ic('pen')}</button></div>
- <form class="card pform" id="listf"><label>Name<input class="field" name="text" list="pnames" required autocomplete="off" placeholder="Who"></label><datalist id="pnames">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
- <label>When<input class="field" type="date" name="when" value="${TODAY()}"></label>
- <label>What they told you<textarea class="field" name="note" rows="3" required placeholder="Something worth remembering"></textarea></label><button class="go">Save note</button></form>
+ <form class="addf padd" id="listf"><input name="text" list="pnames" required autocomplete="off" placeholder="Name" aria-label="Name"><datalist id="pnames">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><input type="date" name="when" value="${TODAY()}" aria-label="When"><input name="note" required autocomplete="off" placeholder="What they told you" aria-label="What they told you"><button class="go" aria-label="Add">+</button></form>
  ${gs.length?gs.map(g=>`<details class="card pgrp" open><summary><b>${esc(g.name)}</b><small>${g.its.length} note${g.its.length===1?'':'s'}</small></summary>
   ${g.its.slice().sort((a,b)=>(b.when||'').localeCompare(a.when||'')).map(i=>`<div class="pnote"><div style="flex:1;min-width:0"><small>${i.when?longDate(i.when):'No date'}</small><p>${esc(i.note||'')}</p></div>${editBtn('data-iedit',i.id)}</div>`).join('')}</details>`).join('')
   :emptyNice('heart','The interview, the coffee order, the birthday: little things people tell you.','Add the first one')}`}
