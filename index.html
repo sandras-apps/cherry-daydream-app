@@ -75,6 +75,7 @@ header .date{color:var(--soft);font-size:.875rem;margin:4px 0 0}
 
 <style>
 .grid{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 6px;margin:14px -8px}
+.grid.packed{display:block;position:relative;margin:14px 0}.grid.packed .bub{position:absolute;margin:0;transform:rotate(var(--rot))}.grid.packed .bub:active{transform:rotate(var(--rot)) scale(.95)}
 .dotb{width:var(--d);height:var(--d);border-radius:50%;flex:none;transform:translateY(var(--dy,0));background:radial-gradient(circle at 35% 30%,#fff8,transparent 45%),color-mix(in srgb,var(--c) 45%,var(--card));box-shadow:0 4px 8px -4px color-mix(in srgb,var(--c) 70%,transparent)}
 [data-skin=dark] .dotb{background:radial-gradient(circle at 35% 30%,#fff6,transparent 40%),#efe2d0;box-shadow:0 3px 6px -2px #000}
 .bub{position:relative;border:0;color:var(--ink);width:var(--w);aspect-ratio:var(--ar,1);border-radius:var(--br);transform:rotate(var(--rot)) translateY(var(--dy,0));margin:4px 2px;
@@ -456,7 +457,16 @@ function rHome(){const t=TODAY(),hd=S.habits.filter(h=>h.days[t]).length,td=S.to
  <button class="bub s6" data-go="recipes" style="--c:${COLORS[1]}">${ic('cook')}<b>Recipes</b><small>${S.recipes.length} saved</small></button>
  ${S.lists.map((l,i)=>`<button class="bub s${[3,1,5,0,4,7,2,6][i%8]}" data-open="${l.id}" style="--c:${esc(l.color)}">${deco()}${ic(l.icon)}<b>${esc(l.name)}</b><small>${esc(prog(l))}</small></button>`).join('')}
  <button class="bub add s${(S.lists.length+3)%8}" data-act="newlist" style="--c:var(--accent)">${ic('plus')}<b>New list</b></button>`;
- $('p-home').innerHTML='<div class="grid">'+html+'</div>'}
+ $('p-home').innerHTML='<div class="grid" id="bgrid">'+html+'</div>';requestAnimationFrame(packBubbles)}
+/* organic packing: each bubble drops into the highest free spot, with an even gap and a gentle sideways drift */
+function packBubbles(){const g=$('bgrid');if(!g||!g.offsetWidth)return;const W=g.offsetWidth,GAP=14,bs=[...g.children],placed=[];
+ const ds=bs.map(b=>b.offsetWidth);g.classList.add('packed');
+ bs.forEach((b,i)=>{const d=ds[i],r=d/2,bias=[.15,.55,.85,.35,.7,.1,.5,.9][i%8];let best=null;
+  for(let y=r;y<4000&&!best;y+=5){const xs=[];for(let x=r;x<=W-r;x+=5)xs.push(x);xs.sort((a,c)=>Math.abs(a-(r+bias*(W-d)))-Math.abs(c-(r+bias*(W-d))));
+   for(const x of xs){if(placed.every(p=>Math.hypot(p.x-x,p.y-y)>=p.r+r+GAP)){best={x,y,r};break}}}
+  placed.push(best);b.style.left=(best.x-r)+'px';b.style.top=(best.y-r)+'px'});
+ g.style.height=Math.max(...placed.map(p=>p.y+p.r))+40+'px'}
+addEventListener('resize',()=>{if(page==='home')packBubbles()});
 
 /* ---------- lists ---------- */
 const grip=()=>`<span class="grip" data-grip aria-label="Drag to reorder" title="Drag to reorder">${ic('grip')}</span>`;
