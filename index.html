@@ -696,9 +696,12 @@ async function enter(user){if(!user)return;const fresh1=localStorage.getItem('cd
  UID=user.id;UEMAIL=user.email||'';ref={set:o=>sb.from('app_state').upsert({user_id:UID,json:o.json,updated:o.updated}).then(r=>{if(r.error)throw r.error})};
  $('auth').classList.remove('open');await pull(fresh1);render();if(!S.tourDone)setTimeout(showTour,400)}
 async function signOut(){try{await sb.auth.signOut()}catch(e){}try{localStorage.removeItem(K2);localStorage.removeItem('cd-owner')}catch(e){}location.reload()}
-async function startGH(){const hashType=(location.hash.match(/type=(invite|recovery|signup|magiclink)/)||[])[1];authShow('wait');
+async function startGH(){const hashType=(location.hash.match(/type=(invite|recovery|signup|magiclink)/)||[])[1];
+ const hp=new URLSearchParams(location.hash.slice(1)+'&'+location.search.slice(1)),herr=hp.get('error_code')||hp.get('error');
+ authShow('wait');
  try{if(!window.supabase)await new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/supabase.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});
   sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
+  if(herr){history.replaceState(null,'',location.pathname);authShow('forgot',/expired|otp/i.test(herr+' '+(hp.get('error_description')||''))?'This link has expired or was already opened. Links work only once. Type your email to get a fresh one.':'That link did not work. Type your email to get a fresh one.');return}
   sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY')authShow('setpw')});
   const {data:{session}}=await sb.auth.getSession();
   if(session&&(hashType==='invite'||hashType==='recovery'))authShow('setpw');else if(session)await enter(session.user);else{history.replaceState(null,'',location.pathname);authShow('login')}
