@@ -2,7 +2,7 @@
 <html lang="en" data-skin="coquette">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#a8323e">
 <title>Cherry Daydream</title>
 <link rel="manifest" href="manifest.json">
@@ -74,7 +74,8 @@ header .date{color:var(--soft);font-size:.875rem;margin:4px 0 0}
 </header>
 
 <style>
-html{scrollbar-gutter:stable;overscroll-behavior-y:none}body{overscroll-behavior-y:none}
+html{scrollbar-gutter:stable;overscroll-behavior-y:none;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{max-width:100%;overflow-x:hidden;overflow-x:clip}body{overscroll-behavior-y:none}
+img,svg,video,canvas,select,input,textarea{max-width:100%}.top h2{min-width:0;overflow-wrap:anywhere}
 .grid{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 6px;margin:14px -8px}
 .grid.packed{display:block;position:relative;margin:14px 0}.grid.packed .bub{position:absolute;margin:0;transform:rotate(var(--rot))}.grid.packed .bub:active{transform:rotate(var(--rot)) scale(.95)}
 .dotb{width:var(--d);height:var(--d);border-radius:50%;flex:none;transform:translateY(var(--dy,0));background:radial-gradient(circle at 35% 30%,#fff8,transparent 45%),color-mix(in srgb,var(--c) 45%,var(--card));box-shadow:0 4px 8px -4px color-mix(in srgb,var(--c) 70%,transparent)}
@@ -220,8 +221,10 @@ ul.items{list-style:none;margin:0;padding:0}
 <section id="p-boards"></section><section id="p-board"></section>
 <style>
 #alerts:empty{display:none}
-.go.danger{background:transparent;color:#b4453f;box-shadow:inset 0 0 0 2px #b4453f}
-[data-skin=dark] .go.danger{color:#e07a74;box-shadow:inset 0 0 0 2px #e07a74}
+.go.danger{background:none;color:#b4453f;box-shadow:none;min-height:40px;font-size:.86rem;font-weight:700;opacity:.8;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}.go.danger:hover{opacity:1}
+.go.yes{background:#b4453f;color:#fff;box-shadow:none}[data-skin=dark] .go.yes{background:#c4625c;color:#1a0b0e}
+#confirm{z-index:60}
+[data-skin=dark] .go.danger{color:#e07a74;box-shadow:none}
 .go.ghost{background:transparent;color:var(--soft);box-shadow:none;font-weight:700}
 .go.sm{min-height:40px;font-size:.9rem;padding:0 14px}
 .ib.sm{width:38px;height:38px;flex:none}.ib.sm svg{width:17px;height:17px}
@@ -366,6 +369,7 @@ nav.tabs button.on{color:var(--accent)}
 <div id="timers" hidden></div>
 <div class="pop" id="pop"></div>
 <div class="pop" id="tour"></div>
+<div class="pop" id="confirm" role="alertdialog" aria-modal="true"></div>
 <div id="auth" aria-live="polite"></div>
 <div class="toast" id="toast"><span id="toastT"></span><button data-act="undo">Undo</button></div>
 <div id="nightf" aria-hidden="true"></div>
@@ -721,6 +725,14 @@ addEventListener('appinstalled',()=>{instEv=null;toast('Cherry Daydream is on yo
 if(GH&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 function installCard(home){if(!GH||STANDALONE())return '';const how=instEv?'':IOS?'In Safari, tap the Share button, then <b>Add to Home Screen</b>.':'Open your browser menu (the three dots), then <b>Add to Home screen</b> or <b>Install app</b>.';
  return `<div class="card inst">${ic('cherry')}<div style="flex:1;min-width:0"><b>Keep it on your home screen</b><p class="muted">${instEv?'Open it like an app, full screen, with the cherry icon.':how}</p></div>${instEv?'<button class="go sm" data-act="install">Add</button>':''}${home?'<button class="ib sm" data-act="insthide" aria-label="Hide this">'+ic('x')+'</button>':''}</div>`}
+/* ---------- ask before deleting ---------- */
+let confirmOK=false;
+document.addEventListener('click',e=>{const b=e.target.closest('.go.danger');if(!b||confirmOK)return;e.preventDefault();e.stopImmediatePropagation();
+ const what=(b.textContent||'Delete').trim(),c=$('confirm');
+ c.innerHTML=`<div class="popc"><h2 style="margin:0">${esc(what)}?</h2><p class="muted" style="margin:0">Are you sure? If you change your mind, you'll have a few seconds to undo it.</p><div class="btns"><button class="go yes" id="cfy">Yes, delete</button><button class="go ghost" id="cfn">Keep it</button></div></div>`;
+ c.classList.add('open');$('cfn').focus();
+ $('cfn').onclick=()=>c.classList.remove('open');c.onclick=ev=>{if(ev.target===c)c.classList.remove('open')};
+ $('cfy').onclick=()=>{c.classList.remove('open');confirmOK=true;try{b.click()}finally{confirmOK=false}}},true);
 /* ---------- notes ---------- */
 let nid=null,nq='',longHit=false;
 const NT=()=>S.notes.find(n=>n.id===nid);
