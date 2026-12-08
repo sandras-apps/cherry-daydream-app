@@ -634,7 +634,7 @@ function rList(){const l=L();if(!l){nav('home');return}if(l.type==='books')retur
    if(l.type==='gifts'){sub=[i.note,i.occ].filter(Boolean).join(' · ');pill=i.price?euro(+i.price):''}
    if(l.type==='wishlist'){const a=i.added||TODAY();if(i.done&&i.got){const d=daysBetween(a,i.got);sub=`Got it after ${d} day${d===1?'':'s'} of waiting`}else{const d=daysBetween(a,TODAY());sub=d?`On your list for ${d} day${d===1?'':'s'}`:'Added today'}pill=i.price?euro(+i.price):''}
    return `<li class="it${i.done?' done':''}${pink}" data-rid="${i.id}">${grip()}<button class="tick" data-tick="${i.id}" aria-label="Check"><span></span></button><div class="tx"><p>${esc(i.text)}</p>${sub||i.where||(i.cat&&!lc)?`<small>${esc([!lc&&i.cat,i.where&&'at '+i.where,sub].filter(Boolean).join(' · '))}</small>`:''}</div>${i.photo?`<button class="iphmini" data-iph="${i.id}" aria-label="See the product photo">${pimg(i.photo)}</button>`:''}${okUrl(i.link)?`<a class="ib sm ilink" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer" aria-label="Open the product link">${ic('link')}</a>`:''}${pill?`<span class="pill">${esc(pill)}</span>`:''}${editBtn('data-iedit',i.id)}</li>`}).join('')}</ul>`
-   +(dn?`<div class="chips"><button class="go alt sm" data-act="clear" data-confirm="Remove the checked items">Clear checked</button></div>`:'')
+   +(dn?`<div class="chips"><button class="go alt sm" data-act="clear" data-confirm="Remove the checked items">Clear checked</button></div>`:'')+(l.type==='grocery'?`<div class="moreopt" style="margin-top:14px"><button class="linkbtn" data-act="newgroc">+ New grocery list</button></div>`:'')
   :emptyNice(T.icon,T.empty,'Add the first one');
  $('p-list').innerHTML=`<div class="top">${back('home')}<h2>${esc(l.name)}</h2><button class="ib" data-act="editlist" aria-label="List settings">${ic('pen')}</button></div>
  ${shopBar}<div class="card stat">${stat}</div>
@@ -1452,10 +1452,10 @@ function dupName(arr,v,self,f,what){const k=v.trim().toLowerCase(),hit=arr.find(
 function nameSheet(title,val,act,extra){sheet(`<h2>${title}</h2><form id="nf" style="display:grid;gap:10px" data-act="${act}"><input class="field" name="name" required value="${esc(val||'')}" placeholder="Style, Pilates, Outfits…"><button class="go">Save</button>${extra||''}<button type="button" class="go ghost" data-act="close">Cancel</button></form>`)}
 
 function sheet(h){const sh=$('sheet'),si=$('sheetIn');si.innerHTML=h;sh.classList.add('open');si.scrollTop=0;sh.scrollTop=0;requestAnimationFrame(()=>{si.scrollTop=0;sh.scrollTop=0})}const close=()=>$('sheet').classList.remove('open');
-function listSheet(l){const e=!!l;let col=e?l.color:COLORS[0],icn=e?l.icon:'cherry';
- sheet(`<h2>${e?'Edit list':'New list'}</h2><form id="lf" style="display:grid;gap:10px">
+function listSheet(l,pre){const e=!!l;pre=pre||{};let col=e?l.color:COLORS[0],icn=e?l.icon:'cherry';
+ sheet(`<h2>${e?'Edit list':pre.type==='grocery'?'New grocery list':'New list'}</h2>${e&&l.type==='grocery'?`<p class="muted" style="margin:-4px 0 12px">Here you rename <b>${esc(l.name)}</b>. Want another one instead? <button type="button" class="linkbtn" data-act="newgroc">Create a new grocery list</button></p>`:''}<form id="lf" style="display:grid;gap:10px">
  <label>Name<input class="field" name="name" required value="${e?esc(l.name):''}" placeholder="Dinner shopping, Study days…"></label>
- ${e?'':`<label>Kind of list<select class="field" name="type" id="lftype">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${t.name}</option>`).join('')}</select></label>${S.lists.some(x=>x.type==='grocery')?`<label id="lfcopy" hidden>Copy supermarkets and usual items from<select class="field" name="copyfrom"><option value="">Start empty</option>${S.lists.filter(x=>x.type==='grocery').map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label>`:''}`}
+ ${e?'':`<label>Kind of list<select class="field" name="type" id="lftype">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}"${k===pre.type?' selected':''}>${t.name}</option>`).join('')}</select></label>${S.lists.some(x=>x.type==='grocery')?`<label id="lfcopy"${pre.type==='grocery'?'':' hidden'}>Copy supermarkets and usual items from<select class="field" name="copyfrom"><option value="">Start empty</option>${S.lists.filter(x=>x.type==='grocery').map(x=>`<option value="${x.id}"${x.id===pre.copy?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}`}
  <label>Colour<div class="sws">${COLORS.map(c=>`<button type="button" data-col="${c}" style="background:${c}" class="${c===col?'on':''}" aria-label="Colour"></button>`).join('')}</div></label>
  <label>Icon<div class="sws">${LIST_ICONS.map(k=>`<button type="button" data-icn="${k}" class="${k===icn?'on':''}" aria-label="${k}">${ic(k)}</button>`).join('')}</div></label>
  ${e&&l.type==='grocery'?`<div><p class="lbl">Supermarkets</p><div id="shoprows">${rowEdit(l.shops||[],'Mercadona, Lidl…')}</div><button type="button" class="go alt sm" data-srowadd="shoprows" style="width:100%">+ Add supermarket</button></div>
@@ -1562,7 +1562,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   case 'editalbum':nameSheet('Edit album',A().name,'editalbum','<button type="button" class="go danger" data-act="delalbum">Delete this album</button>');break;
   case 'renhab':{const h=S.habits.find(x=>x.id===hid);nameSheet('Rename habit',h.name,'renhab');break}
   case 'delalbum':{const a=A(),ix=S.albums.indexOf(a);S.albums.splice(ix,1);save();close();nav('albums');toast('Album deleted',()=>S.albums.splice(ix,0,a));break}
-  case 'newlist':listSheet(null);break;case 'editlist':listSheet(l);break;case 'close':close();break;case 'backup':backupSheet();break;
+  case 'newlist':listSheet(null);break;case 'newgroc':listSheet(null,{type:'grocery',copy:l&&l.type==='grocery'?l.id:''});break;case 'editlist':listSheet(l);break;case 'close':close();break;case 'backup':backupSheet();break;
   case 'today':sel=TODAY();const n=new Date();calM=new Date(n.getFullYear(),n.getMonth(),1);render();break;
   case 'wundo':{undoWater();save();render();break}
   case 'clear':{const old=l.items.slice();l.items=l.items.filter(i=>!i.done);save();render();toast('Checked items cleared',()=>{l.items=old});break}
