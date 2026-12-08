@@ -245,6 +245,7 @@ ul.items{list-style:none;margin:0;padding:0}
 .tourc{text-align:center}.tic{width:64px;height:64px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:var(--blush);color:var(--accent)}.tic svg{width:32px;height:32px}
 .tdots{display:flex;gap:6px;justify-content:center}.tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.tdots i.on{background:var(--accent);width:20px;border-radius:4px}
 #tour{z-index:9}
+.ab{display:flex!important;flex-direction:column;justify-content:flex-start}.ab.rc .cv{flex:none}.ab.rc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;line-height:1.25;min-height:2.5em;overflow-wrap:normal;word-break:normal;hyphens:auto}.ab.rc b.long{font-size:.92em}.ab.rc small{margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .moreopt{display:flex;justify-content:flex-end;margin:-4px 0 8px}.moreopt .linkbtn{font-size:.78rem;min-height:30px;padding:0 2px;display:inline-flex;align-items:center;gap:5px;text-decoration:none;color:var(--soft)}
 .ilink{display:inline-grid;place-items:center;text-decoration:none;color:var(--accent);flex:none}.ilink svg{width:16px;height:16px}
 .chk{display:flex!important;align-items:center;gap:10px;font-size:.9rem;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none}
@@ -1299,7 +1300,7 @@ function convCard(){return `<div class="conv"><h2>Converter</h2><p class="muted"
  <select class="field" id="cvi" style="flex:1 1 140px" aria-label="Ingredient">${Object.keys(DENS).map(k=>`<option${k===cv.ing?' selected':''}>${k}</option>`).join('')}</select></div><div class="chips" id="cvo">${convOut()}</div>
  <p class="muted" style="font-size:.78rem">Weights from cups and spoons are approximate: they depend on the ingredient.</p><button class="go ghost" data-act="close" style="width:100%">Close</button></div>`}
 function rRecipes(){$('p-recipes').innerHTML=`<div class="top">${back('home')}<h2>Recipes</h2><button class="ib" data-act="conv" aria-label="Kitchen converter" title="Converter">${ic('scale')}</button><button class="ib" data-act="newrec" aria-label="New recipe">${ic('plus')}</button></div>
- ${S.recipes.length?`<div class="alb">${S.recipes.map(r=>`<button class="ab" data-rec="${r.id}"><span class="cv">${r.photo?pimg(r.photo):ic('cook').replace('<svg','<svg style="width:44px;height:44px"')}</span><b>${esc(r.title)}</b><small>${[r.time,r.serves?r.serves+' servings':''].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</small></button>`).join('')}</div>`
+ ${S.recipes.length?`<div class="alb">${S.recipes.map(r=>`<button class="ab rc" data-rec="${r.id}"><span class="cv">${r.photo?pimg(r.photo):ic('cook').replace('<svg','<svg style="width:44px;height:44px"')}</span><b title="${esc(r.title)}"${r.title.length>34?' class="long"':''}>${esc(r.title)}</b><small>${[r.time?(/^\d+$/.test(String(r.time).trim())?r.time+' min':r.time):'',r.serves?r.serves+' servings':''].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</small></button>`).join('')}</div>`
  :`<div class="card empty"><p>Save the recipes you love here, with doses written inside every step and timers ready where you need them.</p><button class="go" data-act="newrec">Add your first recipe</button></div>`}
 `}
 function rRecipe(){const r=S.recipes.find(x=>x.id===rid);if(!r){nav('recipes');return}const base=+r.serves||1,sv=rServ||base,f=sv/base,ings=r.ingr.map(parseIng).map(g=>g.split?{...g,split:[...g.split].sort((a,b)=>(a.s||0)-(b.s||0))}:g),cnt={},stepsHtml=r.steps.map(st=>`<li>${doseHtml(st,ings,f,cnt)}</li>`).join('');
@@ -1427,7 +1428,7 @@ function dupName(arr,v,self,f,what){const k=v.trim().toLowerCase(),hit=arr.find(
  let m=f.querySelector('.amsg');if(!m){m=document.createElement('p');m.className='amsg';f.querySelector('button.go,button[type=submit]')?.before(m)}m.textContent=`You already have ${what} called "${hit.name}". Choose another name.`;const i=f.querySelector('input[name=name],input:not([type=hidden])');i&&(i.focus(),i.select&&i.select());return true}
 function nameSheet(title,val,act,extra){sheet(`<h2>${title}</h2><form id="nf" style="display:grid;gap:10px" data-act="${act}"><input class="field" name="name" required value="${esc(val||'')}" placeholder="Style, Pilates, Outfits…"><button class="go">Save</button>${extra||''}<button type="button" class="go ghost" data-act="close">Cancel</button></form>`)}
 
-function sheet(h){$('sheetIn').innerHTML=h;$('sheet').classList.add('open')}const close=()=>$('sheet').classList.remove('open');
+function sheet(h){const sh=$('sheet'),si=$('sheetIn');si.innerHTML=h;sh.classList.add('open');si.scrollTop=0;sh.scrollTop=0;requestAnimationFrame(()=>{si.scrollTop=0;sh.scrollTop=0})}const close=()=>$('sheet').classList.remove('open');
 function listSheet(l){const e=!!l;let col=e?l.color:COLORS[0],icn=e?l.icon:'cherry';
  sheet(`<h2>${e?'Edit list':'New list'}</h2><form id="lf" style="display:grid;gap:10px">
  <label>Name<input class="field" name="name" required value="${e?esc(l.name):''}" placeholder="Dinner shopping, Study days…"></label>
