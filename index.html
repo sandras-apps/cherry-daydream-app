@@ -242,6 +242,8 @@ ul.items{list-style:none;margin:0;padding:0}
 #auth.open{display:block}
 .abox{max-width:420px;margin:8vh auto 0}.abox h1{font-size:2.4rem;line-height:1.05;margin:0 0 22px;color:var(--accent)}.abox .tag{margin:0 0 4px;color:var(--soft);font-weight:700;font-size:.85rem}
 .abox form{display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}.abox form h2{margin:0}.abox form .muted{margin:-6px 0 2px}
+.abox label{display:grid;gap:6px;font-weight:700}.abox .field{width:100%;box-sizing:border-box}.abox form .go{width:100%}
+.inst{display:flex;gap:12px;align-items:center;margin:4px 0 10px}.inst>svg{width:28px;height:28px;flex:none;color:var(--accent)}.inst p{margin:2px 0 0;font-size:.85rem}.inst>div>b{font-size:.95rem}
 .amsg{margin:0;padding:8px 12px;border-radius:12px;background:var(--blush);color:var(--accent);font-weight:700;font-size:.88rem}
 
 .ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
@@ -380,7 +382,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const euro=n=>'€'+(Math.round(n*100)/100).toLocaleString('en',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 const ml=n=>n>=1000?(n/1000).toLocaleString('en',{maximumFractionDigits:2})+' L':n+' ml';
 
-const P={scale:'M12 3v17M7 20h10M5 7h14M12 5.5a1.5 1.5 0 1 0 0-.01M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z',note:'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5',cherry:'M8 15a3.5 3.5 0 1 1-.1 0M16.5 17a3.5 3.5 0 1 1-.1 0M8 11.5C9 7 12 4 17 3M16.5 13.5C16 9 16.5 6 17 3',
+const P={x:'M6 6l12 12M18 6L6 18',scale:'M12 3v17M7 20h10M5 7h14M12 5.5a1.5 1.5 0 1 0 0-.01M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z',note:'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5',cherry:'M8 15a3.5 3.5 0 1 1-.1 0M16.5 17a3.5 3.5 0 1 1-.1 0M8 11.5C9 7 12 4 17 3M16.5 13.5C16 9 16.5 6 17 3',
 basket:'M3 10h18l-2 10H5L3 10zM7 10l4-6M17 10l-4-6M9 14v3M15 14v3',heart:'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
 gift:'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0',bag:'M5 8h14l-1 12H6L5 8zM9 8a3 3 0 0 1 6 0',
 book:'M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM5 17a3 3 0 0 1 3-3h10',star:'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z',
@@ -457,7 +459,7 @@ function rHome(){const t=TODAY(),hd=S.habits.filter(h=>h.days[t]).length,td=S.to
  <button class="bub s6" data-go="recipes" style="--c:${COLORS[1]}">${ic('cook')}<b>Recipes</b><small>${S.recipes.length} saved</small></button>
  ${S.lists.map((l,i)=>`<button class="bub s${[3,1,5,0,4,7,2,6][i%8]}" data-open="${l.id}" style="--c:${esc(l.color)}">${deco()}${ic(l.icon)}<b>${esc(l.name)}</b><small>${esc(prog(l))}</small></button>`).join('')}
  <button class="bub add s${(S.lists.length+3)%8}" data-act="newlist" style="--c:var(--accent)">${ic('plus')}<b>New list</b></button>`;
- $('p-home').innerHTML='<div class="grid" id="bgrid">'+html+'</div>';requestAnimationFrame(packBubbles)}
+ $('p-home').innerHTML='<div class="grid" id="bgrid">'+html+'</div>'+(S.installHide?'':installCard(true));requestAnimationFrame(packBubbles)}
 /* organic packing: each bubble drops into the highest free spot, with an even gap and a gentle sideways drift */
 function packBubbles(){const g=$('bgrid');if(!g||!g.offsetWidth)return;const W=g.offsetWidth,GAP=14,bs=[...g.children],placed=[];
  const ds=bs.map(b=>b.offsetWidth);g.classList.add('packed');
@@ -599,7 +601,7 @@ function rSet(){const s=S.settings,sk=skin();const sw=(k,on)=>`<span class="sw">
   <label><span>Daily caffeine limit (mg)<button type="button" class="ibi" data-act="cafinfo" aria-label="About the limit">i</button></span> <input type="number" min="50" max="400" step="10" data-set="cafLimit" value="${s.cafLimit}" style="width:100px"></label><p class="cafnote" id="cafn"${s.cafLimit>=400?'':' hidden'}>Max 400 mg a day, the usual guideline for healthy adults. If you're pregnant or a doctor told you otherwise, set it lower.</p><label>No caffeine in the last (hours before sleep) <input type="number" min="2" max="12" data-set="cafCut" value="${s.cafCut}" style="width:80px"></label></div>
  <div class="card set"><h3>Recipe units</h3><label>Measurement system <select class="field" data-setunits style="flex:0 1 200px"><option value="metric"${s.units!=='us'?' selected':''}>Metric (g, ml)</option><option value="us"${s.units==='us'?' selected':''}>US customary (oz, fl oz, cups)</option></select></label><p class="muted">Tablespoons and teaspoons always stay the same.</p></div>
  <div class="card set"><h3>Water</h3><label>Daily goal (ml) <input type="number" min="500" step="100" data-set="goal" value="${s.goal}" style="width:110px"></label><label>Glasses shown <input type="number" min="4" max="20" data-set="glasses" value="${s.glasses}" style="width:90px"></label></div>
- <div class="card set"><h3>Help</h3><p class="muted">Forgot where things are?</p><button class="go alt" data-act="tour">Show the welcome tour again</button></div>
+ ${installCard(false)}<div class="card set"><h3>Help</h3><p class="muted">Forgot where things are?</p><button class="go alt" data-act="tour">Show the welcome tour again</button></div>
  ${GH&&UID?`<div class="card set"><h3>Account</h3><p class="muted">Signed in as <b>${esc(UEMAIL)}</b>. Your lists and photos sync on every device where you sign in.</p><div class="btns"><button class="go alt" data-act="chpw">Change password</button><button class="go ghost" data-act="signout">Sign out</button></div></div>`:''}
  <div class="card set"><h3>Import & export</h3><p class="muted">Everything saves by itself to your account. Export makes one backup file with your photos inside, to keep safe or to move your app to another version.</p>
   <div class="btns"><button class="go" data-act="export">Export backup</button><label class="go alt upl">Import backup<input type="file" id="impf" accept=".json,application/json"></label><button class="go alt" data-act="backup">Copy backup</button></div></div>`}
@@ -708,6 +710,13 @@ async function startGH(){const hashType=(location.hash.match(/type=(invite|recov
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&UID)pull(false)})}
  catch(e){authShow('login','Could not reach the server. Check your connection and reload.')}}
 
+/* ---------- install on home screen ---------- */
+let instEv=null;const STANDALONE=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(page==='home'||page==='set')render()});
+addEventListener('appinstalled',()=>{instEv=null;toast('Cherry Daydream is on your home screen',null);render()});
+if(GH&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+function installCard(home){if(!GH||STANDALONE())return '';const how=instEv?'':IOS?'In Safari, tap the Share button, then <b>Add to Home Screen</b>.':'Open your browser menu (the three dots), then <b>Add to Home screen</b> or <b>Install app</b>.';
+ return `<div class="card inst">${ic('cherry')}<div style="flex:1;min-width:0"><b>Keep it on your home screen</b><p class="muted">${instEv?'Open it like an app, full screen, with the cherry icon.':how}</p></div>${instEv?'<button class="go sm" data-act="install">Add</button>':''}${home?'<button class="ib sm" data-act="insthide" aria-label="Hide this">'+ic('x')+'</button>':''}</div>`}
 /* ---------- notes ---------- */
 let nid=null,nq='',longHit=false;
 const NT=()=>S.notes.find(n=>n.id===nid);
@@ -1011,6 +1020,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   case 'tournext':tourI++;drawTour();break;
   case 'tourend':$('tour').classList.remove('open');S.tourDone=true;save();break;
   case 'tour':showTour();break;
+  case 'install':if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;render()})}break;
+  case 'insthide':S.installHide=true;save();render();toast('You can find it again in Settings',null);break;
   case 'conv':sheet(convCard());setTimeout(()=>{const n=$('cvn');n&&n.select()},60);break;
   case 'signout':signOut();break;
   case 'chpw':authShow('setpw');break;
