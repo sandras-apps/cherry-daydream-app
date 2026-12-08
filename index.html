@@ -245,6 +245,7 @@ ul.items{list-style:none;margin:0;padding:0}
 .tourc{text-align:center}.tic{width:64px;height:64px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:var(--blush);color:var(--accent)}.tic svg{width:32px;height:32px}
 .tdots{display:flex;gap:6px;justify-content:center}.tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.tdots i.on{background:var(--accent);width:20px;border-radius:4px}
 #tour{z-index:9}
+.lgsug .lbl span{font-weight:400;color:var(--soft);font-size:.8rem;margin-left:6px}.lgsug .chips{gap:6px}.chip.sugc{min-height:32px;padding:0 12px;font-size:.82rem;background:transparent;border-style:dashed;color:var(--soft)}.chip.sugc.on{border-style:solid;border-color:var(--accent);color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 14%,transparent)!important}
 .gcard .gdot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 50%,transparent);color:var(--ink);font-style:normal;margin-right:4px}.gcard .gdot svg{width:18px;height:18px}.lgcard.gcard b{flex:1 1 0;min-width:0}.lgcard.gcard span{flex:1 1 100%;padding-left:52px}.lgcard.gcard>svg{position:absolute;right:16px;top:50%;transform:translateY(-50%)}.gcard{position:relative;padding-right:40px}
 .linkbtn.danger{color:var(--soft);font-size:.85rem}
 .pantryb{display:flex;align-items:center;gap:10px;margin:0 0 8px}.pantryb .go{flex:none;display:inline-flex;align-items:center;gap:6px}.pantryb .muted{font-size:.8rem;margin:0}
@@ -1020,8 +1021,8 @@ function rLangs(){const wk=dRange(addD(TODAY(),-6),TODAY());
  :emptyNice('globe','Pick the languages you are learning and log a little practice every day.','Add a language').replace('data-act="focusadd"','data-act="lgnew"')}`}
 function langSheet(l){const sug=['Spanish','Catalan','Sinhala','English','Sardinian','French','Portuguese','German','Japanese'].filter(n=>!S.langs.some(x=>x.name.toLowerCase()===n.toLowerCase()));
  sheet(`<h2>${l?'Language':'Add a language'}</h2><form id="lgf" style="display:grid;gap:10px"><label>Name<input class="field" name="name" required value="${l?esc(l.name):''}" placeholder="Type any language"></label>
- <div class="chips"><label class="chip rad"><input type="radio" name="kind" value="learn"${!l||l.kind!=='know'?' checked':''}>I'm learning it</label><label class="chip rad"><input type="radio" name="kind" value="know"${l&&l.kind==='know'?' checked':''}>I already speak it</label></div>
- ${l?'':`<div class="chips">${sug.map(n=>`<button type="button" class="chip" data-lgsug="${n}">${n}</button>`).join('')}</div>`}
+ ${l||!sug.length?'':`<div class="lgsug"><p class="lbl">Suggestions <span>tap one to fill in the name</span></p><div class="chips">${sug.map(n=>`<button type="button" class="chip sugc" data-lgsug="${n}">${n}</button>`).join('')}</div></div>`}
+ <div><p class="lbl">How well do you know it?</p><div class="chips"><label class="chip rad"><input type="radio" name="kind" value="learn"${!l||l.kind!=='know'?' checked':''}>I'm learning it</label><label class="chip rad"><input type="radio" name="kind" value="know"${l&&l.kind==='know'?' checked':''}>I already speak it</label></div></div>
  <button class="go">Save</button>${l?'<button type="button" class="go danger" data-act="lgdel">Delete language</button>':''}<button type="button" class="go ghost" data-act="close">Cancel</button></form>`);$('lgf').dataset.id=l?l.id:''}
 function rLang(){const l=LG();if(!l){nav('langs');return}const t=TODAY(),wk=dRange(addD(t,-6),t),d14=dRange(addD(t,-13),t),tot=sumA(l.sessions.map(s=>+s.min||0));
  const q=(lgq||'').toLowerCase(),ws=l.words.filter(w=>!q||(w.w+' '+(w.m||'')).toLowerCase().includes(q)).slice().reverse();
@@ -1159,7 +1160,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  else if(d.mpedit){const [k,id]=d.mpedit.split('|');mealSheet(k,(S.meals[k]||[]).find(m=>m.id===id))}
  else if(d.mpgl){const n=groceriesFromWeek(d.mpgl);close();save();toast(n?`${n} ingredient${n===1?'':'s'} added to your list`:'No recipe ingredients this week',null)}
  else if(d.lg){lgid=d.lg;lgq='';nav('lang')}
- else if(d.lgsug){const i=$('lgf').querySelector('[name=name]');i.value=d.lgsug;i.focus()}
+ else if(d.lgsug){const i=$('lgf').querySelector('[name=name]');i.value=d.lgsug;document.querySelectorAll('#lgf .sugc').forEach(x=>x.classList.toggle('on',x.dataset.lgsug===d.lgsug))}
  else if(d.lgwdel){const l=LG(),ix=l.words.findIndex(w=>w.id===d.lgwdel),[w]=l.words.splice(ix,1);save();render();toast('Word removed',()=>l.words.splice(ix,0,w))}
  else if(d.lgsdel){const l=LG(),ix=l.sessions.findIndex(s=>s.id===d.lgsdel),[s]=l.sessions.splice(ix,1);save();render();toast('Practice removed',()=>l.sessions.splice(ix,0,s))}
  else if(d.mvedit){moveSheet(S.moves.find(m=>m.id===d.mvedit))}
