@@ -245,6 +245,10 @@ ul.items{list-style:none;margin:0;padding:0}
 .tourc{text-align:center}.tic{width:64px;height:64px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:var(--blush);color:var(--accent)}.tic svg{width:32px;height:32px}
 .tdots{display:flex;gap:6px;justify-content:center}.tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.tdots i.on{background:var(--accent);width:20px;border-radius:4px}
 #tour{z-index:9}
+.pantryb{display:flex;align-items:center;gap:10px;margin:0 0 8px}.pantryb .go{flex:none;display:inline-flex;align-items:center;gap:6px}.pantryb .muted{font-size:.8rem;margin:0}
+.pcrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}.pcrow:first-child{border-top:0}.pcrow em{font-size:.8rem;font-style:normal}
+.pcseg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}.pcseg label{position:relative;cursor:pointer}.pcseg input{position:absolute;opacity:0;pointer-events:none}.pcseg b{display:block;padding:8px 12px;font-size:.82rem;font-weight:700;color:var(--soft)}
+.pcseg label:has(input[value=have]:checked) b{background:color-mix(in srgb,var(--line) 80%,var(--card));color:var(--ink)}.pcseg label:has(input[value=need]:checked) b{background:var(--accent);color:var(--bg)}
 .rsort{margin-bottom:14px}
 .tmin{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tmin label{display:flex!important;align-items:center;gap:4px;font-weight:600;color:var(--soft)}.tmin input{width:100%;min-width:0}.tmin span{white-space:nowrap;font-size:.85rem}.tmin{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
 .ab{display:flex!important;flex-direction:column;justify-content:flex-start}.ab.rc .cv{flex:none}.ab.rc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;line-height:1.25;min-height:2.5em;overflow-wrap:normal;word-break:normal;hyphens:auto}.ab.rc b.long{font-size:.92em}.ab.rc small{margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -623,7 +627,7 @@ function rList(){const l=L();if(!l){nav('home');return}if(l.type==='books')retur
  const items=[...vis].sort((a,b)=>(a.done?1:0)-(b.done?1:0));
  const shopBar=l.type!=='grocery'?'':(l.shops||[]).length?`<div class="shopbar"><span class="muted">Shopping at</span>${['',...l.shops].map(s=>`<button class="chip${shop===s?' on':''}" data-shop="${esc(s)}">${s?esc(s):'Everywhere'}</button>`).join('')}</div>`:`<div class="shopbar"><button class="chip" data-act="editlist">+ Add your supermarkets and usual items</button></div>`;
  const catBar=lcats.length?`<div class="catbar"><button class="chip${lc?'':' on'}" data-licat="">All</button>${lcats.map(c=>`<button class="chip${lc===c?' on':''}" data-licat="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:'';
- const usual=l.type==='grocery'&&(l.usual||[]).length?`<div class="chips usual">${l.usual.map(u=>`<button class="chip" data-usual="${esc(u)}">+ ${esc(u)}</button>`).join('')}</div>`:'';
+ const usual=l.type==='grocery'&&(l.usual||[]).length?`<div class="pantryb"><button class="go alt sm" data-act="pantry">${ic('basket').replace('<svg','<svg width="16" height="16"')} Pantry check</button><span class="muted">Before the big shop: what do you still have?</span></div><div class="chips usual">${l.usual.map(u=>`<button class="chip" data-usual="${esc(u)}">+ ${esc(u)}</button>`).join('')}</div>`:'';
  const body=items.length?`<ul class="items" data-sort="list">${items.map(i=>{let sub='',pill='',pink='';
    if(l.type==='grocery'){pill=[i.qty,i.price?euro(+i.price):''].filter(Boolean).join(' · ');if(!shop&&i.shop)sub=i.shop}
    if(l.type==='people'){sub=i.note;pink=' pink'}
@@ -1151,6 +1155,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  else{hit=false;switch(d.act){
   case 'stats':hit=true;nav('stats');break;
   case 'bubbles':hit=true;bubbleSheet();break;
+  case 'pantry':{hit=true;const l=L(),on=new Set(l.items.filter(i=>!i.done).map(i=>i.text.trim().toLowerCase()));
+   sheet(`<h2>Pantry check</h2><p class="muted">Go through your usual items. Tap <b>Need it</b> for what's missing: only those go on the list.</p><form id="pcf" style="display:grid;gap:4px">${l.usual.map((u,ix)=>on.has(u.toLowerCase())?`<div class="pcrow"><span>${esc(u)}</span><em class="muted">already on the list</em></div>`:`<div class="pcrow"><span>${esc(u)}</span><div class="pcseg"><label><input type="radio" name="u${ix}" value="have"><b>Have it</b></label><label><input type="radio" name="u${ix}" value="need"><b>Need it</b></label></div></div>`).join('')}
+   <button type="button" class="linkbtn" data-act="pcall" style="justify-self:start">Mark all as needed</button><button class="go" id="pcgo">Add to the list</button><button type="button" class="go ghost" data-act="close">Cancel</button></form>`);break}
+  case 'pcall':{hit=true;document.querySelectorAll('#pcf input[value=need]').forEach(x=>x.checked=true);break}
   case 'imore':{hit=true;const l=L(),f=$('listf'),draft={id:uid()};if(f)f.querySelectorAll('input[name]').forEach(x=>{const v=x.value.trim();if(v)draft[x.name]=x.name==='price'?parsePrice(v):v});draft.text=draft.text||'';if(l.type==='grocery'&&l.shop)draft.shop=l.shop;newPh=null;itemEditSheet(l,draft,true);if(f)f.reset();setTimeout(()=>{const i=document.querySelector('#ief [name=text]');i&&!i.value&&i.focus()},60);break}
   case 'spnew':hit=true;spaceSheet(null);break;
   case 'spedit':hit=true;spaceSheet(SP());break;
@@ -1208,6 +1216,7 @@ document.addEventListener('submit',ev=>{const f=ev.target,fd=new FormData(f),g=k
   if(ex){ex.name=v;const c=CAT(ex.cat),fo=FOLD(ex.folder);if(c)c.name=v;if(fo)fo.name=v}else{const x={id:uid(),name:v,links:[]};ensureLinks(x);S.spaces.push(x);spid=x.id}close();save();if(!ex)nav('space');else render()}
  else if(f.id==='sptf'){const x=SP(),v=g('text');if(!v)return;ensureLinks(x);S.todos.push({id:uid(),text:v,date:g('date')||TODAY(),done:false,cat:x.cat});save();render();setTimeout(()=>{const i=document.querySelector('#sptf input');i&&i.focus()},30)}
  else if(f.id==='splf'){const x=SP(),u=g('u');if(!okUrl(u)){toast('Paste a full link starting with https://',null);return}x.links.push({id:uid(),t:g('t'),u});save();render()}
+ else if(f.id==='pcf'){const l=L();let n=0;l.usual.forEach((u,ix)=>{if(fd.get('u'+ix)!=='need')return;const prev=[...l.items].reverse().find(i=>i.text.trim().toLowerCase()===u.toLowerCase()),it={id:uid(),text:u};if(prev)['qty','shop','cat','photo','link'].forEach(k=>{if(prev[k])it[k]=prev[k]});if(!it.shop&&l.shop)it.shop=l.shop;l.items.push(it);n++});close();save();render();toast(n?`${n} item${n===1?'':'s'} added to ${l.name}`:'Nothing missing. Lovely.',null)}
  else if(f.id==='pjlf'){const p=PJ(),v=g('text');if(!v)return;(p.log=p.log||[]).push({id:uid(),date:TODAY(),text:v,at:Date.now()});if(p.status==='idea')p.status='doing';save();render()}
  else hit=false;
  if(hit){ev.preventDefault();ev.stopImmediatePropagation()}},true);
@@ -1446,15 +1455,15 @@ function sheet(h){const sh=$('sheet'),si=$('sheetIn');si.innerHTML=h;sh.classLis
 function listSheet(l){const e=!!l;let col=e?l.color:COLORS[0],icn=e?l.icon:'cherry';
  sheet(`<h2>${e?'Edit list':'New list'}</h2><form id="lf" style="display:grid;gap:10px">
  <label>Name<input class="field" name="name" required value="${e?esc(l.name):''}" placeholder="Dinner shopping, Study days…"></label>
- ${e?'':`<label>Kind of list<select class="field" name="type">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${t.name}</option>`).join('')}</select></label>`}
+ ${e?'':`<label>Kind of list<select class="field" name="type" id="lftype">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${t.name}</option>`).join('')}</select></label>${S.lists.some(x=>x.type==='grocery')?`<label id="lfcopy" hidden>Copy supermarkets and usual items from<select class="field" name="copyfrom"><option value="">Start empty</option>${S.lists.filter(x=>x.type==='grocery').map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label>`:''}`}
  <label>Colour<div class="sws">${COLORS.map(c=>`<button type="button" data-col="${c}" style="background:${c}" class="${c===col?'on':''}" aria-label="Colour"></button>`).join('')}</div></label>
  <label>Icon<div class="sws">${LIST_ICONS.map(k=>`<button type="button" data-icn="${k}" class="${k===icn?'on':''}" aria-label="${k}">${ic(k)}</button>`).join('')}</div></label>
  ${e&&l.type==='grocery'?`<div><p class="lbl">Supermarkets</p><div id="shoprows">${rowEdit(l.shops||[],'Mercadona, Lidl…')}</div><button type="button" class="go alt sm" data-srowadd="shoprows" style="width:100%">+ Add supermarket</button></div>
  <div><p class="lbl">Usual items (one tap to add them)</p><div id="usualrows">${rowEdit(l.usual||[],'Milk, eggs, bananas…')}</div><button type="button" class="go alt sm" data-srowadd="usualrows" style="width:100%">+ Add usual item</button></div>`:''}
  <button class="go">${e?'Save':'Create list'}</button>${e?'<button type="button" class="go danger" data-act="dellist">Delete this list</button>':''}<button type="button" class="go ghost" data-act="close">Cancel</button></form>`);
- const f=$('lf');f.dataset.col=col;f.dataset.icn=icn;
+ const f=$('lf');f.dataset.col=col;f.dataset.icn=icn;const lt=$('lftype'),lc=$('lfcopy');if(lt&&lc)lt.onchange=()=>{lc.hidden=lt.value!=='grocery'};
  f.onsubmit=ev=>{ev.preventDefault();const fd=new FormData(f),name=String(fd.get('name')).trim();if(!name)return;if(dupName(S.lists,name,e?l:null,f,'a list'))return;
-  if(e){l.name=name;l.color=f.dataset.col;l.icon=f.dataset.icn;if(l.type==='grocery'){const g=id=>[...$(id).querySelectorAll('input')].map(x=>x.value.trim()).filter(Boolean);l.shops=g('shoprows');l.usual=g('usualrows');if(!l.shops.includes(l.shop))l.shop=''}}else{const t=fd.get('type');S.lists.push({id:uid(),type:t,name,icon:f.dataset.icn,color:f.dataset.col,items:[]})}
+  if(e){l.name=name;l.color=f.dataset.col;l.icon=f.dataset.icn;if(l.type==='grocery'){const g=id=>[...$(id).querySelectorAll('input')].map(x=>x.value.trim()).filter(Boolean);l.shops=g('shoprows');l.usual=g('usualrows');if(!l.shops.includes(l.shop))l.shop=''}}else{const t=fd.get('type'),nl={id:uid(),type:t,name,icon:f.dataset.icn,color:f.dataset.col,items:[]};const src=t==='grocery'&&S.lists.find(x=>x.id===fd.get('copyfrom'));if(src){nl.shops=[...(src.shops||[])];nl.usual=[...(src.usual||[])]}S.lists.push(nl)}
   save();close();render()}}
 function backupSheet(){sheet(`<h2>Backup</h2><p class="muted">Copy this text and keep it somewhere safe. To restore, paste a backup and tap Restore.</p><textarea class="field" id="bk">${esc(JSON.stringify(S))}</textarea>
  <div class="chips"><button class="go" data-act="copy">Copy</button><button class="go alt" data-act="restore">Restore</button><button class="go ghost" data-act="close">Close</button></div><p id="bkm" class="muted"></p>`)}
