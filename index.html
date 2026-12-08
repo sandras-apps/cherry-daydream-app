@@ -196,7 +196,7 @@ ul.items{list-style:none;margin:0;padding:0}
 .alb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .ab{border:1px solid var(--line);background:var(--card);border-radius:22px;padding:8px;text-align:left;display:block}
 .ab .cv{aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--blush);display:grid;place-items:center;color:var(--accent2)}
-.ab .cv img{width:100%;height:100%;object-fit:cover;display:block}.ab .cv svg{width:44px;height:44px}
+.ab .cv img{width:100%;height:100%;object-fit:cover;display:block}.ab .cv svg{width:66px;height:44px}[data-skin=dark] .ab .cv{color:color-mix(in srgb,var(--accent) 65%,var(--gold))}
 .ab b{display:block;padding:8px 6px 0;overflow-wrap:anywhere}.ab small{display:block;padding:0 6px 4px;color:var(--soft);font-size:.8rem}
 .ab.new{border:2px dashed color-mix(in srgb,var(--accent) 40%,var(--card));background:transparent}
 .mas{columns:2;column-gap:10px}
@@ -566,7 +566,7 @@ let aid=null,ASSETS=null,DL=null;
 const A=()=>S.albums.find(a=>a.id===aid);
 const pimg=(p,cls)=>!p?'':p.data?`<img class="${cls||''}" src="${p.data}" alt="">`:p.sb?`<img class="${cls||''}" data-sb="${esc(p.sb)}" alt="">`:p.local?`<img class="${cls||''}" data-local="${p.id}" alt="">`:`<img class="${cls||''}" src="${esc(p.url&&p.url.startsWith('https://')?p.url:'/_blob/'+p.a)}" alt="" loading="lazy">`;
 function rAlbums(){$('p-albums').innerHTML=`<div class="top"><h2>Albums</h2></div><p class="muted" style="margin:-6px 0 12px">Your own boards: style, pilates, anything you want to keep.</p>
- <div class="alb">${S.albums.map(a=>`<button class="ab" data-alb="${a.id}"><span class="cv">${a.photos.length?pimg(a.photos[a.photos.length-1]):`<svg><use href="#${skin()==='dark'?'pol':'bow'}"/></svg>`}</span><b>${esc(a.name)}</b><small>${a.photos.length} photo${a.photos.length===1?'':'s'}</small></button>`).join('')}
+ <div class="alb">${S.albums.map(a=>`<button class="ab" data-alb="${a.id}"><span class="cv">${a.photos.length?pimg(a.photos[a.photos.length-1]):`<svg viewBox="0 0 48 32"><use href="#bow"/></svg>`}</span><b>${esc(a.name)}</b><small>${a.photos.length} photo${a.photos.length===1?'':'s'}</small></button>`).join('')}
  <button class="ab new" data-act="newalbum"><span class="cv" style="background:none">${ic('plus').replace('<svg','<svg style="width:36px;height:36px"')}</span><b>New album</b><small>&nbsp;</small></button></div>`}
 function rAlbum(){const a=A();if(!a){nav('albums');return}
  $('p-album').innerHTML=`<div class="top">${back('albums')}<h2>${esc(a.name)}</h2><button class="ib" data-act="editalbum" aria-label="Edit album">${ic('pen')}</button></div>
@@ -927,6 +927,8 @@ async function addPhotos(files){const a=A();if(!a||!files.length)return;let ok=0
 async function delPhoto(a,p){a.photos=a.photos.filter(x=>x!==p);save();
  try{if(p.sb&&sb)await sb.storage.from('photos').remove([p.sb]);else if(p.local)await idbDo('readwrite',st=>st.delete(p.id));else if(p.a&&ASSETS)await ASSETS.delete(p.a)}catch(e){}}
 function viewer(p){const a=A();sheet(`<div class="viewer">${pimg(p)}</div><p class="muted">Added ${nice(p.at||TODAY())} · ${esc(a.name)}</p><div class="btns"><button class="go danger" data-delph="${p.id}">Delete photo</button><button class="go ghost" data-act="close">Close</button></div>`);hydrate()}
+function dupName(arr,v,self,f,what){const k=v.trim().toLowerCase(),hit=arr.find(x=>x!==self&&String(x.name||'').trim().toLowerCase()===k);if(!hit)return false;
+ let m=f.querySelector('.amsg');if(!m){m=document.createElement('p');m.className='amsg';f.querySelector('button.go,button[type=submit]')?.before(m)}m.textContent=`You already have ${what} called "${hit.name}". Choose another name.`;const i=f.querySelector('input[name=name],input:not([type=hidden])');i&&(i.focus(),i.select&&i.select());return true}
 function nameSheet(title,val,act,extra){sheet(`<h2>${title}</h2><form id="nf" style="display:grid;gap:10px" data-act="${act}"><input class="field" name="name" required value="${esc(val||'')}" placeholder="Style, Pilates, Outfits…"><button class="go">Save</button>${extra||''}<button type="button" class="go ghost" data-act="close">Cancel</button></form>`)}
 
 function sheet(h){$('sheetIn').innerHTML=h;$('sheet').classList.add('open')}const close=()=>$('sheet').classList.remove('open');
@@ -940,7 +942,7 @@ function listSheet(l){const e=!!l;let col=e?l.color:COLORS[0],icn=e?l.icon:'cher
  <div><p class="lbl">Usual items (one tap to add them)</p><div id="usualrows">${rowEdit(l.usual||[],'Milk, eggs, bananas…')}</div><button type="button" class="go alt sm" data-srowadd="usualrows" style="width:100%">+ Add usual item</button></div>`:''}
  <button class="go">${e?'Save':'Create list'}</button>${e?'<button type="button" class="go danger" data-act="dellist">Delete this list</button>':''}<button type="button" class="go ghost" data-act="close">Cancel</button></form>`);
  const f=$('lf');f.dataset.col=col;f.dataset.icn=icn;
- f.onsubmit=ev=>{ev.preventDefault();const fd=new FormData(f),name=String(fd.get('name')).trim();if(!name)return;
+ f.onsubmit=ev=>{ev.preventDefault();const fd=new FormData(f),name=String(fd.get('name')).trim();if(!name)return;if(dupName(S.lists,name,e?l:null,f,'a list'))return;
   if(e){l.name=name;l.color=f.dataset.col;l.icon=f.dataset.icn;if(l.type==='grocery'){const g=id=>[...$(id).querySelectorAll('input')].map(x=>x.value.trim()).filter(Boolean);l.shops=g('shoprows');l.usual=g('usualrows');if(!l.shops.includes(l.shop))l.shop=''}}else{const t=fd.get('type');S.lists.push({id:uid(),type:t,name,icon:f.dataset.icn,color:f.dataset.col,items:[]})}
   save();close();render()}}
 function backupSheet(){sheet(`<h2>Backup</h2><p class="muted">Copy this text and keep it somewhere safe. To restore, paste a backup and tap Restore.</p><textarea class="field" id="bk">${esc(JSON.stringify(S))}</textarea>
@@ -1066,6 +1068,7 @@ document.addEventListener('submit',ev=>{const f=ev.target;ev.preventDefault();co
  else if(f.id==='todof'){if(!text)return;S.todos.push({id:uid(),text,date:sel,done:false})}
  else if(f.id==='habf'){if(!text)return;S.habits.push({id:uid(),name:text,days:{}})}
  else if(f.id==='nf'){const v=String(fd.get('name')||'').trim();if(!v)return;const act=f.dataset.act;
+  if((act==='newalbum'||act==='editalbum')&&dupName(S.albums,v,act==='editalbum'?A():null,f,'an album'))return;
   if(act==='newalbum'){const a={id:uid(),name:v,photos:[]};S.albums.push(a);save();close();aid=a.id;nav('album');return}
   if(act==='editalbum')A().name=v;if(act==='renhab'){const h=S.habits.find(x=>x.id===hid);if(h)h.name=v}close()}
  else if(f.id==='wf'){const v=Math.round(+String(fd.get('ml')).replace(/[^\d]/g,''));if(!v)return;(S.water[TODAY()]=S.water[TODAY()]||[]).push(v);S.lastDrink=Date.now()}
@@ -1078,7 +1081,7 @@ document.addEventListener('submit',ev=>{const f=ev.target;ev.preventDefault();co
  else if(f.id==='bkf'){const l=L(),x=l&&l.items.find(z=>z.id===f.dataset.id);if(x){x.text=String(fd.get('text')).trim()||x.text;x.note=String(fd.get('note')||'').trim();x.status=String(fd.get('status'));x.added=String(fd.get('added'))||x.added;const fi=String(fd.get('finished')||'');if(fi)x.finished=fi;else delete x.finished;if(x.status==='done'&&!x.finished)x.finished=TODAY()}close()}
  else if(f.id==='pwf'){const v=Math.round(+String(fd.get('ml')).replace(/[^\d]/g,''));if(!v)return;(S.water[TODAY()]=S.water[TODAY()]||[]).push(v);S.lastDrink=Date.now();$('pop').classList.remove('open');toast('+'+v+' ml. Well done.',()=>{const a=S.water[TODAY()];a&&a.pop()})}
  else if(f.id==='vf'){const b=BD(),it=b&&b.items.find(i=>i.id===vSel);if(it){it.title=String(fd.get('title')).trim();it.at=String(fd.get('at'))||TODAY();it.note=String(fd.get('note')||'').trim();if(fd.has('album')){const v=String(fd.get('album'));if(v==='__new'){const a={id:uid(),name:it.title||'My goal',photos:[]};if(it.p)a.photos.push({...it.p,id:uid()});S.albums.push(a);it.album=a.id;toast('Album '+a.name+' created',null)}else if(v)it.album=v;else delete it.album}}close()}
- else if(f.id==='bf'){const v=String(fd.get('name')).trim();if(!v)return;const b=page==='board'&&BD();const ratio=String(fd.get('ratio')||'a4');if(b){b.name=v;b.ratio=ratio;close()}else{const n={id:uid(),name:v,orig:null,ratio,items:[]};S.boards.push(n);bid=n.id;vTab='orig';vSel=null;save();close();nav('board');return}}
+ else if(f.id==='bf'){const v=String(fd.get('name')).trim();if(!v)return;const b=page==='board'&&BD();if(dupName(S.boards,v,b||null,f,'a board'))return;const ratio=String(fd.get('ratio')||'a4');if(b){b.name=v;b.ratio=ratio;close()}else{const n={id:uid(),name:v,orig:null,ratio,items:[]};S.boards.push(n);bid=n.id;vTab='orig';vSel=null;save();close();nav('board');return}}
  else return;save();render();const nf=document.getElementById(f.id);nf&&nf.querySelector('input')&&nf.querySelector('input').focus()});
 
 {const h=location.hash.slice(1);if(h.startsWith('l-')&&S.lists.some(l=>l.id===h.slice(2))){page='list';cur=h.slice(2)}else if(h.startsWith('a-')&&S.albums.some(a=>a.id===h.slice(2))){page='album';aid=h.slice(2)}else if(['cal','water','set','day','todos','habits','albums','boards','recipes'].includes(h))page=h}
