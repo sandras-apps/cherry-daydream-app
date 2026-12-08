@@ -74,6 +74,7 @@ header .date{color:var(--soft);font-size:.875rem;margin:4px 0 0}
 </header>
 
 <style>
+html{scrollbar-gutter:stable;overscroll-behavior-y:none}body{overscroll-behavior-y:none}
 .grid{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 6px;margin:14px -8px}
 .grid.packed{display:block;position:relative;margin:14px 0}.grid.packed .bub{position:absolute;margin:0;transform:rotate(var(--rot))}.grid.packed .bub:active{transform:rotate(var(--rot)) scale(.95)}
 .dotb{width:var(--d);height:var(--d);border-radius:50%;flex:none;transform:translateY(var(--dy,0));background:radial-gradient(circle at 35% 30%,#fff8,transparent 45%),color-mix(in srgb,var(--c) 45%,var(--card));box-shadow:0 4px 8px -4px color-mix(in srgb,var(--c) 70%,transparent)}
@@ -326,7 +327,10 @@ ul.items{list-style:none;margin:0;padding:0}
 <section id="p-note"></section>
 
 <style>
-.set label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;flex-wrap:wrap}
+.set label:not(.go){display:grid;grid-template-columns:minmax(0,1fr) 136px;align-items:center;gap:12px;padding:8px 0}
+.set label:not(.go)>input:not([type=checkbox]),.set label:not(.go)>select{width:100%!important;box-sizing:border-box;grid-column:2}
+.set label:not(.go)>:last-child{justify-self:end}
+.set label:not(.go)>input:not([type=checkbox]):last-child,.set label:not(.go)>select:last-child{justify-self:stretch}
 .set input[type=time],.set input[type=number]{min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:max(16px,1rem)}
 .sw{position:relative;width:52px;height:30px;flex:none}.sw input{opacity:0;position:absolute;inset:0;margin:0}
 .sw span{position:absolute;inset:0;border-radius:99px;background:var(--blush);transition:.2s}.sw span::after{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;border-radius:50%;background:var(--card);box-shadow:0 1px 3px rgb(0 0 0 / .3);transition:.2s}
@@ -459,16 +463,16 @@ function rHome(){const t=TODAY(),hd=S.habits.filter(h=>h.days[t]).length,td=S.to
  <button class="bub s6" data-go="recipes" style="--c:${COLORS[1]}">${ic('cook')}<b>Recipes</b><small>${S.recipes.length} saved</small></button>
  ${S.lists.map((l,i)=>`<button class="bub s${[3,1,5,0,4,7,2,6][i%8]}" data-open="${l.id}" style="--c:${esc(l.color)}">${deco()}${ic(l.icon)}<b>${esc(l.name)}</b><small>${esc(prog(l))}</small></button>`).join('')}
  <button class="bub add s${(S.lists.length+3)%8}" data-act="newlist" style="--c:var(--accent)">${ic('plus')}<b>New list</b></button>`;
- $('p-home').innerHTML='<div class="grid" id="bgrid">'+html+'</div>'+(S.installHide?'':installCard(true));requestAnimationFrame(packBubbles)}
+ $('p-home').innerHTML='<div class="grid" id="bgrid">'+html+'</div>'+(S.installHide?'':installCard(true));packBubbles()}
 /* organic packing: each bubble drops into the highest free spot, with an even gap and a gentle sideways drift */
-function packBubbles(){const g=$('bgrid');if(!g||!g.offsetWidth)return;const W=g.offsetWidth,GAP=14,bs=[...g.children],placed=[];
+let packW=0;function packBubbles(){const g=$('bgrid');if(!g)return;g.classList.add('packed');if(!g.offsetWidth)return;const W=g.offsetWidth;packW=W;const GAP=14,bs=[...g.children],placed=[];
  const ds=bs.map(b=>b.offsetWidth);g.classList.add('packed');
  bs.forEach((b,i)=>{const d=ds[i],r=d/2,bias=[.15,.55,.85,.35,.7,.1,.5,.9][i%8];let best=null;
   for(let y=r;y<4000&&!best;y+=5){const xs=[];for(let x=r;x<=W-r;x+=5)xs.push(x);xs.sort((a,c)=>Math.abs(a-(r+bias*(W-d)))-Math.abs(c-(r+bias*(W-d))));
    for(const x of xs){if(placed.every(p=>Math.hypot(p.x-x,p.y-y)>=p.r+r+GAP)){best={x,y,r};break}}}
   placed.push(best);b.style.left=(best.x-r)+'px';b.style.top=(best.y-r)+'px'});
  g.style.height=Math.max(...placed.map(p=>p.y+p.r))+40+'px'}
-addEventListener('resize',()=>{if(page==='home')packBubbles()});
+addEventListener('resize',()=>{const g=$('bgrid');if(page==='home'&&g&&g.offsetWidth!==packW)packBubbles()});
 
 /* ---------- lists ---------- */
 const grip=()=>`<span class="grip" data-grip aria-label="Drag to reorder" title="Drag to reorder">${ic('grip')}</span>`;
@@ -598,8 +602,8 @@ function rSet(){const s=S.settings,sk=skin();const sw=(k,on)=>`<span class="sw">
   <label>Water reminder ${sw('remWater',s.remWater)}</label>${s.remWater?`<label>If I haven't drunk for (hours) <input type="number" min="1" max="6" data-set="remEvery" value="${s.remEvery}" style="width:80px"></label><label>From <input type="time" data-set="remFrom" value="${s.remFrom}"></label><label>until <input type="time" data-set="remTo" value="${s.remTo}"></label>`:''}
   <label>Plan-my-day reminder ${sw('remTodo',s.remTodo)}</label>${s.remTodo?`<label>From <input type="time" data-set="remTodoAt" value="${s.remTodoAt}"></label>`:''}</div>
  <div class="card set"><h3>Sleep & caffeine</h3><label>I usually wake up at <input type="time" data-set="wake" value="${s.wake}"></label><label>I usually go to sleep at <input type="time" data-set="sleep" value="${s.sleep}"></label>
-  <label><span>Daily caffeine limit (mg)<button type="button" class="ibi" data-act="cafinfo" aria-label="About the limit">i</button></span> <input type="number" min="50" max="400" step="10" data-set="cafLimit" value="${s.cafLimit}" style="width:100px"></label><p class="cafnote" id="cafn"${s.cafLimit>=400?'':' hidden'}>Max 400 mg a day, the usual guideline for healthy adults. If you're pregnant or a doctor told you otherwise, set it lower.</p><label>No caffeine in the last (hours before sleep) <input type="number" min="2" max="12" data-set="cafCut" value="${s.cafCut}" style="width:80px"></label></div>
- <div class="card set"><h3>Recipe units</h3><label>Measurement system <select class="field" data-setunits style="flex:0 1 200px"><option value="metric"${s.units!=='us'?' selected':''}>Metric (g, ml)</option><option value="us"${s.units==='us'?' selected':''}>US customary (oz, fl oz, cups)</option></select></label><p class="muted">Tablespoons and teaspoons always stay the same.</p></div>
+  <label><span>Caffeine limit (mg)<button type="button" class="ibi" data-act="cafinfo" aria-label="About the limit">i</button></span> <input type="number" min="50" max="400" step="10" data-set="cafLimit" value="${s.cafLimit}" style="width:100px"></label><p class="cafnote" id="cafn"${s.cafLimit>=400?'':' hidden'}>Max 400 mg a day, the usual guideline for healthy adults. If you're pregnant or a doctor told you otherwise, set it lower.</p><label>Last coffee (hours before sleep) <input type="number" min="2" max="12" data-set="cafCut" value="${s.cafCut}"></label></div>
+ <div class="card set"><h3>Recipe units</h3><label>Measurement system <select class="field" data-setunits style="flex:0 1 200px"><option value="metric"${s.units!=='us'?' selected':''}>Metric</option><option value="us"${s.units==='us'?' selected':''}>US customary</option></select></label><p class="muted">Metric uses grams and ml. US customary uses ounces and cups. Tablespoons and teaspoons stay the same.</p></div>
  <div class="card set"><h3>Water</h3><label>Daily goal (ml) <input type="number" min="500" step="100" data-set="goal" value="${s.goal}" style="width:110px"></label><label>Glasses shown <input type="number" min="4" max="20" data-set="glasses" value="${s.glasses}" style="width:90px"></label></div>
  ${installCard(false)}<div class="card set"><h3>Help</h3><p class="muted">Forgot where things are?</p><button class="go alt" data-act="tour">Show the welcome tour again</button></div>
  ${GH&&UID?`<div class="card set"><h3>Account</h3><p class="muted">Signed in as <b>${esc(UEMAIL)}</b>. Your lists and photos sync on every device where you sign in.</p><div class="btns"><button class="go alt" data-act="chpw">Change password</button><button class="go ghost" data-act="signout">Sign out</button></div></div>`:''}
