@@ -245,6 +245,8 @@ ul.items{list-style:none;margin:0;padding:0}
 .tourc{text-align:center}.tic{width:64px;height:64px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:var(--blush);color:var(--accent)}.tic svg{width:32px;height:32px}
 .tdots{display:flex;gap:6px;justify-content:center}.tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.tdots i.on{background:var(--accent);width:20px;border-radius:4px}
 #tour{z-index:9}
+.moreopt{display:flex;justify-content:flex-end;margin:-4px 0 8px}.moreopt .linkbtn{font-size:.78rem;min-height:30px;padding:0 2px;display:inline-flex;align-items:center;gap:5px;text-decoration:none;color:var(--soft)}
+.ilink{display:inline-grid;place-items:center;text-decoration:none;color:var(--accent);flex:none}.ilink svg{width:16px;height:16px}
 .chk{display:flex!important;align-items:center;gap:10px;font-size:.9rem;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none}
 .homeedit{display:flex;justify-content:center;margin:4px 0 14px}.homeedit .chip{font-size:.8rem;gap:6px;opacity:.85}
 .hbsort .it{align-items:center}.hbsort .sw{margin-left:auto}
@@ -609,25 +611,27 @@ const editBtn=(attr,id)=>`<button class="ib sm" ${attr}="${id}" aria-label="Edit
 const emptyNice=(icon,msg,cta)=>`<div class="empty">${ic(icon).replace('<svg','<svg width="38" height="38"')}<p>${esc(msg)}</p>${cta?`<button class="linkbtn" data-act="focusadd">${esc(cta)}</button>`:''}</div>`;
 function rList(){const l=L();if(!l){nav('home');return}if(l.type==='books')return rBooks(l);if(l.type==='people')return rPeople(l);const T=TYPES[l.type]||TYPES.check;
  const shop=l.type==='grocery'&&l.shop&&(l.shops||[]).includes(l.shop)?l.shop:'';
- const vis=l.items.filter(i=>!shop||!i.shop||i.shop===shop);
+ const OBJT=['grocery','wishlist','gifts','check'].includes(l.type),lcats=OBJT?[...new Set(l.items.map(i=>i.cat).filter(Boolean))].sort():[],lc=lcats.includes(licat[l.id])?licat[l.id]:'';
+ const vis=l.items.filter(i=>(!shop||!i.shop||i.shop===shop)&&(!lc||i.cat===lc));
  const n=vis.length,dn=vis.filter(i=>i.done).length;let extra=`${n-dn} left`;
  if(T.price){const open=vis.filter(i=>!i.done),priced=open.filter(i=>i.price!==undefined&&i.price!==''),tot=priced.reduce((a,i)=>a+(+i.price||0),0),miss=open.length-priced.length;
   if(priced.length)extra+=` · ${T.price} ${euro(tot)}${miss?` (+ ${miss} without price)`:''}`}
  const stat=`<b>${dn} of ${n} ${l.type==='wishlist'?'bought':'checked'}</b><span>${extra}</span><div class="bar"><i style="width:${n?dn/n*100:0}%"></i></div>`;
  const items=[...vis].sort((a,b)=>(a.done?1:0)-(b.done?1:0));
  const shopBar=l.type!=='grocery'?'':(l.shops||[]).length?`<div class="shopbar"><span class="muted">Shopping at</span>${['',...l.shops].map(s=>`<button class="chip${shop===s?' on':''}" data-shop="${esc(s)}">${s?esc(s):'Everywhere'}</button>`).join('')}</div>`:`<div class="shopbar"><button class="chip" data-act="editlist">+ Add your supermarkets and usual items</button></div>`;
+ const catBar=lcats.length?`<div class="catbar"><button class="chip${lc?'':' on'}" data-licat="">All</button>${lcats.map(c=>`<button class="chip${lc===c?' on':''}" data-licat="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:'';
  const usual=l.type==='grocery'&&(l.usual||[]).length?`<div class="chips usual">${l.usual.map(u=>`<button class="chip" data-usual="${esc(u)}">+ ${esc(u)}</button>`).join('')}</div>`:'';
  const body=items.length?`<ul class="items" data-sort="list">${items.map(i=>{let sub='',pill='',pink='';
    if(l.type==='grocery'){pill=[i.qty,i.price?euro(+i.price):''].filter(Boolean).join(' · ');if(!shop&&i.shop)sub=i.shop}
    if(l.type==='people'){sub=i.note;pink=' pink'}
    if(l.type==='gifts'){sub=[i.note,i.occ].filter(Boolean).join(' · ');pill=i.price?euro(+i.price):''}
    if(l.type==='wishlist'){const a=i.added||TODAY();if(i.done&&i.got){const d=daysBetween(a,i.got);sub=`Got it after ${d} day${d===1?'':'s'} of waiting`}else{const d=daysBetween(a,TODAY());sub=d?`On your list for ${d} day${d===1?'':'s'}`:'Added today'}pill=i.price?euro(+i.price):''}
-   return `<li class="it${i.done?' done':''}${pink}" data-rid="${i.id}">${grip()}<button class="tick" data-tick="${i.id}" aria-label="Check"><span></span></button><div class="tx"><p>${esc(i.text)}</p>${sub?`<small>${esc(sub)}</small>`:''}</div>${i.photo?`<button class="iphmini" data-iph="${i.id}" aria-label="See the product photo">${pimg(i.photo)}</button>`:''}${pill?`<span class="pill">${esc(pill)}</span>`:''}${editBtn('data-iedit',i.id)}</li>`}).join('')}</ul>`
+   return `<li class="it${i.done?' done':''}${pink}" data-rid="${i.id}">${grip()}<button class="tick" data-tick="${i.id}" aria-label="Check"><span></span></button><div class="tx"><p>${esc(i.text)}</p>${sub||(i.cat&&!lc)?`<small>${esc([!lc&&i.cat,sub].filter(Boolean).join(' · '))}</small>`:''}</div>${i.photo?`<button class="iphmini" data-iph="${i.id}" aria-label="See the product photo">${pimg(i.photo)}</button>`:''}${okUrl(i.link)?`<a class="ib sm ilink" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer" aria-label="Open the product link">${ic('link')}</a>`:''}${pill?`<span class="pill">${esc(pill)}</span>`:''}${editBtn('data-iedit',i.id)}</li>`}).join('')}</ul>`
    +(dn?`<div class="chips"><button class="go alt sm" data-act="clear" data-confirm="Remove the checked items">Clear checked</button></div>`:'')
   :emptyNice(T.icon,T.empty,'Add the first one');
  $('p-list').innerHTML=`<div class="top">${back('home')}<h2>${esc(l.name)}</h2><button class="ib" data-act="editlist" aria-label="List settings">${ic('pen')}</button></div>
  ${shopBar}<div class="card stat">${stat}</div>
- <form class="addf f${T.f.length}" id="listf">${T.f.map(([k,p])=>`<input name="${k}" placeholder="${esc(p)}" autocomplete="off" ${k==='price'?'inputmode="decimal" style="flex:0 1 120px"':''} ${k==='text'?'required':''}>`).join('')}<button class="go" aria-label="Add">+</button></form>${usual}${body}`}
+ <form class="addf f${T.f.length}" id="listf">${T.f.map(([k,p])=>`<input name="${k}" placeholder="${esc(p)}" autocomplete="off" ${k==='price'?'inputmode="decimal" style="flex:0 1 120px"':''} ${k==='text'?'required':''}>`).join('')}<button class="go" aria-label="Add">+</button></form>${OBJT?`<div class="moreopt"><button class="linkbtn" data-act="imore">${ic('pen').replace('<svg','<svg width="13" height="13"')} More details: photo, link, category…</button></div>`:''}${usual}${catBar}${body}`}
 function rPeople(l){const groups={};for(const i of l.items){const k=(i.text||'').trim().toLowerCase();(groups[k]=groups[k]||{name:i.text.trim(),its:[]}).its.push(i)}
  const last=g=>g.its.reduce((m,i)=>(i.when||'')>m?i.when:m,'');const gs=Object.values(groups).sort((a,b)=>last(b).localeCompare(last(a))||a.name.localeCompare(b.name));
  const names=gs.map(g=>g.name);
@@ -636,13 +640,16 @@ function rPeople(l){const groups={};for(const i of l.items){const k=(i.text||'')
  ${gs.length?gs.map(g=>`<details class="card pgrp" open><summary><b>${esc(g.name)}</b><small>${g.its.length} note${g.its.length===1?'':'s'}</small></summary>
   ${g.its.slice().sort((a,b)=>(b.when||'').localeCompare(a.when||'')).map(i=>`<div class="pnote"><div style="flex:1;min-width:0"><small>${i.when?longDate(i.when):'No date'}</small><p>${esc(i.note||'')}</p></div>${editBtn('data-iedit',i.id)}</div>`).join('')}</details>`).join('')
   :emptyNice('heart','The interview, the coffee order, the birthday: little things people tell you.','Add the first one')}`}
-function itemEditSheet(l,i){const T=TYPES[l.type]||TYPES.check;
- sheet(`<h2>Edit</h2><form id="ief" style="display:grid;gap:10px">${T.f.map(([k,p])=>`<label>${({text:'Name',qty:'Quantity',price:'Price (€)',note:l.type==='people'?'What they told you':'Note',occ:'Occasion',when:'When'})[k]||esc(p.replace(/\s*\(optional\)|…$/g,''))}${k==='note'&&l.type==='people'?`<textarea class="field" name="note" rows="4">${esc(i.note||'')}</textarea>`:`<input class="field" name="${k}" ${k==='when'?'type="date"':''} value="${esc(i[k]??'')}" ${k==='price'?'inputmode="decimal"':''} ${k==='text'?'required':''}>`}</label>`).join('')}
+function itemEditSheet(l,i,isNew){const T=TYPES[l.type]||TYPES.check,OBJT=['grocery','wishlist','gifts','check'].includes(l.type),cats=[...new Set(l.items.map(x=>x.cat).filter(Boolean))];if(!isNew)newPh=null;
+ sheet(`<h2>${isNew?'Add':'Edit'}</h2><form id="ief" style="display:grid;gap:10px">${T.f.map(([k,p])=>`<label>${({text:'Name',qty:'Quantity',price:'Price (€)',note:l.type==='people'?'What they told you':'Note',occ:'Occasion',when:'When'})[k]||esc(p.replace(/\s*\(optional\)|…$/g,''))}${k==='note'&&l.type==='people'?`<textarea class="field" name="note" rows="4">${esc(i.note||'')}</textarea>`:`<input class="field" name="${k}" ${k==='when'?'type="date"':''} value="${esc(i[k]??'')}" ${k==='price'?'inputmode="decimal"':''} ${k==='text'?'required':''}>`}</label>`).join('')}
  ${l.type==='grocery'?`<label>Supermarket<input class="field" name="shop" list="shopdl" value="${esc(i.shop||'')}" placeholder="Any supermarket" autocomplete="off"><datalist id="shopdl">${(l.shops||[]).map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
  <label class="chk"><input type="checkbox" name="usual"${(l.usual||[]).some(u=>u.toLowerCase()===String(i.text).toLowerCase())?' checked':''}><span>Usual item: one tap to add it again next time</span></label>`:''}
  ${l.type==='wishlist'?`<label>On the list since<input class="field" type="date" name="added" value="${i.added||TODAY()}"></label>`:''}
- <div class="iphoto">${i.photo?`<button type="button" class="iphthumb" data-iph="${i.id}" aria-label="See the photo">${pimg(i.photo)}</button><label class="linkbtn upl">Change photo<input type="file" data-iphup="${i.id}" accept="image/*"></label><button type="button" class="linkbtn" data-iphdel="${i.id}">Remove photo</button>`:`<label class="linkbtn upl">${ic('img').replace('<svg','<svg width="15" height="15"')} Add a photo of the product<input type="file" data-iphup="${i.id}" accept="image/*"></label>`}</div>
- <button class="go">Save</button><button type="button" class="go danger" data-idel="${i.id}">Delete</button><button type="button" class="go ghost" data-act="close">Cancel</button></form>`);$('ief').dataset.id=i.id}
+ ${OBJT?`<label>Link (optional)<input class="field" name="link" type="url" value="${esc(i.link||'')}" placeholder="https://… the product page"></label>
+ <label>Category (optional)<input class="field" name="cat" list="catdl" value="${esc(i.cat||'')}" placeholder="${l.type==='grocery'?'Fruit, Dairy, Cleaning…':'Beauty, Clothes, Home…'}" autocomplete="off"><datalist id="catdl">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>`:''}
+ <div class="iphoto">${newPh&&isNew?`<span class="iphthumb"><img src="${URL.createObjectURL(newPh)}" alt=""></span><span class="muted sm" style="margin:0">Photo ready</span>`:i.photo?`<button type="button" class="iphthumb" data-iph="${i.id}" aria-label="See the photo">${pimg(i.photo)}</button><label class="linkbtn upl">Change photo<input type="file" data-iphup="${i.id}" accept="image/*"></label><button type="button" class="linkbtn" data-iphdel="${i.id}">Remove photo</button>`:`<label class="linkbtn upl">${ic('img').replace('<svg','<svg width="15" height="15"')} Add a photo of the product<input type="file" data-iphup="${i.id}" accept="image/*"></label>`}</div>
+ <button class="go">${isNew?'Add to the list':'Save'}</button>${isNew?'':`<button type="button" class="go danger" data-idel="${i.id}">Delete</button>`}<button type="button" class="go ghost" data-act="close">Cancel</button></form>`);$('ief').dataset.id=i.id;if(isNew)$('ief').dataset.new='1'}
+let newPh=null,licat={};
 const rowEdit=(arr,ph)=>`${(arr.length?arr:['']).map(v=>`<div class="srow"><input class="field" value="${esc(v)}" placeholder="${ph}"><button type="button" class="x" data-act="srowdel" aria-label="Remove">×</button></div>`).join('')}`;
 
 /* ---------- calendar, day, to-do, habits ---------- */
@@ -1129,6 +1136,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  else if(d.mvagain){moveSheet(S.moves.find(m=>m.id===d.mvagain),true)}
  else if(d.hb){hbid=d.hb;nav('hobby')}
  else if(d.pj){pjid=d.pj;nav('proj')}
+ else if(d.licat!==undefined){const l=L();licat[l.id]=d.licat;render()}
  else if(d.sp){spid=d.sp;nav('space')}
  else if(d.spldel){const x=SP(),ix=x.links.findIndex(k=>k.id===d.spldel),[k]=x.links.splice(ix,1);save();render();toast('Link removed',()=>x.links.splice(ix,0,k))}
  else if(d.spnote){const x=SP();ensureLinks(x);const n={id:uid(),title:'',html:'',fav:false,created:Date.now(),updated:Date.now(),folder:x.folder};S.notes.push(n);nid=n.id;save();nav('note');setTimeout(()=>$('ntitle')&&$('ntitle').focus(),50)}
@@ -1138,6 +1146,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  else{hit=false;switch(d.act){
   case 'stats':hit=true;nav('stats');break;
   case 'bubbles':hit=true;bubbleSheet();break;
+  case 'imore':{hit=true;const l=L(),f=$('listf'),draft={id:uid()};if(f)f.querySelectorAll('input[name]').forEach(x=>{const v=x.value.trim();if(v)draft[x.name]=x.name==='price'?parsePrice(v):v});draft.text=draft.text||'';if(l.type==='grocery'&&l.shop)draft.shop=l.shop;newPh=null;itemEditSheet(l,draft,true);if(f)f.reset();setTimeout(()=>{const i=document.querySelector('#ief [name=text]');i&&!i.value&&i.focus()},60);break}
   case 'spnew':hit=true;spaceSheet(null);break;
   case 'spedit':hit=true;spaceSheet(SP());break;
   case 'spdel':{hit=true;const x=SP(),ix=S.spaces.indexOf(x);S.spaces.splice(ix,1);close();save();nav('spaces');toast(x.name+' removed. Its to-dos and notes are kept.',()=>S.spaces.splice(ix,0,x));break}
@@ -1170,6 +1179,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.stf){st[t.dataset.stf]=t.value;render();e.stopImmediatePropagation()}
  else if(t.id==='pjph'&&t.files[0]){const p=PJ();toast('Saving the photo…',null);storePhoto(t.files[0],1600).then(ph=>{p.photo=ph;save();render();toast('Photo saved',null)},()=>toast('This photo could not be saved. Try a JPG or PNG.',null));e.stopImmediatePropagation()}
  else if(t.dataset.hbv){const k=t.dataset.hbv,h=S.home.hidden;if(t.checked)S.home.hidden=h.filter(x=>x!==k);else if(!h.includes(k))h.push(k);save();if(page==='home')render();e.stopImmediatePropagation()}
+ else if(t.dataset.iphup&&t.files[0]&&$('ief')&&$('ief').dataset.new){newPh=t.files[0];t.closest('.iphoto').innerHTML=`<span class="iphthumb"><img src="${URL.createObjectURL(newPh)}" alt=""></span><span class="muted sm" style="margin:0">Photo ready</span>`;e.stopImmediatePropagation()}
  else if(t.dataset.iphup&&t.files[0]){const l=L(),it=l.items.find(z=>z.id===t.dataset.iphup);toast('Saving the photo…',null);storePhoto(t.files[0],1400).then(ph=>{it.photo=ph;save();render();if($('ief'))itemEditSheet(l,it);toast('Photo saved',null)},()=>toast('This photo could not be saved. Try a JPG or PNG.',null));e.stopImmediatePropagation()}
  else if(t.id==='ncfold'){const n=NT();if(t.value)n.folder=t.value;else delete n.folder;save();toast(t.value?'Moved to '+FOLD(t.value).name:'Moved out of the folder',null);e.stopImmediatePropagation()}},true);
 document.addEventListener('submit',ev=>{const f=ev.target,fd=new FormData(f),g=k=>String(fd.get(k)||'').trim();let hit=true;
@@ -1568,7 +1578,7 @@ document.addEventListener('submit',ev=>{const f=ev.target;ev.preventDefault();co
   const data={title:g('title').trim(),serves:+g('serves')||'',time:g('time').trim(),ingr,steps:g('steps').split('\n').map(x=>x.trim()).filter(Boolean),note:g('note').trim()};if(!data.title)return;
   const r=S.recipes.find(x=>x.id===rid&&page==='recipe');let tgt=r;if(r)Object.assign(r,data);else{const n={id:uid(),at:TODAY(),...data};S.recipes.push(n);rid=n.id;tgt=n}rServ=null;save();close();nav('recipe');
   if(recFile){const fl=recFile;recFile=null;toast('Saving the photo…',null);storePhoto(fl,1600).then(ph=>{tgt.photo=ph;save();render();toast('Photo saved',null)},()=>toast('This photo could not be saved. Try a JPG or PNG.',null))}return}
- else if(f.id==='ief'){const l=L(),i=l&&l.items.find(z=>z.id===f.dataset.id);if(i){for(const k of ['text','qty','note','price','occ','when']){if(!fd.has(k))continue;const v=String(fd.get(k)).trim();if(k==='price')i[k]=parsePrice(v);else i[k]=v;if(!i[k]&&k!=='text')delete i[k]}if(fd.has('shop')){const v=String(fd.get('shop')).trim();if(v){const ex=(l.shops||[]).find(x=>x.toLowerCase()===v.toLowerCase());i.shop=ex||v;if(!ex)(l.shops=l.shops||[]).push(v)}else delete i.shop}
+ else if(f.id==='ief'){const l=L();let i=l&&l.items.find(z=>z.id===f.dataset.id);if(!i&&l&&f.dataset.new){if(!String(fd.get('text')||'').trim())return;i={id:f.dataset.id,text:''};if(l.type==='wishlist')i.added=TODAY();l.items.push(i);if(newPh){const fl=newPh;newPh=null;toast('Saving the photo…',null);storePhoto(fl,1400).then(ph=>{i.photo=ph;save();render();toast('Photo saved',null)},()=>toast('This photo could not be saved.',null))}}if(i){for(const k of ['text','qty','note','price','occ','when','cat']){if(!fd.has(k))continue;const v=String(fd.get(k)).trim();if(k==='price')i[k]=parsePrice(v);else i[k]=v;if(!i[k]&&k!=='text')delete i[k]}if(fd.has('link')){const v=String(fd.get('link')).trim();if(okUrl(v))i.link=v;else delete i.link}if(fd.has('shop')){const v=String(fd.get('shop')).trim();if(v){const ex=(l.shops||[]).find(x=>x.toLowerCase()===v.toLowerCase());i.shop=ex||v;if(!ex)(l.shops=l.shops||[]).push(v)}else delete i.shop}
    if(l.type==='grocery'){const u=(l.usual=l.usual||[]),k=u.findIndex(x=>x.toLowerCase()===i.text.toLowerCase());if(fd.get('usual')&&k<0)u.push(i.text);if(!fd.get('usual')&&k>=0)u.splice(k,1)}if(fd.has('added'))i.added=String(fd.get('added'))||i.added}close()}
  else if(f.id==='tef'){const x=S.todos.find(z=>z.id===f.dataset.id);if(x){x.text=String(fd.get('text')).trim()||x.text;const dt=String(fd.get('date'));if(dt&&dt!==x.date){if(dt>x.date)x.moved=(x.moved||0)+1;x.date=dt;x.dropped=false}if(fd.has('cat')){const c=String(fd.get('cat'));if(c)x.cat=c;else delete x.cat}}close()}
  else if(f.id==='hef'){const h=S.habits.find(z=>z.id===f.dataset.id);if(h)h.name=String(fd.get('text')).trim()||h.name;close()}
