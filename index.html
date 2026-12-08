@@ -96,7 +96,7 @@ img,svg,video,canvas,select,input,textarea{max-width:100%}.top h2{min-width:0;ov
 .bub:active{transform:rotate(var(--rot)) scale(.95)}
 .bub>svg{width:1.7rem;height:1.7rem;color:var(--c);flex:none}
 [data-skin=dark] .bub>svg{color:color-mix(in srgb,var(--c) 45%,var(--gold))}
-.bub b{font-size:.88rem;line-height:1.15;font-weight:800;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.bub b{font-size:.88rem;line-height:1.32;padding-bottom:.08em;font-weight:800;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 [data-skin=dark] .bub b{font-weight:600;font-size:.95rem}
 .bub small{font-size:.72rem;color:var(--soft);white-space:nowrap}
 .bub.add{background:transparent;box-shadow:none}
@@ -513,7 +513,7 @@ const TYPES={
 const DEF={mode:'auto',darkFrom:'09:00',darkTo:'18:00',filter:true,fFrom:'21:30',fTo:'07:00',fs:{coquette:1,dark:1.1},goal:2000,glasses:10,remWater:true,remEvery:2,remFrom:'09:00',remTo:'21:00',remTodo:true,remTodoAt:'09:00',units:'metric',wake:'05:00',sleep:'22:00',cafLimit:400,cafCut:6};
 const habitSeed=()=>['Wake up early','Morning pilates','Water bottle','Show in Spanish','SPF in the morning','Remove makeup'].map(n=>({id:uid(),name:n,days:{}}));
 function fresh(){return{v:2,updated:0,notes:[],settings:{...DEF},habits:habitSeed(),todos:[],water:{},coffee:{},recipes:[],vision:{bg:null,items:[]},boards:[],albums:[{id:uid(),name:'Style',photos:[]},{id:uid(),name:'Pilates',photos:[]}],lists:[
- {id:uid(),type:'grocery',name:'Groceries this week',icon:'basket',color:COLORS[1],items:[]},
+ {id:uid(),type:'grocery',name:'Groceries',icon:'basket',color:COLORS[1],items:[]},
  {id:uid(),type:'people',name:'My People',icon:'heart',color:COLORS[2],items:[]},
  {id:uid(),type:'gifts',name:'Presents & Gifts',icon:'gift',color:COLORS[4],items:[]},
  {id:uid(),type:'wishlist',name:'Wishlist',icon:'bag',color:COLORS[3],items:[{id:uid(),text:'Oval sunglasses, tortoiseshell',added:TODAY()},{id:uid(),text:'Prescription glasses, clear brown',added:TODAY()}]},
@@ -524,7 +524,7 @@ function parsePrice(v){v=String(v??'').replace(/[^\d.,]/g,'');if(!v)return '';
  const n=parseFloat(v);return isFinite(n)?String(Math.round(n*100)/100):''}
 /* repairs damaged or partial data so the app never opens blank */
 function tidy(o){const arr=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[],obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},id=x=>{if(!x.id)x.id=uid();return x};
- o.lists=arr(o.lists).map(l=>{id(l);l.name=String(l.name??'Untitled list');l.type=l.type in TYPES?l.type:'check';if(!/^#[0-9a-f]{3,8}$/i.test(l.color||''))l.color=COLORS[Math.abs([...l.id].reduce((h,c)=>h*31+c.charCodeAt(0)|0,0))%COLORS.length];if(!l.icon)l.icon=TYPES[l.type].icon;l.items=arr(l.items).map(i=>{id(i);i.text=String(i.text??'');if(i.price!=null&&i.price!==''){i.price=parsePrice(i.price);if(!i.price)delete i.price}return i});return l});
+ o.lists=arr(o.lists).map(l=>{id(l);l.name=String(l.name??'Untitled list');if(l.name==='Groceries this week')l.name='Groceries';l.type=l.type in TYPES?l.type:'check';if(!/^#[0-9a-f]{3,8}$/i.test(l.color||''))l.color=COLORS[Math.abs([...l.id].reduce((h,c)=>h*31+c.charCodeAt(0)|0,0))%COLORS.length];if(!l.icon)l.icon=TYPES[l.type].icon;l.items=arr(l.items).map(i=>{id(i);i.text=String(i.text??'');if(i.price!=null&&i.price!==''){i.price=parsePrice(i.price);if(!i.price)delete i.price}return i});return l});
  o.habits=arr(o.habits).map(h=>{id(h);h.name=String(h.name??'Habit');h.days=obj(h.days);return h});
  o.todos=arr(o.todos).map(t=>{id(t);t.text=String(t.text??'');if(!/^\d{4}-\d\d-\d\d$/.test(t.date||''))t.date=TODAY();return t});
  o.albums=arr(o.albums).map(a=>{id(a);a.name=String(a.name??'Album');a.photos=arr(a.photos);return a});
@@ -591,7 +591,7 @@ function rHome(){const t=TODAY(),hd=S.habits.filter(h=>h.days[t]).length,td=S.to
  recipes:`<button class="bub s6" data-go="recipes" style="--c:${COLORS[1]}">${ic('cook')}<b>Recipes</b><small>${S.recipes.length} saved</small></button>`,
  meals:`<button class="bub s4" data-go="meals" style="--c:${COLORS[5]}">${ic('meal')}<b>Meal plan</b><small>${(S.meals[t]||[]).length?(S.meals[t]||[]).length+' today':'plan the week'}</small></button>`,
  spaces:`<button class="bub s3" data-go="spaces" style="--c:${COLORS[4]}">${ic('folder')}<b>Spaces</b><small>${S.spaces.length?S.spaces.length+' space'+(S.spaces.length===1?'':'s'):'work, home…'}</small></button>`,
- langs:`<button class="bub s1" data-go="langs" style="--c:${COLORS[6]}">${ic('globe')}<b>Languages</b><small>${S.langs.length?S.langs.map(l=>sumA(l.sessions.filter(x=>x.date===t).map(x=>+x.min||0))).reduce((a,b)=>a+b,0)+' min today':'add one'}</small></button>`,
+ langs:`<button class="bub s4" data-go="langs" style="--c:${COLORS[6]}">${ic('globe')}<b>Languages</b><small>${S.langs.length?S.langs.map(l=>sumA(l.sessions.filter(x=>x.date===t).map(x=>+x.min||0))).reduce((a,b)=>a+b,0)+' min today':'add one'}</small></button>`,
  moves:`<button class="bub s7" data-go="moves" style="--c:${COLORS[4]}">${ic('run')}<b>Movement</b><small>${S.moves.some(m=>m.date===t)?'moved today':S.moves.length+' logged'}</small></button>`,
  hobbies:`<button class="bub s5" data-go="hobbies" style="--c:${COLORS[3]}">${ic('palette')}<b>Hobbies</b><small>${S.hobbies.length} hobb${S.hobbies.length===1?'y':'ies'}</small></button>`,
  stats:`<button class="bub s6" data-go="stats" style="--c:${COLORS[0]}">${ic('chart')}<b>Statistics</b><small>how it's going</small></button>`};
