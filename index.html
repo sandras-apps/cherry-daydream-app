@@ -245,6 +245,9 @@ ul.items{list-style:none;margin:0;padding:0}
 .tourc{text-align:center}.tic{width:64px;height:64px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:var(--blush);color:var(--accent)}.tic svg{width:32px;height:32px}
 .tdots{display:flex;gap:6px;justify-content:center}.tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.tdots i.on{background:var(--accent);width:20px;border-radius:4px}
 #tour{z-index:9}
+.wsub{display:flex!important;gap:8px;justify-content:center;align-items:center}.wsub span{display:inline-flex;align-items:center;gap:2px}.wsub svg{width:.95em;height:.95em}
+.wbub{background-image:linear-gradient(to top,color-mix(in srgb,var(--c) 45%,transparent) var(--lvl),transparent var(--lvl)),radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--c) 14%,var(--card)),color-mix(in srgb,var(--c) 34%,var(--card)) 75%)!important}
+[data-skin=dark] .wbub{background-image:linear-gradient(to top,color-mix(in srgb,var(--c) 30%,transparent) var(--lvl),transparent var(--lvl)),radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 38%,#3a1520),#1e0b0f 82%)!important}
 .ibox{margin-bottom:8px}.ibox .irow{margin-bottom:2px}.isplit{display:grid;gap:4px;margin:2px 0 2px 14px}
 .srowi{display:grid;grid-template-columns:minmax(0,1fr) 72px 36px;gap:6px;align-items:center}.dotb2{color:var(--accent);font-weight:900}
 .isadd{min-height:32px;font-size:.82rem;padding:0 4px 0 14px;text-decoration:none}
@@ -445,7 +448,8 @@ function tidy(o){const arr=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object
  o.boards=arr(o.boards).map(b=>{id(b);b.name=String(b.name??'Board');b.items=arr(b.items).filter(i=>i.p).map(i=>{id(i);for(const[k,v]of[['x',50],['y',50],['w',30],['r',0]])if(!isFinite(+i[k]))i[k]=v;return i});b.ratio=b.ratio||'a4';return b});
  o.recipes=arr(o.recipes).map(r=>{id(r);r.title=String(r.title??'Recipe');r.ingr=arr(r.ingr);r.steps=Array.isArray(r.steps)?r.steps.map(String):[];return r});
  o.notes=arr(o.notes).map(n=>{id(n);n.title=String(n.title??'');n.html=String(n.html??'');n.created=+n.created||Date.now();n.updated=+n.updated||n.created;return n});
- o.water=obj(o.water);o.coffee=obj(o.coffee);return o}
+ o.water=obj(o.water);o.coffee=obj(o.coffee);o.waterAt=obj(o.waterAt);
+ if(!/^\d{4}-\d\d-\d\d$/.test(o.since||'')){const ks=[...Object.keys(o.water),...Object.keys(o.coffee),...o.todos.map(t=>t.date),...o.habits.flatMap(h=>Object.keys(h.days))].filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&k<=TODAY()).sort();o.since=ks[0]||TODAY()}return o}
 function migrate(o){if(!o||typeof o!=='object')return null;
  if(o.v===2){o.settings={...DEF,...o.settings,fs:{...DEF.fs,...(o.settings||{}).fs}};o.habits=(o.habits||[]).map(h=>({...h,days:h.days||{}}));o.todos=o.todos||[];o.lists=o.lists||[];o.notes=o.notes||[];o.albums=o.albums||[];o.vision=o.vision||{bg:null,items:[]};if(!o.boards){o.boards=[];if(o.vision.bg||o.vision.items.length)o.boards.push({id:uid(),name:'Vision 2027',orig:o.vision.bg,ratio:'a4',items:o.vision.items.map(i=>({...i,w:Math.max(20,i.w)}))})}o.coffee=o.coffee||{};if(o.settings.cafLimit>400)o.settings.cafLimit=400;o.lists.forEach(l=>{if(l.type==='books'){if(l.name==='2027 Shelf')l.name='My Shelf';l.items.forEach(b=>{b.status=bst(b.status);b.added=b.added||TODAY()})}});o.recipes=o.recipes||[];o.lists.forEach(l=>{if(l.type==='gifts'&&l.name==='Christmas gifts')l.name='Presents & Gifts'});o.todos=o.todos||[];o.water=o.water||{};o.lists=o.lists||[];return tidy(o)}
  if(!Array.isArray(o.lists))return null;const n=fresh();const hl=o.lists.find(l=>l.type==='habits');
@@ -453,7 +457,7 @@ function migrate(o){if(!o||typeof o!=='object')return null;
  n.lists=o.lists.filter(l=>l.type!=='habits').map(l=>l.type==='wish'?{...l,type:'wishlist',name:l.name==='Wait 30 days'?'Wishlist':l.name}:l);
  n.updated=o.updated||0;return n}
 const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-let S=migrate(rd(K2))||migrate(rd(K1))||fresh();
+let S=migrate(rd(K2))||migrate(rd(K1))||tidy(fresh());
 let page='home',cur=null,undo=null,ref=null,pushT=null,armed=null;
 let sel=TODAY(),calM=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1)})(),calTab='all';
 
@@ -483,6 +487,8 @@ const deco=()=>'';
 function streak(h,from){let n=0,k=from||TODAY();if(!h.days[k])k=addD(k,-1);while(h.days[k]){n++;k=addD(k,-1)}return n}
 function rate(h,days){let c=0;for(let i=0;i<days;i++)if(h.days[addD(TODAY(),-i)])c++;return c/days}
 const waterOf=k=>(S.water[k]||[]).reduce((a,b)=>a+b,0);
+function addWater(v){const t=TODAY();(S.water[t]=S.water[t]||[]).push(v);(S.waterAt[t]=S.waterAt[t]||[]).push(Date.now());S.lastDrink=Date.now()}
+function undoWater(){const t=TODAY(),a=S.water[t];if(a&&a.length){a.pop();(S.waterAt[t]||[]).pop()}}
 const habitPct=k=>S.habits.length?S.habits.filter(h=>h.days[k]).length/S.habits.length:0;
 const L=()=>S.lists.find(l=>l.id===cur);
 function toast(t,fn){undo=fn;$('toastT').textContent=t;document.querySelector('#toast button').style.display=fn?'':'none';$('toast').style.paddingRight=fn?'':'18px';$('toast').style.display='flex';clearTimeout(toast.t);toast.t=setTimeout(()=>{$('toast').style.display='none';undo=null},5000)}
@@ -492,7 +498,7 @@ function rHome(){const t=TODAY(),hd=S.habits.filter(h=>h.days[t]).length,td=S.to
  const prog=l=>{const n=l.items.length;if(l.type==='books')return `${n} book${n===1?'':'s'}`;if(!n)return 'empty';if(l.type==='people'){const pp=new Set(l.items.map(i=>(i.text||'').trim().toLowerCase())).size;return `${pp} ${pp===1?'person':'people'} · ${n} note${n===1?'':'s'}`}return `${l.items.filter(i=>i.done).length} of ${n}`};
  const html=`
  <button class="bub s0" data-day="${t}" style="--c:${COLORS[0]}">${deco()}${ic('cal')}<b>Today</b><small>${hd}/${S.habits.length} · ${td} to-do</small></button>
- <button class="bub s1" data-go="water" style="--c:${COLORS[2]}">${deco()}${ic('drop')}<b>Water & coffee</b><small>${ml(w)} / ${ml(S.settings.goal)}${cofOf(t).length?' · '+cofOf(t).length+' coffee':''}</small></button>
+ <button class="bub s1 wbub" data-go="water" style="--c:${COLORS[2]};--lvl:${Math.min(100,Math.round(w/S.settings.goal*100))}%">${deco()}${ic('drop')}<b>Water & coffee</b><small class="wsub"><span>${ic('drop')}${Math.min(999,Math.round(w/S.settings.goal*100))}%</span><span>${ic('cup')}${cofOf(t).length}</span></small></button>
  <button class="bub s2" data-go="boards" style="--c:${COLORS[3]}">${ic('star')}<b>Manifest & Visualize</b><small>${S.boards.reduce((a,b)=>a+b.items.length,0)} came true</small></button>
  <button class="bub s6" data-go="recipes" style="--c:${COLORS[1]}">${ic('cook')}<b>Recipes</b><small>${S.recipes.length} saved</small></button>
  ${S.lists.map((l,i)=>`<button class="bub s${[3,1,5,0,4,7,2,6][i%8]}" data-open="${l.id}" style="--c:${esc(l.color)}">${deco()}${ic(l.icon)}<b>${esc(l.name)}</b><small>${esc(prog(l))}</small></button>`).join('')}
@@ -732,7 +738,7 @@ async function authSubmit(e){e.preventDefault();e.stopPropagation();const f=e.ta
   else{const {error}=await sb.auth.updateUser({password:String(fd.get('pw'))});if(error)throw error;history.replaceState(null,'',location.pathname);await enter((await sb.auth.getUser()).data.user)}}
  catch(err){const t=String(err&&err.message||'');authShow(f.dataset.mode,/invalid login/i.test(t)?'Email or password not right. Try again.':/should be at least|weak/i.test(t)?'Choose a longer password (8 characters or more).':'Something went wrong. Check your connection and try again.')}}
 async function enter(user){if(!user)return;const fresh1=localStorage.getItem('cd-owner')!==user.id;
- if(fresh1){if(localStorage.getItem('cd-owner')){S=fresh();S.tourDone=true}localStorage.setItem('cd-owner',user.id)}
+ if(fresh1){if(localStorage.getItem('cd-owner')){S=tidy(fresh());S.tourDone=true}localStorage.setItem('cd-owner',user.id)}
  UID=user.id;UEMAIL=user.email||'';ref={set:o=>sb.from('app_state').upsert({user_id:UID,json:o.json,updated:o.updated}).then(r=>{if(r.error)throw r.error})};
  $('auth').classList.remove('open');await pull(fresh1);render();if(!S.tourDone)setTimeout(showTour,400)}
 async function signOut(){try{await sb.auth.signOut()}catch(e){}try{localStorage.removeItem(K2);localStorage.removeItem('cd-owner')}catch(e){}location.reload()}
@@ -1036,14 +1042,14 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(d.delph){const a=A(),ix=a.photos.findIndex(x=>x.id===d.delph),[ph]=a.photos.splice(ix,1);close();save();render();toast('Photo deleted',()=>a.photos.splice(ix,0,ph));return}
  if(d.cm){calM=new Date(calM.getFullYear(),calM.getMonth()+ +d.cm,1);render();return}
  if(d.tab){calTab=d.tab;render();return}
- if(d.todo){const x=S.todos.find(t=>t.id===d.todo);x.done=!x.done;save();render();return}
+ if(d.todo){const x=S.todos.find(t=>t.id===d.todo);x.done=!x.done;if(x.done)x.doneAt=Date.now();else delete x.doneAt;save();render();return}
  if(d.deltodo){close();const ix=S.todos.findIndex(t=>t.id===d.deltodo),[it]=S.todos.splice(ix,1);save();render();toast('To-do deleted',()=>S.todos.splice(ix,0,it));return}
  if(d.mv){const [id,k]=d.mv.split('|'),x=S.todos.find(t=>t.id===id);x.date=k;save();render();toast('Moved to '+nice(k),null);return}
  if(d.drop){const x=S.todos.find(t=>t.id===d.drop);x.dropped=true;save();render();toast('Let it go',()=>{x.dropped=false});return}
  if(d.hab){const h=S.habits.find(x=>x.id===d.hab);if(h.days[sel])delete h.days[sel];else h.days[sel]=1;save();render();return}
  if(d.delhab){close();const ix=S.habits.findIndex(x=>x.id===d.delhab),[h]=S.habits.splice(ix,1);save();if(page==='habit')nav('habits');else render();toast('Habit deleted',()=>S.habits.splice(ix,0,h));return}
- if(d.w){(S.water[TODAY()]=S.water[TODAY()]||[]).push(+d.w);S.lastDrink=Date.now();save();render();return}
- if(d.popw){(S.water[TODAY()]=S.water[TODAY()]||[]).push(+d.popw);S.lastDrink=Date.now();save();$('pop').classList.remove('open');render();toast('+'+d.popw+' ml. Well done.',()=>{const a=S.water[TODAY()];a&&a.pop()});return}
+ if(d.w){addWater(+d.w);save();render();return}
+ if(d.popw){addWater(+d.popw);save();$('pop').classList.remove('open');render();toast('+'+d.popw+' ml. Well done.',()=>{undoWater()});return}
  if(d.rec){rid=d.rec;rServ=null;nav('recipe');return}
  if(d.serv){const r=S.recipes.find(x=>x.id===rid);rServ=Math.max(1,(rServ||+r.serves||1)+ +d.serv);render();return}
  if(d.timer){const [sec,label]=d.timer.split('|');TIMERS.push({end:Date.now()+sec*1000,label});try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}renderTimers();return}
@@ -1072,7 +1078,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   case 'isplitadd':{const bx=b.closest('.ibox'),box=bx.querySelector('.isplit');if(!box.children.length){box.insertAdjacentHTML('beforeend',srowI(null,0))}box.insertAdjacentHTML('beforeend',srowI(null,box.children.length));renumber(bx);box.querySelector('.srowi [name=sq]:placeholder-shown')?.focus();b.textContent='+ Add another amount';break}
   case 'isplitdel':{const bx=b.closest('.ibox');b.closest('.srowi').remove();renumber(bx);if(!bx.querySelector('.srowi'))bx.querySelector('.isadd').textContent='Used more than once? Split it';break}
   case 'popclose':$('pop').classList.remove('open');break;
-  case 'popwater':(S.water[TODAY()]=S.water[TODAY()]||[]).push(250);S.lastDrink=Date.now();save();$('pop').classList.remove('open');render();toast('+250 ml water',null);break;
+  case 'popwater':addWater(250);save();$('pop').classList.remove('open');render();toast('+250 ml water',null);break;
   case 'cofundo':{const a=S.coffee[TODAY()];if(a&&a.length){a.pop();save();render()}break}
   case 'focusadd':if(page==='notes'){document.querySelector('[data-act=newnote]').click();break}{const f=document.querySelector('#p-'+page+' form input');f&&f.focus();break}
   case 'srowdel':{const r=b.closest('.srow');if(r.parentNode.children.length>1)r.remove();else r.querySelector('input').value='';break}
@@ -1095,7 +1101,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   case 'delalbum':{const a=A(),ix=S.albums.indexOf(a);S.albums.splice(ix,1);save();close();nav('albums');toast('Album deleted',()=>S.albums.splice(ix,0,a));break}
   case 'newlist':listSheet(null);break;case 'editlist':listSheet(l);break;case 'close':close();break;case 'backup':backupSheet();break;
   case 'today':sel=TODAY();const n=new Date();calM=new Date(n.getFullYear(),n.getMonth(),1);render();break;
-  case 'wundo':{const a=S.water[TODAY()];if(a&&a.length){a.pop();save();render()}break}
+  case 'wundo':{undoWater();save();render();break}
   case 'clear':{const old=l.items.slice();l.items=l.items.filter(i=>!i.done);save();render();toast('Checked items cleared',()=>{l.items=old});break}
   case 'dellist':{const ix=S.lists.indexOf(l);S.lists.splice(ix,1);save();close();nav('home');toast('List deleted',()=>S.lists.splice(ix,0,l))}break;
   case 'undo':if(undo){undo();undo=null;save();render()}$('toast').style.display='none';break;
@@ -1126,7 +1132,7 @@ document.addEventListener('submit',ev=>{const f=ev.target;ev.preventDefault();co
   if((act==='newalbum'||act==='editalbum')&&dupName(S.albums,v,act==='editalbum'?A():null,f,'an album'))return;
   if(act==='newalbum'){const a={id:uid(),name:v,photos:[]};S.albums.push(a);save();close();aid=a.id;nav('album');return}
   if(act==='editalbum')A().name=v;if(act==='renhab'){const h=S.habits.find(x=>x.id===hid);if(h)h.name=v}close()}
- else if(f.id==='wf'){const raw=String(fd.get('ml')).trim(),v=Math.round(+raw.replace(/[^\d.-]/g,''));if(!(v>0)){toast('Type how many ml you drank',null);return}if(v>3000){toast('That is more than 3 litres in one go. Check the number?',null);return}(S.water[TODAY()]=S.water[TODAY()]||[]).push(v);S.lastDrink=Date.now()}
+ else if(f.id==='wf'){const raw=String(fd.get('ml')).trim(),v=Math.round(+raw.replace(/[^\d.-]/g,''));if(!(v>0)){toast('Type how many ml you drank',null);return}if(v>3000){toast('That is more than 3 litres in one go. Check the number?',null);return}addWater(v)}
  else if(f.id==='rf'){const g=k=>String(fd.get(k)||'');const ingr=[...f.querySelectorAll('.ibox')].map(r=>{const n=r.querySelector('[name=iname]').value.trim(),q=r.querySelector('[name=iq]').value.trim().replace(',','.');if(!n)return null;const o={name:n,q:q===''?null:(parseFloat(q)||null),u:r.querySelector('[name=iu]').value};
    const sp=[...r.querySelectorAll('.srowi')].map(x=>({q:parseFloat(x.querySelector('[name=sq]').value.replace(',','.'))})).filter(x=>x.q>0);
    if(sp.length){o.split=sp;if(o.q==null)o.q=Math.round(o.split.reduce((a,x)=>a+x.q,0)*100)/100}return o}).filter(Boolean);
@@ -1137,7 +1143,7 @@ document.addEventListener('submit',ev=>{const f=ev.target;ev.preventDefault();co
  else if(f.id==='tef'){const x=S.todos.find(z=>z.id===f.dataset.id);if(x){x.text=String(fd.get('text')).trim()||x.text;const dt=String(fd.get('date'));if(dt&&dt!==x.date){x.date=dt;x.dropped=false}}close()}
  else if(f.id==='hef'){const h=S.habits.find(z=>z.id===f.dataset.id);if(h)h.name=String(fd.get('text')).trim()||h.name;close()}
  else if(f.id==='bkf'){const l=L(),x=l&&l.items.find(z=>z.id===f.dataset.id);if(x){x.text=String(fd.get('text')).trim()||x.text;x.note=String(fd.get('note')||'').trim();x.status=String(fd.get('status'));x.added=String(fd.get('added'))||x.added;const fi=String(fd.get('finished')||'');if(fi)x.finished=fi;else delete x.finished;if(x.status==='done'&&!x.finished)x.finished=TODAY()}close()}
- else if(f.id==='pwf'){const v=Math.round(+String(fd.get('ml')).replace(/[^\d.-]/g,''));if(!(v>0)){toast('Type how many ml you drank',null);return}if(v>3000){toast('That is more than 3 litres in one go. Check the number?',null);return}(S.water[TODAY()]=S.water[TODAY()]||[]).push(v);S.lastDrink=Date.now();$('pop').classList.remove('open');toast('+'+v+' ml. Well done.',()=>{const a=S.water[TODAY()];a&&a.pop()})}
+ else if(f.id==='pwf'){const v=Math.round(+String(fd.get('ml')).replace(/[^\d.-]/g,''));if(!(v>0)){toast('Type how many ml you drank',null);return}if(v>3000){toast('That is more than 3 litres in one go. Check the number?',null);return}addWater(v);$('pop').classList.remove('open');toast('+'+v+' ml. Well done.',()=>{undoWater()})}
  else if(f.id==='vf'){const b=BD(),it=b&&b.items.find(i=>i.id===vSel);if(it){it.title=String(fd.get('title')).trim();it.at=String(fd.get('at'))||TODAY();it.note=String(fd.get('note')||'').trim();if(fd.has('album')){const v=String(fd.get('album'));if(v==='__new'){const a={id:uid(),name:it.title||'My goal',photos:[]};if(it.p)a.photos.push({...it.p,id:uid()});S.albums.push(a);it.album=a.id;toast('Album '+a.name+' created',null)}else if(v)it.album=v;else delete it.album}}close()}
  else if(f.id==='bf'){const v=String(fd.get('name')).trim();if(!v)return;const b=page==='board'&&BD();if(dupName(S.boards,v,b||null,f,'a board'))return;const ratio=String(fd.get('ratio')||'a4');if(b){b.name=v;b.ratio=ratio;close()}else{const n={id:uid(),name:v,orig:null,ratio,items:[]};S.boards.push(n);bid=n.id;vTab='orig';vSel=null;save();close();nav('board');return}}
  else return;save();render();const nf=document.getElementById(f.id);nf&&nf.querySelector('input')&&nf.querySelector('input').focus()});
