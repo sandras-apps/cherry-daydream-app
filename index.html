@@ -245,6 +245,8 @@ ul.items{list-style:none;margin:0;padding:0}
 .tourc{text-align:center}.tic{width:64px;height:64px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:var(--blush);color:var(--accent)}.tic svg{width:32px;height:32px}
 .tdots{display:flex;gap:6px;justify-content:center}.tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.tdots i.on{background:var(--accent);width:20px;border-radius:4px}
 #tour{z-index:9}
+.gcard .gdot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 50%,transparent);color:var(--ink);font-style:normal;margin-right:4px}.gcard .gdot svg{width:18px;height:18px}.lgcard.gcard b{flex:1 1 0;min-width:0}.lgcard.gcard span{flex:1 1 100%;padding-left:52px}.lgcard.gcard>svg{position:absolute;right:16px;top:50%;transform:translateY(-50%)}.gcard{position:relative;padding-right:40px}
+.linkbtn.danger{color:var(--soft);font-size:.85rem}
 .pantryb{display:flex;align-items:center;gap:10px;margin:0 0 8px}.pantryb .go{flex:none;display:inline-flex;align-items:center;gap:6px}.pantryb .muted{font-size:.8rem;margin:0}
 .pcrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}.pcrow:first-child{border-top:0}.pcrow em{font-size:.8rem;font-style:normal}
 .pcseg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}.pcseg label{position:relative;cursor:pointer}.pcseg input{position:absolute;opacity:0;pointer-events:none}.pcseg b{display:block;padding:8px 12px;font-size:.82rem;font-weight:700;color:var(--soft)}
@@ -540,7 +542,7 @@ function tidy(o){const arr=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object
  o.moves=arr(o.moves).map(m=>{id(m);m.ex=arr(m.ex);m.date=/^\d{4}-\d\d-\d\d$/.test(m.date||'')?m.date:TODAY();return m});
  o.hobbies=arr(o.hobbies).map(h=>{id(h);h.name=String(h.name??'Hobby');h.fields=Array.isArray(h.fields)?h.fields.map(String):[];h.projects=arr(h.projects).map(p=>{id(p);p.title=String(p.title??'Project');p.log=arr(p.log).map(id);p.vals=obj(p.vals);p.status=['idea','doing','done'].includes(p.status)?p.status:'doing';return p});return h});
  if(!Array.isArray(o.todoCats))o.todoCats=[['General','#c9a27a'],['Work','#8a6a8e'],['Important','#a8323e'],['Personal','#e09aa2']].map(([n,c])=>({id:uid(),name:n,color:c}));o.todoCats=arr(o.todoCats).map(id);
- o.noteFolders=arr(o.noteFolders).map(id);o.spaces=arr(o.spaces).map(x=>{id(x);x.name=String(x.name??'Space');x.links=arr(x.links).map(id);return x});o.home=obj(o.home);o.home.order=Array.isArray(o.home.order)?o.home.order.map(String):[];o.home.hidden=Array.isArray(o.home.hidden)?o.home.hidden.map(String):[];o.langs.forEach(l=>{if(l.kind!=='know')l.kind='learn'});
+ o.noteFolders=arr(o.noteFolders).map(id);o.garch=arr(o.garch).map(x=>{id(x);x.items=arr(x.items);return x});o.spaces=arr(o.spaces).map(x=>{id(x);x.name=String(x.name??'Space');x.links=arr(x.links).map(id);return x});o.home=obj(o.home);o.home.order=Array.isArray(o.home.order)?o.home.order.map(String):[];o.home.hidden=Array.isArray(o.home.hidden)?o.home.hidden.map(String):[];o.langs.forEach(l=>{if(l.kind!=='know')l.kind='learn'});
  if(!/^\d{4}-\d\d-\d\d$/.test(o.since||'')){const ks=[...Object.keys(o.water),...Object.keys(o.coffee),...o.todos.map(t=>t.date),...o.habits.flatMap(h=>Object.keys(h.days))].filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&k<=TODAY()).sort();o.since=ks[0]||TODAY()}return o}
 function migrate(o){if(!o||typeof o!=='object')return null;
  if(o.v===2){o.settings={...DEF,...o.settings,fs:{...DEF.fs,...(o.settings||{}).fs}};o.habits=(o.habits||[]).map(h=>({...h,days:h.days||{}}));o.todos=o.todos||[];o.lists=o.lists||[];o.notes=o.notes||[];o.albums=o.albums||[];o.vision=o.vision||{bg:null,items:[]};if(!o.boards){o.boards=[];if(o.vision.bg||o.vision.items.length)o.boards.push({id:uid(),name:'Vision 2027',orig:o.vision.bg,ratio:'a4',items:o.vision.items.map(i=>({...i,w:Math.max(20,i.w)}))})}o.coffee=o.coffee||{};if(o.settings.cafLimit>400)o.settings.cafLimit=400;o.lists.forEach(l=>{if(l.type==='books'){if(l.name==='2027 Shelf')l.name='My Shelf';l.items.forEach(b=>{b.status=bst(b.status);b.added=b.added||TODAY()})}});o.recipes=o.recipes||[];o.lists.forEach(l=>{if(l.type==='gifts'&&l.name==='Christmas gifts')l.name='Presents & Gifts'});o.todos=o.todos||[];o.water=o.water||{};o.lists=o.lists||[];return tidy(o)}
@@ -630,7 +632,7 @@ function rList(){const l=L();if(!l){nav('home');return}if(l.type==='books')retur
  const catBar=lcats.length?`<div class="catbar"><button class="chip${lc?'':' on'}" data-licat="">All</button>${lcats.map(c=>`<button class="chip${lc===c?' on':''}" data-licat="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:'';
  const usual=l.type==='grocery'&&(l.usual||[]).length?`<div class="pantryb"><button class="go alt sm" data-act="pantry">${ic('basket').replace('<svg','<svg width="16" height="16"')} Pantry check</button><span class="muted">Before the big shop: what do you still have?</span></div><div class="chips usual">${l.usual.map(u=>`<button class="chip" data-usual="${esc(u)}">+ ${esc(u)}</button>`).join('')}</div>`:'';
  const body=items.length?`<ul class="items" data-sort="list">${items.map(i=>{let sub='',pill='',pink='';
-   if(l.type==='grocery'){pill=[i.qty,i.price?euro(+i.price):''].filter(Boolean).join(' · ');if(!shop&&i.shop)sub=i.shop}
+   if(l.type==='grocery'){pill=[i.qty,i.price?euro(+i.price):''].filter(Boolean).join(' · ');if(!shop&&i.shop)sub=i.shop;if(i.done&&i.bought)sub=[sub,'bought '+dayLabel(i.bought)].filter(Boolean).join(' · ')}
    if(l.type==='people'){sub=i.note;pink=' pink'}
    if(l.type==='gifts'){sub=[i.note,i.occ].filter(Boolean).join(' · ');pill=i.price?euro(+i.price):''}
    if(l.type==='wishlist'){const a=i.added||TODAY();if(i.done&&i.got){const d=daysBetween(a,i.got);sub=`Got it after ${d} day${d===1?'':'s'} of waiting`}else{const d=daysBetween(a,TODAY());sub=d?`On your list for ${d} day${d===1?'':'s'}`:'Added today'}pill=i.price?euro(+i.price):''}
@@ -1098,8 +1100,20 @@ function rGroc(){const gl=S.lists.filter(l=>l.type==='grocery');
  $('p-groc').innerHTML=`<div class="top">${back('home')}<h2>Groceries</h2><button class="ib" data-act="newgroc" aria-label="New grocery list">${ic('plus')}</button></div>
  <p class="muted" style="margin:-6px 0 12px">One list for each kind of shopping: the big monthly one, the urgent bits, the one for someone else…</p>
  ${gl.map(l=>{const open=l.items.filter(i=>!i.done).length,tot=l.items.filter(i=>!i.done&&i.price!==undefined&&i.price!=='').reduce((a,i)=>a+(+i.price||0),0);
-  return `<button class="card lgcard" data-open="${l.id}"><b>${esc(l.name)}</b><span>${open?open+' to buy':l.items.length?'all done':'empty'}${tot?' · '+tot.toFixed(2).replace('.',',')+' €':''}${(l.shops||[]).length?' · '+l.shops.map(esc).join(', '):''}</span>${chev()}</button>`}).join('')}
- <button class="go alt" data-act="newgroc" style="width:100%;margin-top:6px">+ New grocery list</button>`}
+  return `<button class="card lgcard gcard" data-open="${l.id}" style="--c:${esc(l.color)}"><i class="gdot">${ic(l.icon)}</i><b>${esc(l.name)}</b><span>${open?open+' to buy':l.items.length?'all done':'empty'}${tot?' · '+tot.toFixed(2).replace('.',',')+' €':''}${(l.shops||[]).length?' · '+l.shops.map(esc).join(', '):''}</span>${chev()}</button>`}).join('')}
+ <button class="go alt" data-act="newgroc" style="width:100%;margin-top:6px">+ New grocery list</button>
+ ${S.garch.length?`<h3 class="lbl" style="margin:22px 0 8px">Archive</h3><p class="muted" style="margin:0 0 10px">Lists you finished. Open one to see when you bought each thing, use it again or delete it.</p>${S.garch.slice().sort((a,b)=>b.at.localeCompare(a.at)).map(a=>{const tot=a.items.reduce((t,i)=>t+(+i.price||0),0);return `<button class="card lgcard" data-garch="${a.id}"><b>${esc(a.name)}</b><span>${longDate(a.at)} · ${a.items.length} item${a.items.length===1?'':'s'}${tot?' · '+tot.toFixed(2).replace('.',',')+' €':''}</span>${chev()}</button>`}).join('')}`:''}`}
+function archAsk(l){sheet(`<h2>All bought!</h2><p class="muted">Everything on <b>${esc(l.name)}</b> is checked. Archive it? You'll find it at the bottom of Groceries, with the date you bought each thing.</p>
+ <div style="display:grid;gap:8px"><button class="go" data-act="archkeep">Archive and keep the list for next time</button><p class="muted" style="margin:-2px 0 6px;font-size:.8rem">The list empties but keeps its supermarkets and usual items. Good for the monthly shop.</p>
+ <button class="go alt" data-act="archdrop">Archive and close the list</button><p class="muted" style="margin:-2px 0 6px;font-size:.8rem">For one-off lists: it leaves Groceries and lives only in the archive.</p>
+ <button class="go ghost" data-act="close">Not now</button></div>`)}
+function doArch(l,drop){const a={id:uid(),name:l.name,from:l.id,at:TODAY(),items:l.items.map(i=>{const c={...i};delete c.done;return c})};S.garch.push(a);
+ if(drop){const ix=S.lists.indexOf(l);S.lists.splice(ix,1)}else l.items=[];save();close();nav('groc');toast('List archived',null)}
+function garchSheet(a){const tot=a.items.reduce((t,i)=>t+(+i.price||0),0),gl=S.lists.filter(l=>l.type==='grocery');
+ sheet(`<h2>${esc(a.name)}</h2><p class="muted">Archived ${longDate(a.at)}${tot?' · '+tot.toFixed(2).replace('.',',')+' €':''}</p>
+ <ul class="items">${a.items.map(i=>`<li class="it"><div class="tx"><p>${esc(i.text)}</p><small>${esc([i.qty,i.price?(+i.price).toFixed(2).replace('.',',')+' €':'',i.shop].filter(Boolean).join(' · '))}${i.bought?(i.qty||i.price||i.shop?' · ':'')+'bought '+longDate(i.bought):''}</small></div></li>`).join('')}</ul>
+ <form id="garf" data-id="${a.id}" style="display:grid;gap:10px;margin-top:14px"><label>Use again: add these items to<select class="field" name="to">${gl.map(l=>`<option value="${l.id}"${l.id===a.from?' selected':''}>${esc(l.name)}</option>`).join('')}<option value="">A new list called "${esc(a.name)}"</option></select></label>
+ <button class="go">Use again</button><button type="button" class="linkbtn danger" data-act="garchdel" data-id="${a.id}" data-confirm="Delete this list from the archive" style="justify-self:center">Delete from the archive</button></form>`)}
 function rSpaces(){$('p-spaces').innerHTML=`<div class="top">${back('home')}<h2>Spaces</h2><button class="ib" data-act="spnew" aria-label="New space">${ic('plus')}</button></div>
  <p class="muted" style="margin:-6px 0 12px">One page for each area of your life: work, home, a trip… Each space has its own to-dos, notes and links.</p>
  ${S.spaces.length?S.spaces.map(x=>{const c=CAT(x.cat),f=FOLD(x.folder),open=c?S.todos.filter(t=>t.cat===c.id&&!t.done&&!t.dropped).length:0,nn=f?S.notes.filter(n=>n.folder===f.id).length:0;
@@ -1163,6 +1177,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  else{hit=false;switch(d.act){
   case 'stats':hit=true;nav('stats');break;
   case 'bubbles':hit=true;bubbleSheet();break;
+  case 'archkeep':case 'archdrop':{hit=true;const l=L();if(l)doArch(l,d.act==='archdrop');break}
+  case 'garchdel':{hit=true;S.garch=S.garch.filter(x=>x.id!==d.id);save();close();render();toast('Deleted from the archive',null);break}
   case 'pantry':{hit=true;const l=L(),on=new Set(l.items.filter(i=>!i.done).map(i=>i.text.trim().toLowerCase()));
    sheet(`<h2>Pantry check</h2><p class="muted">Go through your usual items. Tap <b>Need it</b> for what's missing: only those go on the list.</p><form id="pcf" style="display:grid;gap:4px">${l.usual.map((u,ix)=>on.has(u.toLowerCase())?`<div class="pcrow"><span>${esc(u)}</span><em class="muted">already on the list</em></div>`:`<div class="pcrow"><span>${esc(u)}</span><div class="pcseg"><label><input type="radio" name="u${ix}" value="have"><b>Have it</b></label><label><input type="radio" name="u${ix}" value="need"><b>Need it</b></label></div></div>`).join('')}
    <button type="button" class="linkbtn" data-act="pcall" style="justify-self:start">Mark all as needed</button><button class="go" id="pcgo">Add to the list</button><button type="button" class="go ghost" data-act="close">Cancel</button></form>`);break}
@@ -1224,6 +1240,10 @@ document.addEventListener('submit',ev=>{const f=ev.target,fd=new FormData(f),g=k
   if(ex){ex.name=v;const c=CAT(ex.cat),fo=FOLD(ex.folder);if(c)c.name=v;if(fo)fo.name=v}else{const x={id:uid(),name:v,links:[]};ensureLinks(x);S.spaces.push(x);spid=x.id}close();save();if(!ex)nav('space');else render()}
  else if(f.id==='sptf'){const x=SP(),v=g('text');if(!v)return;ensureLinks(x);S.todos.push({id:uid(),text:v,date:g('date')||TODAY(),done:false,cat:x.cat});save();render();setTimeout(()=>{const i=document.querySelector('#sptf input');i&&i.focus()},30)}
  else if(f.id==='splf'){const x=SP(),u=g('u');if(!okUrl(u)){toast('Paste a full link starting with https://',null);return}x.links.push({id:uid(),t:g('t'),u});save();render()}
+ else if(f.id==='garf'){const a=S.garch.find(x=>x.id===f.dataset.id);if(!a)return;let l=S.lists.find(x=>x.id===fd.get('to'));
+  if(!l){const src=S.lists.find(x=>x.id===a.from);l={id:uid(),type:'grocery',name:S.lists.some(x=>x.name.trim().toLowerCase()===a.name.trim().toLowerCase())?a.name+' (again)':a.name,icon:'basket',color:COLORS[2],items:[],shops:src?[...(src.shops||[])]:[],usual:src?[...(src.usual||[])]:[]};S.lists.push(l)}
+  const on=new Set(l.items.filter(i=>!i.done).map(i=>i.text.trim().toLowerCase()));let n=0;a.items.forEach(i=>{if(on.has(i.text.trim().toLowerCase()))return;const c={...i,id:uid()};delete c.bought;delete c.done;l.items.push(c);n++});
+  close();save();nav('list',l.id);toast(`${n} item${n===1?'':'s'} added to ${l.name}`,null)}
  else if(f.id==='pcf'){const l=L();let n=0;l.usual.forEach((u,ix)=>{if(fd.get('u'+ix)!=='need')return;const prev=[...l.items].reverse().find(i=>i.text.trim().toLowerCase()===u.toLowerCase()),it={id:uid(),text:u};if(prev)['qty','shop','cat','photo','link'].forEach(k=>{if(prev[k])it[k]=prev[k]});if(!it.shop&&l.shop)it.shop=l.shop;l.items.push(it);n++});close();save();render();toast(n?`${n} item${n===1?'':'s'} added to ${l.name}`:'Nothing missing. Lovely.',null)}
  else if(f.id==='pjlf'){const p=PJ(),v=g('text');if(!v)return;(p.log=p.log||[]).push({id:uid(),date:TODAY(),text:v,at:Date.now()});if(p.status==='idea')p.status='doing';save();render()}
  else hit=false;
@@ -1478,9 +1498,9 @@ function backupSheet(){sheet(`<h2>Backup</h2><p class="muted">Copy this text and
 
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset,l=L();
  if(d.back!==undefined){goBack(d.back);return}
- if(d.go){close();nav(d.go);return}if(d.open){nav('list',d.open);return}
+ if(d.go){close();nav(d.go);return}if(d.open){nav('list',d.open);return}if(d.garch){const a=S.garch.find(x=>x.id===d.garch);if(a)garchSheet(a);return}
  if(d.col||d.icn){b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('lf').dataset[d.col?'col':'icn']=d.col||d.icn;return}
- if(d.tick&&l){const i=l.items.find(x=>x.id===d.tick);i.done=!i.done;if(l.type==='wishlist')i.got=i.done?TODAY():undefined;save();render();return}
+ if(d.tick&&l){const i=l.items.find(x=>x.id===d.tick);i.done=!i.done;if(l.type==='wishlist')i.got=i.done?TODAY():undefined;if(l.type==='grocery'){if(i.done)i.bought=TODAY();else delete i.bought}save();render();if(l.type==='grocery'&&i.done&&l.items.length&&l.items.every(x=>x.done))setTimeout(()=>archAsk(l),350);return}
  if(d.iedit&&l){itemEditSheet(l,l.items.find(x=>x.id===d.iedit));return}
  if(d.idel&&l){const ix=l.items.findIndex(x=>x.id===d.idel),[it]=l.items.splice(ix,1);close();save();render();toast('Deleted',()=>l.items.splice(ix,0,it));return}
  if(d.shop!==undefined&&l){l.shop=d.shop;save();render();return}
