@@ -245,6 +245,13 @@ ul.items{list-style:none;margin:0;padding:0}
 .tourc{text-align:center}.tic{width:64px;height:64px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:var(--blush);color:var(--accent)}.tic svg{width:32px;height:32px}
 .tdots{display:flex;gap:6px;justify-content:center}.tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.tdots i.on{background:var(--accent);width:20px;border-radius:4px}
 #tour{z-index:9}
+#tpick{position:fixed;inset:0;z-index:60;background:rgba(20,8,10,.45);display:none;align-items:flex-end;justify-content:center;padding:12px}#tpick.show{display:flex}
+.tpbox{width:min(440px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:26px;padding:18px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25);max-height:92vh;overflow:auto}
+.tpshow{font-family:var(--serif,inherit);font-size:3rem;text-align:center;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.1;margin:0 0 6px}.tpshow span{opacity:.6;margin:0 2px}
+.tplbl{margin:10px 2px 6px;font-size:.8rem;color:var(--soft)}.tpgrid{display:grid;gap:6px}.tpgrid.h{grid-template-columns:repeat(6,1fr)}.tpgrid.m{grid-template-columns:repeat(6,1fr)}
+.tpgrid button{min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:.95rem;font-variant-numeric:tabular-nums}.tpgrid button.on{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700}
+.tpact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.tpact .go{margin:0}
+input.tfield{cursor:pointer;caret-color:transparent;font-variant-numeric:tabular-nums}
 .gch{margin:20px 0 8px}
 .lgsug .lbl span{font-weight:400;color:var(--soft);font-size:.8rem;margin-left:6px}.lgsug .chips{gap:6px}.chip.sugc{min-height:32px;padding:0 12px;font-size:.82rem;background:transparent;border-style:dashed;color:var(--soft)}.chip.sugc.on{border-style:solid;border-color:var(--accent);color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 14%,transparent)!important}
 .gcard .gdot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 50%,transparent);color:var(--ink);font-style:normal;margin-right:4px}.gcard .gdot svg{width:18px;height:18px}.lgcard.gcard b{flex:1 1 0;min-width:0}.lgcard.gcard span{flex:1 1 100%;padding-left:52px}.lgcard.gcard>svg{position:absolute;right:16px;top:50%;transform:translateY(-50%)}.gcard{position:relative;padding-right:40px}
@@ -444,7 +451,7 @@ ul.items{list-style:none;margin:0;padding:0}
 .set label:not(.go)>input:not([type=checkbox]),.set label:not(.go)>select{width:100%!important;box-sizing:border-box;grid-column:2}
 .set label:not(.go)>:last-child{justify-self:end}
 .set label:not(.go)>input:not([type=checkbox]):last-child,.set label:not(.go)>select:last-child{justify-self:stretch}
-.set input[type=time],.set input[type=number]{min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:max(16px,1rem)}
+.set input[type=time],.set input.tfield,.set input[type=number]{min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:max(16px,1rem)}
 .sw{position:relative;width:52px;height:30px;flex:none}.sw input{opacity:0;position:absolute;inset:0;margin:0}
 .sw span{position:absolute;inset:0;border-radius:99px;background:var(--blush);transition:.2s}.sw span::after{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;border-radius:50%;background:var(--card);box-shadow:0 1px 3px rgb(0 0 0 / .3);transition:.2s}
 .sw input:checked+span{background:var(--accent)}.sw input:checked+span::after{left:25px}
@@ -1148,6 +1155,20 @@ function bubbleSheet(){const ks=homeKeys();sheet(`<h2>Home bubbles</h2><p class=
  <ul class="items hbsort" data-sort="home">${ks.map(k=>`<li class="it" data-rid="${esc(k)}">${grip()}<div class="tx"><p>${esc(hbName(k))}</p></div><label class="sw"><input type="checkbox" data-hbv="${esc(k)}"${(S.home.hidden||[]).includes(k)?'':' checked'}><span></span></label></li>`).join('')}</ul>
  <button class="go ghost" data-act="close" style="width:100%">Done</button>`);bindSort()}
 
+/* ---------- custom time picker (replaces the grey system clock) ---------- */
+function tpFix(root){(root||document).querySelectorAll('input[type=time]').forEach(i=>{i.type='text';i.readOnly=true;i.dataset.time='1';i.inputMode='none';i.classList.add('tfield');if(!i.placeholder)i.placeholder='--:--'})}
+new MutationObserver(()=>tpFix()).observe(document.body,{childList:true,subtree:true});tpFix();
+function tpOpen(inp){const v=/^\d{1,2}:\d{2}$/.test(inp.value)?inp.value:'08:00';let h=+v.split(':')[0],m=+v.split(':')[1];
+ let o=$('tpick');if(!o){o=document.createElement('div');o.id='tpick';document.body.appendChild(o)}
+ const draw=()=>{o.innerHTML=`<div class="tpbox" role="dialog" aria-label="Pick a time"><div class="tpshow">${String(h).padStart(2,'0')}<span>:</span>${String(m).padStart(2,'0')}</div>
+  <p class="tplbl">Hour</p><div class="tpgrid h">${Array.from({length:24},(_,i)=>`<button type="button" data-tph="${i}" class="${i===h?'on':''}">${String(i).padStart(2,'0')}</button>`).join('')}</div>
+  <p class="tplbl">Minutes</p><div class="tpgrid m">${Array.from({length:12},(_,i)=>i*5).map(x=>`<button type="button" data-tpm="${x}" class="${x===m?'on':''}">${String(x).padStart(2,'0')}</button>`).join('')}</div>
+  <div class="tpact"><button type="button" class="go ghost" data-tpx>Cancel</button><button type="button" class="go" data-tpok>Set</button></div></div>`};
+ draw();o.classList.add('show');
+ o.onclick=ev=>{const b=ev.target.closest('button');ev.stopPropagation();if(ev.target===o||(b&&'tpx' in b.dataset)){o.classList.remove('show');return}if(!b)return;
+  if('tph' in b.dataset){h=+b.dataset.tph;draw()}else if('tpm' in b.dataset){m=+b.dataset.tpm;draw()}
+  else if('tpok' in b.dataset){inp.value=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');o.classList.remove('show');inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}}}
+document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('input[data-time]');if(i){e.preventDefault();tpOpen(i)}},true);
 /* ---------- events for the new pages ---------- */
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;let hit=true;
  if(d.sta){st.area=d.sta;render()}
