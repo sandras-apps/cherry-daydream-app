@@ -245,6 +245,7 @@ ul.items{list-style:none;margin:0;padding:0}
 .tourc{text-align:center}.tic{width:64px;height:64px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:var(--blush);color:var(--accent)}.tic svg{width:32px;height:32px}
 .tdots{display:flex;gap:6px;justify-content:center}.tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.tdots i.on{background:var(--accent);width:20px;border-radius:4px}
 #tour{z-index:9}
+.rpick{position:relative;display:grid;place-items:center;gap:6px;min-height:150px;border:2px dashed color-mix(in srgb,var(--accent) 40%,var(--card));border-radius:16px;color:var(--accent);font-weight:700;cursor:pointer;overflow:hidden;text-align:center;padding:12px}.rpick svg{width:34px;height:34px}.rpick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.rpick input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .padd input[type=date]{flex:0 0 auto;width:auto;min-width:0}.padd [name=text]{flex:1 1 110px}.padd [name=note]{flex:2 1 160px}.padd{flex-wrap:wrap;margin-bottom:12px}
 .pform{display:grid;gap:10px;margin-bottom:12px}.pform label{display:grid;gap:6px;font-weight:700;font-size:.85rem;color:var(--soft)}.pform .field{width:100%;box-sizing:border-box}.pform textarea,.ncard,.pnote p{font:inherit}
 .pgrp{margin-bottom:10px;padding:0}.pgrp summary{display:flex;align-items:baseline;gap:8px;padding:14px 16px;cursor:pointer;list-style:none}.pgrp summary::-webkit-details-marker{display:none}
@@ -847,14 +848,15 @@ function rRecipes(){$('p-recipes').innerHTML=`<div class="top">${back('home')}<h
 `}
 function rRecipe(){const r=S.recipes.find(x=>x.id===rid);if(!r){nav('recipes');return}const base=+r.serves||1,sv=rServ||base,f=sv/base,ings=r.ingr.map(parseIng);
  $('p-recipe').innerHTML=`<div class="top">${back('recipes')}<h2>${esc(r.title)}</h2><button class="ib" data-act="conv" aria-label="Kitchen converter" title="Converter">${ic('scale')}</button><button class="ib" data-act="editrec" aria-label="Edit recipe">${ic('pen')}</button></div>
- <div class="card">${r.photo?`<div class="rph">${pimg(r.photo)}</div>`:''}<label class="go alt upl" style="margin-top:${r.photo?10:0}px">${r.photo?'Change photo':'Add a photo of the dish'}<input type="file" id="rpf" accept="image/*"></label>
+ <div class="card">${r.photo?`<div class="rph">${pimg(r.photo)}</div><div class="btns" style="margin-top:10px"><label class="go alt sm upl">Change photo<input type="file" id="rpf" accept="image/*"></label><button class="go danger" data-act="delrph">Remove photo</button></div>`:`<label class="rpick">${ic('img')}<span>Add a photo of the dish</span><input type="file" id="rpf" accept="image/*"></label>`}
   <div class="rmeta">${r.time?`<span class="pill">${ic('clock')}${esc(r.time)}</span>`:''}<span class="serv"><button class="ib" data-serv="-1" aria-label="Fewer servings">−</button><b>${sv} serving${sv===1?'':'s'}</b><button class="ib" data-serv="1" aria-label="More servings">+</button></span></div></div>
  <div class="card"><h3>Ingredients</h3><ul class="ing">${ings.map(g=>`<li>${g.q!=null&&g.q!==''?`<b>${esc(fmtQ(g.q*f,g.u))}</b> ${esc(g.name)}`:esc(g.name)}</li>`).join('')}</ul></div>
  <div class="card"><h3>Steps</h3><ol class="steps">${r.steps.map(st=>`<li>${doseHtml(st,ings,f)}</li>`).join('')}</ol></div>
  ${r.note?`<div class="card"><h3>Notes</h3><p style="margin:0;white-space:pre-wrap">${esc(r.note)}</p></div>`:''}`}
 const irow=g=>`<div class="irow"><input class="field" name="iname" placeholder="Ingredient" value="${esc(g?g.name:'')}"><input class="field" name="iq" inputmode="decimal" placeholder="Qty" value="${g&&g.q!=null?esc(String(g.q).replace('.',',')):''}"><select class="field" name="iu" aria-label="Unit">${UNIT_OPTS.map(([v,l])=>`<option value="${v}"${(g?g.u:'g')===v?' selected':''}>${l}</option>`).join('')}</select><button type="button" class="x" data-act="irowdel" aria-label="Remove ingredient">×</button></div>`;
-function recSheet(r){const e=!!r,ings=e?r.ingr.map(parseIng):[null,null,null];sheet(`<h2>${e?'Edit recipe':'New recipe'}</h2><form id="rf" style="display:grid;gap:10px">
+let recFile=null;function recSheet(r){recFile=null;const e=!!r,ings=e?r.ingr.map(parseIng):[null,null,null];sheet(`<h2>${e?'Edit recipe':'New recipe'}</h2><form id="rf" style="display:grid;gap:10px">
  <label>Name<input class="field" name="title" required value="${e?esc(r.title):''}" placeholder="Pasta al tomate frito"></label>
+ <div><p class="lbl">Photo (optional)</p><label class="rpick" id="rpick">${e&&r.photo?pimg(r.photo):`${ic('img')}<span>Add a photo of the dish</span>`}<input type="file" id="rff" accept="image/*"></label></div>
  <div style="display:flex;gap:8px"><label style="flex:1">Servings<input class="field" name="serves" inputmode="numeric" value="${e?esc(r.serves||''):'2'}"></label><label style="flex:2">Total time<input class="field" name="time" value="${e?esc(r.time||''):''}" placeholder="30 min"></label></div>
  <div><p class="lbl">Ingredients</p><div id="irows">${ings.map(irow).join('')}</div><button type="button" class="go alt" data-act="irowadd" style="width:100%;margin-top:6px">+ Add ingredient</button></div>
  <label>Steps, one per line<textarea class="field" name="steps" placeholder="Boil the pasta for 10 min.&#10;Warm the tomate frito with the garlic for 5 min.">${e?esc(r.steps.join('\n')):''}</textarea></label>
@@ -1060,6 +1062,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   case 'tournext':tourI++;drawTour();break;
   case 'tourend':$('tour').classList.remove('open');S.tourDone=true;save();break;
   case 'tour':showTour();break;
+  case 'delrph':{const r=S.recipes.find(x=>x.id===rid),old=r.photo;delete r.photo;save();render();toast('Photo removed',()=>{r.photo=old});break}
   case 'install':if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;render()})}break;
   case 'insthide':S.installHide=true;save();render();toast('You can find it again in Settings',null);break;
   case 'conv':sheet(convCard());setTimeout(()=>{const n=$('cvn');n&&n.select()},60);break;
@@ -1092,6 +1095,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  if(t.id==='vif'&&t.files[0]){vUpload(t.files[0],'item');return}
  if(t.id==='cvu'||t.id==='cvi'){cv[t.id==='cvu'?'u':'ing']=t.value;$('cvo').innerHTML=convOut();return}
  if(d.setunits!==undefined){S.settings.units=t.value;save();render();return}
+ if(t.id==='rff'&&t.files[0]){recFile=t.files[0];const u=URL.createObjectURL(recFile),pk=$('rpick');pk.querySelectorAll(':scope>:not(input)').forEach(x=>x.remove());pk.insertAdjacentHTML('afterbegin',`<img src="${u}" alt="">`);return}
  if(t.id==='rpf'&&t.files[0]){const r=S.recipes.find(x=>x.id===rid);storePhoto(t.files[0],1600).then(p=>{r.photo=p;save();render()},()=>toast('This photo could not be saved',null));return}
  if(t.id==='impf'&&t.files[0]){importData(t.files[0]);return}
  if(d.mvd&&t.value){const x=S.todos.find(z=>z.id===d.mvd);if(x){x.date=t.value;x.dropped=false;save();render();toast('Moved to '+nice(t.value),null)}return}
@@ -1108,7 +1112,8 @@ document.addEventListener('submit',ev=>{const f=ev.target;ev.preventDefault();co
  else if(f.id==='wf'){const raw=String(fd.get('ml')).trim(),v=Math.round(+raw.replace(/[^\d.-]/g,''));if(!(v>0)){toast('Type how many ml you drank',null);return}if(v>3000){toast('That is more than 3 litres in one go. Check the number?',null);return}(S.water[TODAY()]=S.water[TODAY()]||[]).push(v);S.lastDrink=Date.now()}
  else if(f.id==='rf'){const g=k=>String(fd.get(k)||'');const ingr=[...f.querySelectorAll('.irow')].map(r=>{const n=r.querySelector('[name=iname]').value.trim(),q=r.querySelector('[name=iq]').value.trim().replace(',','.');return n?{name:n,q:q===''?null:(parseFloat(q)||null),u:r.querySelector('[name=iu]').value}:null}).filter(Boolean);
   const data={title:g('title').trim(),serves:+g('serves')||'',time:g('time').trim(),ingr,steps:g('steps').split('\n').map(x=>x.trim()).filter(Boolean),note:g('note').trim()};if(!data.title)return;
-  const r=S.recipes.find(x=>x.id===rid&&page==='recipe');if(r)Object.assign(r,data);else{const n={id:uid(),at:TODAY(),...data};S.recipes.push(n);rid=n.id}rServ=null;save();close();nav('recipe');return}
+  const r=S.recipes.find(x=>x.id===rid&&page==='recipe');let tgt=r;if(r)Object.assign(r,data);else{const n={id:uid(),at:TODAY(),...data};S.recipes.push(n);rid=n.id;tgt=n}rServ=null;save();close();nav('recipe');
+  if(recFile){const fl=recFile;recFile=null;toast('Saving the photo…',null);storePhoto(fl,1600).then(ph=>{tgt.photo=ph;save();render();toast('Photo saved',null)},()=>toast('This photo could not be saved. Try a JPG or PNG.',null))}return}
  else if(f.id==='ief'){const l=L(),i=l&&l.items.find(z=>z.id===f.dataset.id);if(i){for(const k of ['text','qty','note','price','occ','when']){if(!fd.has(k))continue;const v=String(fd.get(k)).trim();if(k==='price')i[k]=parsePrice(v);else i[k]=v;if(!i[k]&&k!=='text')delete i[k]}if(fd.has('shop')){const v=String(fd.get('shop'));if(v)i.shop=v;else delete i.shop}if(fd.has('added'))i.added=String(fd.get('added'))||i.added}close()}
  else if(f.id==='tef'){const x=S.todos.find(z=>z.id===f.dataset.id);if(x){x.text=String(fd.get('text')).trim()||x.text;const dt=String(fd.get('date'));if(dt&&dt!==x.date){x.date=dt;x.dropped=false}}close()}
  else if(f.id==='hef'){const h=S.habits.find(z=>z.id===f.dataset.id);if(h)h.name=String(fd.get('text')).trim()||h.name;close()}
