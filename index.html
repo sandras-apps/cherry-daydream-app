@@ -245,6 +245,12 @@ ul.items{list-style:none;margin:0;padding:0}
 .tourc{text-align:center}.tic{width:64px;height:64px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:var(--blush);color:var(--accent)}.tic svg{width:32px;height:32px}
 .tdots{display:flex;gap:6px;justify-content:center}.tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.tdots i.on{background:var(--accent);width:20px;border-radius:4px}
 #tour{z-index:9}
+.homeedit{display:flex;justify-content:center;margin:4px 0 14px}.homeedit .chip{font-size:.8rem;gap:6px;opacity:.85}
+.hbsort .it{align-items:center}.hbsort .sw{margin-left:auto}
+.iphoto{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.iphoto .linkbtn{font-size:.85rem;min-height:36px;padding:0 4px;display:inline-flex;align-items:center;gap:6px}
+.iphthumb{width:64px;height:64px;border-radius:12px;overflow:hidden;border:1px solid var(--line);padding:0;background:none;cursor:pointer}.iphthumb img{width:100%;height:100%;object-fit:cover}
+.iphmini{width:34px;height:34px;flex:none;border-radius:8px;overflow:hidden;border:1px solid var(--line);padding:0;background:none;cursor:pointer}.iphmini img{width:100%;height:100%;object-fit:cover}
+#sptf{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px}#sptf input{min-width:0;width:100%!important}#sptf [name=text]{grid-row:1;grid-column:1}#sptf .go{grid-row:1;grid-column:2}#sptf [name=date]{grid-row:2;grid-column:1/-1}.sptodo .it{padding-left:10px}.latec{color:#b4453f!important}
 .seg4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
 .seg4 button{display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:10px 4px;font:inherit;font-size:.8rem;font-weight:700;color:var(--soft);cursor:pointer}
 .seg4 button svg{width:20px;height:20px}.seg4 button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
@@ -294,7 +300,7 @@ ul.items{list-style:none;margin:0;padding:0}
 .mslot{margin-top:6px}.mslot small{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
 .meal{display:flex;align-items:center;gap:6px}.mtitle{flex:1;text-align:left;background:none;border:0;padding:4px 0;font:inherit;color:var(--ink);cursor:pointer}.mtitle:disabled{cursor:default;color:var(--ink);opacity:1}
 .chip.rad{position:relative;cursor:pointer}.chip.rad input{position:absolute;opacity:0;pointer-events:none}.chip.rad:has(input:checked){background:var(--accent);color:var(--bg);border-color:var(--accent)}
-.lgcard{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer}.lgcard b{flex:1 1 100%;font-size:1.1rem}.lgcard span{flex:1;color:var(--soft);font-size:.85rem}
+.lgcard>svg{width:18px;height:18px;flex:none;color:var(--accent)}.lgcard{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer}.lgcard b{flex:1 1 100%;font-size:1.1rem}.lgcard span{flex:1;color:var(--soft);font-size:.85rem}
 .lgsf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.lgsf [name=what],.lgsf [name=link],.lgsf .go{grid-column:1/-1}
 .addf.f2w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 52px;gap:8px}.addf.f2w input{width:100%;min-width:0}
 .words{list-style:none;margin:8px 0 0;padding:0}.words li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px;gap:8px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}.words li span{color:var(--soft)}
@@ -417,7 +423,7 @@ ul.items{list-style:none;margin:0;padding:0}
 <section id="p-water"></section>
 <section id="p-notes"></section>
 <section id="p-note"></section>
-<section id="p-stats"></section><section id="p-meals"></section><section id="p-langs"></section><section id="p-lang"></section><section id="p-moves"></section><section id="p-hobbies"></section><section id="p-hobby"></section><section id="p-proj"></section>
+<section id="p-stats"></section><section id="p-meals"></section><section id="p-langs"></section><section id="p-lang"></section><section id="p-moves"></section><section id="p-hobbies"></section><section id="p-hobby"></section><section id="p-proj"></section><section id="p-spaces"></section><section id="p-space"></section>
 
 <style>
 .set label:not(.go){display:grid;grid-template-columns:minmax(0,1fr) 136px;align-items:center;gap:12px;padding:8px 0}
@@ -524,7 +530,7 @@ function tidy(o){const arr=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object
  o.moves=arr(o.moves).map(m=>{id(m);m.ex=arr(m.ex);m.date=/^\d{4}-\d\d-\d\d$/.test(m.date||'')?m.date:TODAY();return m});
  o.hobbies=arr(o.hobbies).map(h=>{id(h);h.name=String(h.name??'Hobby');h.fields=Array.isArray(h.fields)?h.fields.map(String):[];h.projects=arr(h.projects).map(p=>{id(p);p.title=String(p.title??'Project');p.log=arr(p.log).map(id);p.vals=obj(p.vals);p.status=['idea','doing','done'].includes(p.status)?p.status:'doing';return p});return h});
  if(!Array.isArray(o.todoCats))o.todoCats=[['General','#c9a27a'],['Work','#8a6a8e'],['Important','#a8323e'],['Personal','#e09aa2']].map(([n,c])=>({id:uid(),name:n,color:c}));o.todoCats=arr(o.todoCats).map(id);
- o.noteFolders=arr(o.noteFolders).map(id);
+ o.noteFolders=arr(o.noteFolders).map(id);o.spaces=arr(o.spaces).map(x=>{id(x);x.name=String(x.name??'Space');x.links=arr(x.links).map(id);return x});o.home=obj(o.home);o.home.order=Array.isArray(o.home.order)?o.home.order.map(String):[];o.home.hidden=Array.isArray(o.home.hidden)?o.home.hidden.map(String):[];o.langs.forEach(l=>{if(l.kind!=='know')l.kind='learn'});
  if(!/^\d{4}-\d\d-\d\d$/.test(o.since||'')){const ks=[...Object.keys(o.water),...Object.keys(o.coffee),...o.todos.map(t=>t.date),...o.habits.flatMap(h=>Object.keys(h.days))].filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&k<=TODAY()).sort();o.since=ks[0]||TODAY()}return o}
 function migrate(o){if(!o||typeof o!=='object')return null;
  if(o.v===2){o.settings={...DEF,...o.settings,fs:{...DEF.fs,...(o.settings||{}).fs}};o.habits=(o.habits||[]).map(h=>({...h,days:h.days||{}}));o.todos=o.todos||[];o.lists=o.lists||[];o.notes=o.notes||[];o.albums=o.albums||[];o.vision=o.vision||{bg:null,items:[]};if(!o.boards){o.boards=[];if(o.vision.bg||o.vision.items.length)o.boards.push({id:uid(),name:'Vision 2027',orig:o.vision.bg,ratio:'a4',items:o.vision.items.map(i=>({...i,w:Math.max(20,i.w)}))})}o.coffee=o.coffee||{};if(o.settings.cafLimit>400)o.settings.cafLimit=400;o.lists.forEach(l=>{if(l.type==='books'){if(l.name==='2027 Shelf')l.name='My Shelf';l.items.forEach(b=>{b.status=bst(b.status);b.added=b.added||TODAY()})}});o.recipes=o.recipes||[];o.lists.forEach(l=>{if(l.type==='gifts'&&l.name==='Christmas gifts')l.name='Presents & Gifts'});o.todos=o.todos||[];o.water=o.water||{};o.lists=o.lists||[];return tidy(o)}
@@ -572,19 +578,20 @@ function toast(t,fn){undo=fn;$('toastT').textContent=t;document.querySelector('#
 /* ---------- home ---------- */
 function rHome(){const t=TODAY(),hd=S.habits.filter(h=>h.days[t]).length,td=S.todos.filter(x=>x.date===t&&!x.done).length,w=waterOf(t);
  const prog=l=>{const n=l.items.length;if(l.type==='books')return `${n} book${n===1?'':'s'}`;if(!n)return 'empty';if(l.type==='people'){const pp=new Set(l.items.map(i=>(i.text||'').trim().toLowerCase())).size;return `${pp} ${pp===1?'person':'people'} · ${n} note${n===1?'':'s'}`}return `${l.items.filter(i=>i.done).length} of ${n}`};
- const html=`
- <button class="bub s0" data-day="${t}" style="--c:${COLORS[0]}">${deco()}${ic('cal')}<b>Today</b><small>${hd}/${S.habits.length} · ${td} to-do</small></button>
- <button class="bub s1 wbub" data-go="water" style="--c:${COLORS[2]};--lvl:${Math.min(100,Math.round(w/S.settings.goal*100))}%">${deco()}${ic('drop')}<b>Water & coffee</b><small class="wsub"><span>${ic('drop')}${Math.min(999,Math.round(w/S.settings.goal*100))}%</span><span>${ic('cup')}${cofOf(t).length}</span></small></button>
- <button class="bub s2" data-go="boards" style="--c:${COLORS[3]}">${ic('star')}<b>Manifest & Visualize</b><small>${S.boards.reduce((a,b)=>a+b.items.length,0)} came true</small></button>
- <button class="bub s6" data-go="recipes" style="--c:${COLORS[1]}">${ic('cook')}<b>Recipes</b><small>${S.recipes.length} saved</small></button>
- <button class="bub s4" data-go="meals" style="--c:${COLORS[5]}">${ic('meal')}<b>Meal plan</b><small>${(S.meals[t]||[]).length?(S.meals[t]||[]).length+' today':'plan the week'}</small></button>
- <button class="bub s1" data-go="langs" style="--c:${COLORS[6]}">${ic('globe')}<b>Languages</b><small>${S.langs.length?S.langs.map(l=>sumA(l.sessions.filter(x=>x.date===t).map(x=>+x.min||0))).reduce((a,b)=>a+b,0)+' min today':'add one'}</small></button>
- <button class="bub s7" data-go="moves" style="--c:${COLORS[4]}">${ic('run')}<b>Movement</b><small>${S.moves.some(m=>m.date===t)?'moved today':S.moves.length+' logged'}</small></button>
- <button class="bub s5" data-go="hobbies" style="--c:${COLORS[3]}">${ic('palette')}<b>Hobbies</b><small>${S.hobbies.length} hobb${S.hobbies.length===1?'y':'ies'}</small></button>
- <button class="bub s6" data-go="stats" style="--c:${COLORS[0]}">${ic('chart')}<b>Statistics</b><small>how it's going</small></button>
- ${S.lists.map((l,i)=>`<button class="bub s${[3,1,5,0,4,7,2,6][i%8]}" data-open="${l.id}" style="--c:${esc(l.color)}">${deco()}${ic(l.icon)}<b>${esc(l.name)}</b><small>${esc(prog(l))}</small></button>`).join('')}
- <button class="bub add s${(S.lists.length+3)%8}" data-act="newlist" style="--c:var(--accent)">${ic('plus')}<b>New list</b></button>`;
- $('p-home').innerHTML='<div class="grid" id="bgrid">'+html+'</div>'+(S.installHide?'':installCard(true));packBubbles()}
+ const B={
+ today:`<button class="bub s0" data-day="${t}" style="--c:${COLORS[0]}">${deco()}${ic('cal')}<b>Today</b><small>${hd}/${S.habits.length} · ${td} to-do</small></button>`,
+ water:`<button class="bub s1 wbub" data-go="water" style="--c:${COLORS[2]};--lvl:${Math.min(100,Math.round(w/S.settings.goal*100))}%">${deco()}${ic('drop')}<b>Water & coffee</b><small class="wsub"><span>${ic('drop')}${Math.min(999,Math.round(w/S.settings.goal*100))}%</span><span>${ic('cup')}${cofOf(t).length}</span></small></button>`,
+ boards:`<button class="bub s2" data-go="boards" style="--c:${COLORS[3]}">${ic('star')}<b>Manifest & Visualize</b><small>${S.boards.reduce((a,b)=>a+b.items.length,0)} came true</small></button>`,
+ recipes:`<button class="bub s6" data-go="recipes" style="--c:${COLORS[1]}">${ic('cook')}<b>Recipes</b><small>${S.recipes.length} saved</small></button>`,
+ meals:`<button class="bub s4" data-go="meals" style="--c:${COLORS[5]}">${ic('meal')}<b>Meal plan</b><small>${(S.meals[t]||[]).length?(S.meals[t]||[]).length+' today':'plan the week'}</small></button>`,
+ spaces:`<button class="bub s3" data-go="spaces" style="--c:${COLORS[4]}">${ic('folder')}<b>Spaces</b><small>${S.spaces.length?S.spaces.length+' space'+(S.spaces.length===1?'':'s'):'work, home…'}</small></button>`,
+ langs:`<button class="bub s1" data-go="langs" style="--c:${COLORS[6]}">${ic('globe')}<b>Languages</b><small>${S.langs.length?S.langs.map(l=>sumA(l.sessions.filter(x=>x.date===t).map(x=>+x.min||0))).reduce((a,b)=>a+b,0)+' min today':'add one'}</small></button>`,
+ moves:`<button class="bub s7" data-go="moves" style="--c:${COLORS[4]}">${ic('run')}<b>Movement</b><small>${S.moves.some(m=>m.date===t)?'moved today':S.moves.length+' logged'}</small></button>`,
+ hobbies:`<button class="bub s5" data-go="hobbies" style="--c:${COLORS[3]}">${ic('palette')}<b>Hobbies</b><small>${S.hobbies.length} hobb${S.hobbies.length===1?'y':'ies'}</small></button>`,
+ stats:`<button class="bub s6" data-go="stats" style="--c:${COLORS[0]}">${ic('chart')}<b>Statistics</b><small>how it's going</small></button>`};
+ S.lists.forEach((l,i)=>{B['list:'+l.id]=`<button class="bub s${[3,1,5,0,4,7,2,6][i%8]}" data-open="${l.id}" style="--c:${esc(l.color)}">${deco()}${ic(l.icon)}<b>${esc(l.name)}</b><small>${esc(prog(l))}</small></button>`});
+ const hid=S.home.hidden||[],html=homeKeys().filter(k=>!hid.includes(k)&&B[k]).map(k=>B[k]).join('')+`<button class="bub add s${(S.lists.length+3)%8}" data-act="newlist" style="--c:var(--accent)">${ic('plus')}<b>New list</b></button>`;
+ $('p-home').innerHTML='<div class="grid" id="bgrid">'+html+'</div><div class="homeedit"><button class="chip" data-act="bubbles">'+ic('pen').replace('<svg','<svg width="14" height="14"')+' Choose and order bubbles</button></div>'+(S.installHide?'':installCard(true));packBubbles()}
 /* organic packing: each bubble drops into the highest free spot, with an even gap and a gentle sideways drift */
 let packW=0;function packBubbles(){const g=$('bgrid');if(!g)return;g.classList.add('packed');if(!g.offsetWidth)return;const W=g.offsetWidth;packW=W;const GAP=14,bs=[...g.children],placed=[];
  const ds=bs.map(b=>b.offsetWidth);g.classList.add('packed');
@@ -614,7 +621,7 @@ function rList(){const l=L();if(!l){nav('home');return}if(l.type==='books')retur
    if(l.type==='people'){sub=i.note;pink=' pink'}
    if(l.type==='gifts'){sub=[i.note,i.occ].filter(Boolean).join(' · ');pill=i.price?euro(+i.price):''}
    if(l.type==='wishlist'){const a=i.added||TODAY();if(i.done&&i.got){const d=daysBetween(a,i.got);sub=`Got it after ${d} day${d===1?'':'s'} of waiting`}else{const d=daysBetween(a,TODAY());sub=d?`On your list for ${d} day${d===1?'':'s'}`:'Added today'}pill=i.price?euro(+i.price):''}
-   return `<li class="it${i.done?' done':''}${pink}" data-rid="${i.id}">${grip()}<button class="tick" data-tick="${i.id}" aria-label="Check"><span></span></button><div class="tx"><p>${esc(i.text)}</p>${sub?`<small>${esc(sub)}</small>`:''}</div>${pill?`<span class="pill">${esc(pill)}</span>`:''}${editBtn('data-iedit',i.id)}</li>`}).join('')}</ul>`
+   return `<li class="it${i.done?' done':''}${pink}" data-rid="${i.id}">${grip()}<button class="tick" data-tick="${i.id}" aria-label="Check"><span></span></button><div class="tx"><p>${esc(i.text)}</p>${sub?`<small>${esc(sub)}</small>`:''}</div>${i.photo?`<button class="iphmini" data-iph="${i.id}" aria-label="See the product photo">${pimg(i.photo)}</button>`:''}${pill?`<span class="pill">${esc(pill)}</span>`:''}${editBtn('data-iedit',i.id)}</li>`}).join('')}</ul>`
    +(dn?`<div class="chips"><button class="go alt sm" data-act="clear" data-confirm="Remove the checked items">Clear checked</button></div>`:'')
   :emptyNice(T.icon,T.empty,'Add the first one');
  $('p-list').innerHTML=`<div class="top">${back('home')}<h2>${esc(l.name)}</h2><button class="ib" data-act="editlist" aria-label="List settings">${ic('pen')}</button></div>
@@ -632,6 +639,7 @@ function itemEditSheet(l,i){const T=TYPES[l.type]||TYPES.check;
  sheet(`<h2>Edit</h2><form id="ief" style="display:grid;gap:10px">${T.f.map(([k,p])=>`<label>${({text:'Name',qty:'Quantity',price:'Price (€)',note:l.type==='people'?'What they told you':'Note',occ:'Occasion',when:'When'})[k]||esc(p.replace(/\s*\(optional\)|…$/g,''))}${k==='note'&&l.type==='people'?`<textarea class="field" name="note" rows="4">${esc(i.note||'')}</textarea>`:`<input class="field" name="${k}" ${k==='when'?'type="date"':''} value="${esc(i[k]??'')}" ${k==='price'?'inputmode="decimal"':''} ${k==='text'?'required':''}>`}</label>`).join('')}
  ${l.type==='grocery'&&(l.shops||[]).length?`<label>Supermarket<select class="field" name="shop"><option value="">Any</option>${l.shops.map(s=>`<option${i.shop===s?' selected':''}>${esc(s)}</option>`).join('')}</select></label>`:''}
  ${l.type==='wishlist'?`<label>On the list since<input class="field" type="date" name="added" value="${i.added||TODAY()}"></label>`:''}
+ <div class="iphoto">${i.photo?`<button type="button" class="iphthumb" data-iph="${i.id}" aria-label="See the photo">${pimg(i.photo)}</button><label class="linkbtn upl">Change photo<input type="file" data-iphup="${i.id}" accept="image/*"></label><button type="button" class="linkbtn" data-iphdel="${i.id}">Remove photo</button>`:`<label class="linkbtn upl">${ic('img').replace('<svg','<svg width="15" height="15"')} Add a photo of the product<input type="file" data-iphup="${i.id}" accept="image/*"></label>`}</div>
  <button class="go">Save</button><button type="button" class="go danger" data-idel="${i.id}">Delete</button><button type="button" class="go ghost" data-act="close">Cancel</button></form>`);$('ief').dataset.id=i.id}
 const rowEdit=(arr,ph)=>`${(arr.length?arr:['']).map(v=>`<div class="srow"><input class="field" value="${esc(v)}" placeholder="${ph}"><button type="button" class="x" data-act="srowdel" aria-label="Remove">×</button></div>`).join('')}`;
 
@@ -728,6 +736,7 @@ function rSet(){const s=S.settings,sk=skin();const sw=(k,on)=>`<span class="sw">
   <label><span>Caffeine limit (mg)<button type="button" class="ibi" data-act="cafinfo" aria-label="About the limit">i</button></span> <input type="number" min="50" max="400" step="10" data-set="cafLimit" value="${s.cafLimit}" style="width:100px"></label><p class="cafnote" id="cafn"${s.cafLimit>=400?'':' hidden'}>Max 400 mg a day, the usual guideline for healthy adults. If you're pregnant or a doctor told you otherwise, set it lower.</p><label>Last coffee (hours before sleep) <input type="number" min="2" max="12" data-set="cafCut" value="${s.cafCut}"></label></div>
  <div class="card set"><h3>Recipe units</h3><label>Measurement system <select class="field" data-setunits style="flex:0 1 200px"><option value="metric"${s.units!=='us'?' selected':''}>Metric</option><option value="us"${s.units==='us'?' selected':''}>US customary</option></select></label><p class="muted">Metric uses grams and ml. US customary uses ounces and cups. Tablespoons and teaspoons stay the same.</p></div>
  <div class="card set"><h3>Water</h3><label>Daily goal (ml) <input type="number" min="500" max="6000" step="100" data-set="goal" value="${s.goal}" style="width:110px"></label><label>Glasses shown <input type="number" min="4" max="20" data-set="glasses" value="${s.glasses}" style="width:90px"></label></div>
+ <div class="card set"><h3>Home</h3><p class="muted">Pick the bubbles you use and put your favourites at the top.</p><button class="go alt" data-act="bubbles">Choose and order bubbles</button></div>
  ${installCard(false)}<div class="card set"><h3>Help</h3><p class="muted">Forgot where things are?</p><button class="go alt" data-act="tour">Show the welcome tour again</button></div>
  ${GH&&UID?`<div class="card set"><h3>Account</h3><p class="muted">Signed in as <b>${esc(UEMAIL)}</b>. Your lists and photos sync on every device where you sign in.</p><div class="btns"><button class="go alt" data-act="chpw">Change password</button><button class="go ghost" data-act="signout">Sign out</button></div></div>`:''}
  <div class="card set"><h3>Import & export</h3><p class="muted">Everything saves by itself to your account. Export makes one backup file with your photos inside, to keep safe or to move your app to another version.</p>
@@ -987,18 +996,19 @@ const lgMin=(l,k)=>sumA(l.sessions.filter(s=>s.date===k).map(s=>+s.min||0));
 function lgStreak(l){let n=0,k=TODAY();if(!lgMin(l,k)&&!l.sessions.some(s=>s.date===k))k=addD(k,-1);while(l.sessions.some(s=>s.date===k)){n++;k=addD(k,-1)}return n}
 function rLangs(){const wk=dRange(addD(TODAY(),-6),TODAY());
  $('p-langs').innerHTML=`<div class="top">${back('home')}<h2>Languages</h2><button class="ib" data-act="lgnew" aria-label="Add a language">${ic('plus')}</button></div>
- ${S.langs.length?S.langs.map(l=>`<button class="card lgcard" data-lg="${l.id}"><b>${esc(l.name)}</b><span>${sumA(wk.map(k=>lgMin(l,k)))} min this week · ${lgStreak(l)}-day streak · ${l.words.length} word${l.words.length===1?'':'s'}</span>${chev()}</button>`).join('')
+ ${S.langs.length?[['learn','Learning'],['know','I speak']].map(([kd,h])=>{const ls=S.langs.filter(l=>l.kind===kd);return ls.length?`<h3 class="pjh">${h}</h3>`+ls.map(l=>`<button class="card lgcard" data-lg="${l.id}"><b>${esc(l.name)}</b><span>${kd==='know'?`${l.words.length} new word${l.words.length===1?'':'s'} saved`:`${sumA(wk.map(k=>lgMin(l,k)))} min this week · ${lgStreak(l)?lgStreak(l)+'-day streak':'no streak yet'} · ${l.words.length} word${l.words.length===1?'':'s'}`}</span>${chev()}</button>`).join(''):''}).join('')
  :emptyNice('globe','Pick the languages you are learning and log a little practice every day.','Add a language').replace('data-act="focusadd"','data-act="lgnew"')}`}
 function langSheet(l){const sug=['Spanish','Catalan','Sinhala','English','Sardinian','French','Portuguese','German','Japanese'].filter(n=>!S.langs.some(x=>x.name.toLowerCase()===n.toLowerCase()));
  sheet(`<h2>${l?'Language':'Add a language'}</h2><form id="lgf" style="display:grid;gap:10px"><label>Name<input class="field" name="name" required value="${l?esc(l.name):''}" placeholder="Type any language"></label>
+ <div class="chips"><label class="chip rad"><input type="radio" name="kind" value="learn"${!l||l.kind!=='know'?' checked':''}>I'm learning it</label><label class="chip rad"><input type="radio" name="kind" value="know"${l&&l.kind==='know'?' checked':''}>I already speak it</label></div>
  ${l?'':`<div class="chips">${sug.map(n=>`<button type="button" class="chip" data-lgsug="${n}">${n}</button>`).join('')}</div>`}
  <button class="go">Save</button>${l?'<button type="button" class="go danger" data-act="lgdel">Delete language</button>':''}<button type="button" class="go ghost" data-act="close">Cancel</button></form>`);$('lgf').dataset.id=l?l.id:''}
 function rLang(){const l=LG();if(!l){nav('langs');return}const t=TODAY(),wk=dRange(addD(t,-6),t),d14=dRange(addD(t,-13),t),tot=sumA(l.sessions.map(s=>+s.min||0));
  const q=(lgq||'').toLowerCase(),ws=l.words.filter(w=>!q||(w.w+' '+(w.m||'')).toLowerCase().includes(q)).slice().reverse();
  $('p-lang').innerHTML=`<div class="top">${back('langs')}<h2>${esc(l.name)}</h2><button class="ib" data-act="lgedit" aria-label="Edit language">${ic('pen')}</button></div>
- ${tiles([[sumA(wk.map(k=>lgMin(l,k)))+' min','this week'],[lgStreak(l)===1?'1 day':lgStreak(l)+' days','streak'],[(tot/60).toLocaleString('en',{maximumFractionDigits:1})+' h','in total'],[l.words.length,'words saved']])}
- <div class="card"><h3>Log today's practice</h3><form id="lgsf" class="lgsf"><input class="field" name="min" inputmode="numeric" placeholder="Minutes" required><input class="field" name="what" placeholder="What you did: app, lesson, podcast…"><input class="field" name="link" type="url" placeholder="Link (optional)"><input class="field" name="date" type="date" value="${t}" max="${t}"><button class="go">Save practice</button></form></div>
- <div class="card"><h3>Last 14 days</h3>${bars(d14.map(k=>({l:String(pk(k).getDate()),v:lgMin(l,k),t:nice(k)})))}</div>
+ ${l.kind==='know'?tiles([[l.words.length,'new words saved'],[l.words.filter(w=>w.at>Date.now()-7*864e5).length,'this week']]):tiles([[sumA(wk.map(k=>lgMin(l,k)))+' min','this week'],[lgStreak(l)===1?'1 day':lgStreak(l)+' days','streak'],[(tot/60).toLocaleString('en',{maximumFractionDigits:1})+' h','in total'],[l.words.length,'words saved']])}
+ ${l.kind==='know'?'':`<div class="card"><h3>Log today's practice</h3><form id="lgsf" class="lgsf"><input class="field" name="min" inputmode="numeric" placeholder="Minutes" required><input class="field" name="what" placeholder="What you did: app, lesson, podcast…"><input class="field" name="link" type="url" placeholder="Link (optional)"><input class="field" name="date" type="date" value="${t}" max="${t}"><button class="go">Save practice</button></form></div>
+ <div class="card"><h3>Last 14 days</h3>${bars(d14.map(k=>({l:String(pk(k).getDate()),v:lgMin(l,k),t:nice(k)})))}</div>`}
  <div class="card"><h3>Words</h3><form id="lgwf" class="addf f2w"><input name="w" placeholder="New word" required autocomplete="off"><input name="m" placeholder="Meaning" autocomplete="off"><button class="go" aria-label="Add word">+</button></form>
   ${l.words.length>6?`<input class="field" id="lgq" type="search" placeholder="Search your words" value="${esc(lgq)}" style="width:100%;margin:8px 0">`:''}
   ${ws.length?`<ul class="words">${ws.map(w=>`<li><b>${esc(w.w)}</b><span>${esc(w.m||'')}</span><button class="x" data-lgwdel="${w.id}" aria-label="Remove word">×</button></li>`).join('')}</ul>`:'<p class="muted sm">Words you learn will collect here.</p>'}</div>
@@ -1064,6 +1074,39 @@ function rProj(){const h=HB(),p=PJ();if(!p){nav('hobby');return}const ll=lastLog
  ${p.mat||(h.fields||[]).some(f=>(p.vals||{})[f])?`<div class="card"><h3>Details</h3>${p.mat?`<p class="lbl">Materials and tools</p><p class="pre">${esc(p.mat)}</p>`:''}${(h.fields||[]).filter(f=>(p.vals||{})[f]).map(f=>`<p class="kv"><span>${esc(f)}</span><b>${esc(p.vals[f])}</b></p>`).join('')}</div>`:''}
  ${p.note?`<div class="card"><h3>Notes</h3><p class="pre">${esc(p.note)}</p></div>`:''}`}
 
+/* ---------- spaces ---------- */
+let spid='';const SP=()=>S.spaces.find(x=>x.id===spid),SP_find=id=>S.spaces.find(x=>x.id===id);
+function rSpaces(){$('p-spaces').innerHTML=`<div class="top">${back('home')}<h2>Spaces</h2><button class="ib" data-act="spnew" aria-label="New space">${ic('plus')}</button></div>
+ <p class="muted" style="margin:-6px 0 12px">One page for each area of your life: work, home, a trip… Each space has its own to-dos, notes and links.</p>
+ ${S.spaces.length?S.spaces.map(x=>{const c=CAT(x.cat),f=FOLD(x.folder),open=c?S.todos.filter(t=>t.cat===c.id&&!t.done&&!t.dropped).length:0,nn=f?S.notes.filter(n=>n.folder===f.id).length:0;
+  return `<button class="card lgcard" data-sp="${x.id}"><b>${esc(x.name)}</b><span>${open} to-do${open===1?'':'s'} open · ${nn} note${nn===1?'':'s'} · ${x.links.length} link${x.links.length===1?'':'s'}</span>${chev()}</button>`}).join('')
+ :emptyNice('folder','Create a space for work, home or a trip. It brings together its to-dos, notes and links.','Create a space').replace('data-act="focusadd"','data-act="spnew"')}`}
+function spaceSheet(x){sheet(`<h2>${x?'Edit space':'New space'}</h2><form id="spf" style="display:grid;gap:10px"><label>Name<input class="field" name="name" required value="${x?esc(x.name):''}" placeholder="Work, Home, Trip to Sardinia…"></label>
+ <p class="muted sm" style="margin:0">${x?'Renaming also renames its to-do category and notes folder.':'A to-do category and a notes folder with the same name are created and linked to this space. If they already exist, they are reused.'}</p>
+ <button class="go">Save</button>${x?'<button type="button" class="go danger" data-act="spdel">Delete space</button>':''}<button type="button" class="go ghost" data-act="close">Cancel</button></form>`);$('spf').dataset.id=x?x.id:''}
+function ensureLinks(x){let c=CAT(x.cat);if(!c){c=S.todoCats.find(z=>z.name.toLowerCase()===x.name.toLowerCase());if(!c){c={id:uid(),name:x.name,color:COLORS[S.todoCats.length%COLORS.length]};S.todoCats.push(c)}x.cat=c.id}
+ let f=FOLD(x.folder);if(!f){f=S.noteFolders.find(z=>z.name.toLowerCase()===x.name.toLowerCase());if(!f){f={id:uid(),name:x.name};S.noteFolders.push(f)}x.folder=f.id}}
+function rSpace(){const x=SP();if(!x){nav('spaces');return}ensureLinks(x);const t=TODAY(),c=CAT(x.cat),f=FOLD(x.folder);
+ const tds=S.todos.filter(z=>z.cat===c.id&&!z.dropped).sort((a,b)=>(a.done?1:0)-(b.done?1:0)||a.date.localeCompare(b.date)),open=tds.filter(z=>!z.done),late=open.filter(z=>z.date<t),doneRecent=tds.filter(z=>z.done).slice(-5).reverse();
+ const ns=S.notes.filter(n=>n.folder===f.id).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||b.updated-a.updated);
+ $('p-space').innerHTML=`<div class="top">${back('spaces')}<h2>${esc(x.name)}</h2><button class="ib" data-act="spedit" aria-label="Edit space">${ic('pen')}</button></div>
+ <div class="card"><h3>To-dos</h3><form id="sptf" class="addf"><input name="text" placeholder="Add a to-do for ${esc(x.name)}" required autocomplete="off"><input type="date" name="date" value="${t}" aria-label="Day" style="flex:0 0 auto;width:auto"><button class="go" aria-label="Add">+</button></form>
+  ${open.length?`<ul class="items sptodo">${open.map(z=>`<li class="it"><button class="tick" data-todo="${z.id}" aria-label="Done"><span></span></button><div class="tx"><p>${esc(z.text)}</p><small${z.date<t?' class="latec"':''}>${z.date<t?'Was for '+nice(z.date):dayLabel(z.date)}</small></div>${editBtn('data-tedit',z.id)}</li>`).join('')}</ul>`:'<p class="muted sm">Nothing open here. Lovely.</p>'}
+  ${late.length?`<p class="muted sm">${late.length} from earlier days still open.</p>`:''}
+  ${doneRecent.length?`<details class="hday"><summary><span>Recently done</span><b>${tds.filter(z=>z.done).length}</b></summary><ul>${doneRecent.map(z=>`<li><span>${z.doneAt?short(dkey(new Date(z.doneAt))):nice(z.date)}</span><b>${esc(z.text)}</b></li>`).join('')}</ul></details>`:''}</div>
+ <div class="card"><div class="mdh"><h3 style="margin:0">Notes</h3><button class="ib sm" data-spnote="1" aria-label="New note">${ic('plus')}</button></div>
+  ${ns.length?`<div class="ngrid" style="margin-top:8px">${ns.map(n=>`<button class="ncard${n.fav?' fav':''}" data-note="${n.id}">${n.fav?`<span class="nstar">${ic('star')}</span>`:''}<b>${esc(n.title||'Untitled note')}</b><small>${shortD(n.updated)}</small></button>`).join('')}</div>`:'<p class="muted sm">Notes you write here are saved in the "'+esc(f.name)+'" folder too.</p>'}</div>
+ <div class="card"><h3>Links</h3><form id="splf" class="addf f2w"><input name="t" placeholder="Name" autocomplete="off"><input name="u" type="url" placeholder="https://…" required autocomplete="off"><button class="go" aria-label="Add link">+</button></form>
+  ${x.links.length?x.links.map(k=>`<div class="logrow"><div><b>${esc(k.t||k.u.replace(/^https?:\/\//,'').slice(0,40))}</b>${linkBtn(k.u)}</div><button class="ib sm" data-spldel="${k.id}" aria-label="Remove link">${ic('x')}</button></div>`).join(''):'<p class="muted sm">Shared drives, websites, bookings… anything you open often.</p>'}</div>`}
+
+/* ---------- home bubbles: choose and order ---------- */
+const HB_FIXED=[['today','Today'],['water','Water & coffee'],['boards','Manifest & Visualize'],['recipes','Recipes'],['meals','Meal plan'],['spaces','Spaces'],['langs','Languages'],['moves','Movement'],['hobbies','Hobbies'],['stats','Statistics']];
+function homeKeys(){const all=[...HB_FIXED.map(x=>x[0]),...S.lists.map(l=>'list:'+l.id)],ord=(S.home.order||[]).filter(k=>all.includes(k));all.forEach(k=>{if(!ord.includes(k))ord.push(k)});return ord}
+const hbName=k=>k.startsWith('list:')?(S.lists.find(l=>'list:'+l.id===k)||{}).name||'List':(HB_FIXED.find(x=>x[0]===k)||[0,k])[1];
+function bubbleSheet(){const ks=homeKeys();sheet(`<h2>Home bubbles</h2><p class="muted">Switch off the bubbles you don't use. Hold the dots and drag to change the order: the first ones sit at the top.</p>
+ <ul class="items hbsort" data-sort="home">${ks.map(k=>`<li class="it" data-rid="${esc(k)}">${grip()}<div class="tx"><p>${esc(hbName(k))}</p></div><label class="sw"><input type="checkbox" data-hbv="${esc(k)}"${(S.home.hidden||[]).includes(k)?'':' checked'}><span></span></label></li>`).join('')}</ul>
+ <button class="go ghost" data-act="close" style="width:100%">Done</button>`);bindSort()}
+
 /* ---------- events for the new pages ---------- */
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;let hit=true;
  if(d.sta){st.area=d.sta;render()}
@@ -1084,9 +1127,18 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  else if(d.mvagain){moveSheet(S.moves.find(m=>m.id===d.mvagain),true)}
  else if(d.hb){hbid=d.hb;nav('hobby')}
  else if(d.pj){pjid=d.pj;nav('proj')}
+ else if(d.sp){spid=d.sp;nav('space')}
+ else if(d.spldel){const x=SP(),ix=x.links.findIndex(k=>k.id===d.spldel),[k]=x.links.splice(ix,1);save();render();toast('Link removed',()=>x.links.splice(ix,0,k))}
+ else if(d.spnote){const x=SP();ensureLinks(x);const n={id:uid(),title:'',html:'',fav:false,created:Date.now(),updated:Date.now(),folder:x.folder};S.notes.push(n);nid=n.id;save();nav('note');setTimeout(()=>$('ntitle')&&$('ntitle').focus(),50)}
+ else if(d.iph){const l=L(),it=l&&l.items.find(z=>z.id===d.iph);if(it&&it.photo){$('confirm').classList.remove('open');sheet(`<h2>${esc(it.text)}</h2><div class="rph">${pimg(it.photo)}</div><button class="go ghost" data-act="close" style="width:100%;margin-top:10px">Close</button>`);hydrate()}}
+ else if(d.iphdel){const l=L(),it=l.items.find(z=>z.id===d.iphdel),old=it.photo;delete it.photo;save();render();itemEditSheet(l,it);toast('Photo removed',()=>{it.photo=old})}
  else if(d.pjldel){const p=PJ(),ix=p.log.findIndex(x=>x.id===d.pjldel),[x]=p.log.splice(ix,1);save();render();toast('Removed',()=>p.log.splice(ix,0,x))}
  else{hit=false;switch(d.act){
   case 'stats':hit=true;nav('stats');break;
+  case 'bubbles':hit=true;bubbleSheet();break;
+  case 'spnew':hit=true;spaceSheet(null);break;
+  case 'spedit':hit=true;spaceSheet(SP());break;
+  case 'spdel':{hit=true;const x=SP(),ix=S.spaces.indexOf(x);S.spaces.splice(ix,1);close();save();nav('spaces');toast(x.name+' removed. Its to-dos and notes are kept.',()=>S.spaces.splice(ix,0,x));break}
   case 'cats':hit=true;catSheet();break;
   case 'newfold':hit=true;folderSheet(null);break;
   case 'editfold':hit=true;folderSheet(FOLD(nfold));break;
@@ -1115,6 +1167,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.stf){st[t.dataset.stf]=t.value;render();e.stopImmediatePropagation()}
  else if(t.id==='pjph'&&t.files[0]){const p=PJ();toast('Saving the photo…',null);storePhoto(t.files[0],1600).then(ph=>{p.photo=ph;save();render();toast('Photo saved',null)},()=>toast('This photo could not be saved. Try a JPG or PNG.',null));e.stopImmediatePropagation()}
+ else if(t.dataset.hbv){const k=t.dataset.hbv,h=S.home.hidden;if(t.checked)S.home.hidden=h.filter(x=>x!==k);else if(!h.includes(k))h.push(k);save();if(page==='home')render();e.stopImmediatePropagation()}
+ else if(t.dataset.iphup&&t.files[0]){const l=L(),it=l.items.find(z=>z.id===t.dataset.iphup);toast('Saving the photo…',null);storePhoto(t.files[0],1400).then(ph=>{it.photo=ph;save();render();if($('ief'))itemEditSheet(l,it);toast('Photo saved',null)},()=>toast('This photo could not be saved. Try a JPG or PNG.',null));e.stopImmediatePropagation()}
  else if(t.id==='ncfold'){const n=NT();if(t.value)n.folder=t.value;else delete n.folder;save();toast(t.value?'Moved to '+FOLD(t.value).name:'Moved out of the folder',null);e.stopImmediatePropagation()}},true);
 document.addEventListener('submit',ev=>{const f=ev.target,fd=new FormData(f),g=k=>String(fd.get(k)||'').trim();let hit=true;
  if(f.id==='catf'){const rows=[...f.querySelectorAll('#catrows input')],out=[];rows.forEach((i,ix)=>{const v=i.value.trim();if(!v)return;const old=i.dataset.cid&&CAT(i.dataset.cid);out.push(old?{...old,name:v}:{id:uid(),name:v,color:COLORS[(ix+2)%COLORS.length]})});
@@ -1122,7 +1176,7 @@ document.addEventListener('submit',ev=>{const f=ev.target,fd=new FormData(f),g=k
  else if(f.id==='foldf'){const v=g('name');if(!v)return;const ex=f.dataset.id&&FOLD(f.dataset.id);if(dupName(S.noteFolders,v,ex||null,f,'a folder'))return;if(ex)ex.name=v;else{const nf={id:uid(),name:v};S.noteFolders.push(nf);nfold=nf.id}close();save();render()}
  else if(f.id==='mealf'){const k=f.dataset.k,rid=g('rid'),text=g('text');if(!rid&&!text){toast('Pick a recipe or write the meal',null);return}const m={slot:fd.get('slot')||'lunch',rid:rid||undefined,text:rid?undefined:text,serves:+g('serves')||undefined};
   const arr=S.meals[k]=S.meals[k]||[];const ex=f.dataset.id&&arr.find(x=>x.id===f.dataset.id);if(ex){Object.keys(ex).forEach(x=>x!=='id'&&delete ex[x]);Object.assign(ex,JSON.parse(JSON.stringify(m)))}else arr.push({id:uid(),...JSON.parse(JSON.stringify(m))});close();save();render()}
- else if(f.id==='lgf'){const v=g('name');if(!v)return;const ex=f.dataset.id&&S.langs.find(x=>x.id===f.dataset.id);if(dupName(S.langs,v,ex||null,f,'a language'))return;if(ex)ex.name=v;else S.langs.push({id:uid(),name:v,sessions:[],words:[]});close();save();render()}
+ else if(f.id==='lgf'){const v=g('name');if(!v)return;const ex=f.dataset.id&&S.langs.find(x=>x.id===f.dataset.id);if(dupName(S.langs,v,ex||null,f,'a language'))return;const kind=fd.get('kind')==='know'?'know':'learn';if(ex){ex.name=v;ex.kind=kind}else S.langs.push({id:uid(),name:v,kind,sessions:[],words:[]});close();save();render()}
  else if(f.id==='lgsf'){const l=LG(),m=Math.round(+g('min').replace(',','.'));if(!(m>0)||m>1440){toast('Type how many minutes you practised',null);return}const ln=g('link');l.sessions.push({id:uid(),date:g('date')||TODAY(),min:m,what:g('what'),link:okUrl(ln)?ln:'',at:Date.now()});save();render();toast(m+' min of '+l.name+' saved. ¡Bien!',null)}
  else if(f.id==='lgwf'){const l=LG(),w=g('w');if(!w)return;if(l.words.some(x=>x.w.toLowerCase()===w.toLowerCase())){toast('"'+w+'" is already in your words',null);return}l.words.push({id:uid(),w,m:g('m'),at:Date.now()});save();render();setTimeout(()=>{const i=document.querySelector('#lgwf input');i&&i.focus()},30)}
  else if(f.id==='mvf'){const title=g('title');if(!title)return;const ln=g('link'),ex=[...f.querySelectorAll('.exrow')].map(r=>({name:r.querySelector('[name=exn]').value.trim(),kg:r.querySelector('[name=exk]').value.trim().replace(',','.'),sets:r.querySelector('[name=exs]').value.trim(),reps:r.querySelector('[name=exr]').value.trim()})).filter(x=>x.name);
@@ -1133,6 +1187,10 @@ document.addEventListener('submit',ev=>{const f=ev.target,fd=new FormData(f),g=k
  else if(f.id==='pjf'){const h=HB(),title=g('title');if(!title)return;const ln=g('link'),vals={};f.querySelectorAll('[data-fv]').forEach(i=>{if(i.value.trim())vals[i.dataset.fv]=i.value.trim()});
   const data={title,status:fd.get('status')||'doing',link:okUrl(ln)?ln:'',level:g('level'),mat:g('mat'),vals,note:g('note')};const ex=f.dataset.id&&h.projects.find(p=>p.id===f.dataset.id);
   if(ex)Object.assign(ex,data);else{const p={id:uid(),created:TODAY(),log:[],...data};h.projects.push(p);pjid=p.id}close();save();if(!ex)nav('proj');else render()}
+ else if(f.id==='spf'){const v=g('name');if(!v)return;const ex=f.dataset.id&&SP_find(f.dataset.id);if(dupName(S.spaces,v,ex||null,f,'a space'))return;
+  if(ex){ex.name=v;const c=CAT(ex.cat),fo=FOLD(ex.folder);if(c)c.name=v;if(fo)fo.name=v}else{const x={id:uid(),name:v,links:[]};ensureLinks(x);S.spaces.push(x);spid=x.id}close();save();if(!ex)nav('space');else render()}
+ else if(f.id==='sptf'){const x=SP(),v=g('text');if(!v)return;ensureLinks(x);S.todos.push({id:uid(),text:v,date:g('date')||TODAY(),done:false,cat:x.cat});save();render();setTimeout(()=>{const i=document.querySelector('#sptf input');i&&i.focus()},30)}
+ else if(f.id==='splf'){const x=SP(),u=g('u');if(!okUrl(u)){toast('Paste a full link starting with https://',null);return}x.links.push({id:uid(),t:g('t'),u});save();render()}
  else if(f.id==='pjlf'){const p=PJ(),v=g('text');if(!v)return;(p.log=p.log||[]).push({id:uid(),date:TODAY(),text:v,at:Date.now()});if(p.status==='idea')p.status='doing';save();render()}
  else hit=false;
  if(hit){ev.preventDefault();ev.stopImmediatePropagation()}},true);
@@ -1306,7 +1364,7 @@ function bindSort(){document.querySelectorAll('[data-sort]').forEach(ul=>{let li
  ul.onpointermove=e=>{if(!li)return;const sib=[...ul.querySelectorAll(':scope>[data-rid]')].filter(x=>x!==li);let before=null;for(const x of sib){const r=x.getBoundingClientRect();if(e.clientY<r.top+r.height/2){before=x;break}}
   if(before)ul.insertBefore(li,before);else ul.appendChild(li)};
  ul.onpointerup=ul.onpointercancel=()=>{if(!li)return;li.classList.remove('dragging');li=null;applyOrder(ul.dataset.sort,[...ul.querySelectorAll(':scope>[data-rid]')].map(x=>x.dataset.rid))}})}
-function applyOrder(kind,ids){const arr=kind==='list'||kind==='books'?L().items:kind==='todos'?S.todos:kind==='habits'?S.habits:null;if(!arr)return;
+function applyOrder(kind,ids){if(kind==='home'){S.home.order=ids;save();return}const arr=kind==='list'||kind==='books'?L().items:kind==='todos'?S.todos:kind==='habits'?S.habits:null;if(!arr)return;
  const set=new Set(ids),slots=[];arr.forEach((x,i)=>{if(set.has(x.id))slots.push(i)});const byId=Object.fromEntries(arr.map(x=>[x.id,x]));const copy=arr.slice();
  slots.forEach((pos,k)=>{copy[pos]=byId[ids[k]]});arr.splice(0,arr.length,...copy);save()}
 
@@ -1324,8 +1382,8 @@ function drawTour(){const [icn,h,p]=TOUR[tourI],last=tourI===TOUR.length-1;
 
 /* ---------- shell ---------- */
 const TABS=[['home','Home','home'],['cal','Calendar','cal'],['albums','Albums','img'],['notes','Notes','note'],['set','Settings','gear']];
-const ROOT={recipes:'home',recipe:'home',boards:'home',board:'home',list:'home',day:'cal',todos:'cal',habits:'cal',habit:'cal',album:'albums',water:'home',note:'notes',stats:'home',meals:'home',langs:'home',lang:'home',moves:'home',hobbies:'home',hobby:'home',proj:'home'};
-const PAGES={recipes:rRecipes,recipe:rRecipe,boards:rBoards,board:rBoard,home:rHome,list:rList,cal:rCal,day:rDay,todos:rTodos,habits:rHabits,habit:rHabit,albums:rAlbums,album:rAlbum,water:rWater,notes:rNotes,note:rNote,stats:rStats,meals:rMeals,langs:rLangs,lang:rLang,moves:rMoves,hobbies:rHobbies,hobby:rHobby,proj:rProj,set:rSet};
+const ROOT={recipes:'home',recipe:'home',boards:'home',board:'home',list:'home',day:'cal',todos:'cal',habits:'cal',habit:'cal',album:'albums',water:'home',note:'notes',stats:'home',meals:'home',langs:'home',lang:'home',moves:'home',hobbies:'home',hobby:'home',proj:'home',spaces:'home',space:'home'};
+const PAGES={recipes:rRecipes,recipe:rRecipe,boards:rBoards,board:rBoard,home:rHome,list:rList,cal:rCal,day:rDay,todos:rTodos,habits:rHabits,habit:rHabit,albums:rAlbums,album:rAlbum,water:rWater,notes:rNotes,note:rNote,stats:rStats,meals:rMeals,langs:rLangs,lang:rLang,moves:rMoves,hobbies:rHobbies,hobby:rHobby,proj:rProj,spaces:rSpaces,space:rSpace,set:rSet};
 function render(){applyLook();const d=new Date();$('date').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
  for(const p in PAGES)$('p-'+p).style.display=p===page?'':'none';
  document.querySelector('header').style.display=page==='home'?'':'none';PAGES[page]();hydrate();bindSort();renderAlerts();renderTimers();setTimeout(checkPop,600);if(page==='board')vbBind();
