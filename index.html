@@ -249,7 +249,7 @@ ul.items{list-style:none;margin:0;padding:0}
 .srowi{display:grid;grid-template-columns:12px minmax(0,1fr) 72px 36px;gap:6px;align-items:center}.dotb2{color:var(--accent);font-weight:900}
 .isadd{min-height:32px;font-size:.82rem;padding:0 4px 0 14px;text-decoration:none}
 .isp summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:4px}.isp summary::-webkit-details-marker{display:none}
-.ichev{display:inline-grid;margin-left:auto;transition:transform .2s;color:var(--accent)}.ichev svg{width:16px;height:16px;transform:rotate(90deg)}.isp[open] .ichev{transform:rotate(180deg)}
+.ichev{display:inline-grid;margin-left:auto;color:var(--accent)}.ichev svg{width:16px;height:16px;transform:rotate(90deg);transition:transform .2s}.isp[open] .ichev svg{transform:rotate(-90deg)}
 .isub{list-style:none;margin:6px 0 2px;padding:0 0 0 4px;display:grid;gap:3px}.isub li{border:0!important;padding:0!important;font-size:.92rem;color:var(--soft)}.isub li::before{content:'• ';color:var(--accent);font-weight:900}
 .isum{margin:4px 0 0;font-size:.8rem}.dadd{display:block;margin-top:4px;font-size:.9em;color:var(--soft)}
 .rpick{position:relative;display:grid;place-items:center;gap:6px;min-height:150px;border:2px dashed color-mix(in srgb,var(--accent) 40%,var(--card));border-radius:16px;color:var(--accent);font-weight:700;cursor:pointer;overflow:hidden;text-align:center;padding:12px}.rpick svg{width:34px;height:34px}.rpick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.rpick input{position:absolute;inset:0;opacity:0;cursor:pointer}
@@ -829,15 +829,15 @@ function fmtQ(q0,u0){if(q0==null||q0==='')return '';const [q,u]=conv(+q0,u0);let
  if(/^(g|gr|ml)$/i.test(u)&&v>=50)v=Math.round(v/5)*5;else if(/^(oz|fl oz|lb)$/.test(u))v=Math.round(v*4)/4;else v=Math.round(v*100)/100;
  const frac={.25:'¼',.5:'½',.75:'¾'},w=Math.floor(v),r=Math.round((v-w)*100)/100;
  const txt=(!/^(g|gr|kg|ml|l|mg|cl|dl)$/i.test(u))&&r>0&&frac[r]?(w?w:'')+frac[r]:String(v).replace('.',',');return txt+(u?' '+u:'')}
-function doseHtml(step,ings,f,idx){let h=esc(step);const extra=[];
- for(const g of ings){if(!g.name)continue;let dose;if(g.split&&g.split.length){const sp=g.split.find(x=>x.s===idx+1);if(!sp)continue;dose=fmtQ(sp.q*f,g.u);let found=false;
-   for(const c of [g.name,...g.name.split(/\s+/).filter(w=>w.length>=3)]){const re=new RegExp('(^|[^\\p{L}])('+esc(c).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\p{L}])','iu');if(re.test(h)){h=h.replace(re,(m0,a,b)=>`${a}${b} <b class="dose">${esc(dose)}</b>`);found=true;break}}
-   if(!found)extra.push(`${esc(g.name)} <b class="dose">${esc(dose)}</b>`);continue}
+function doseHtml(step,ings,f,cnt){let h=esc(step);cnt=cnt||{};
+ for(const g of ings){if(!g.name)continue;let dose;if(g.split&&g.split.length){if(cnt[g.name]===undefined)cnt[g.name]=0;
+   for(const c of [g.name,...g.name.split(/\s+/).filter(w=>w.length>=3)]){const re=new RegExp('(^|[^\\p{L}])('+esc(c).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\p{L}])','giu');if(!re.test(h))continue;
+    h=h.replace(re,(m0,a,b)=>{const sp=g.split[cnt[g.name]++];return sp?`${a}${b} <b class="dose">${esc(fmtQ(sp.q*f,g.u))}</b>`:m0});break}
+   continue}
   if(g.q==null||g.q==='')continue;dose=fmtQ(g.q*f,g.u);if(h.includes(esc(dose))||h.includes(esc(fmtQ(g.q,g.u))))continue;
   const words=g.name.split(/\s+/).filter(w=>w.length>=3),cands=[g.name,...words];
   for(const c of cands){const re=new RegExp('(^|[^\\p{L}])('+esc(c).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\p{L}])','iu');
    if(re.test(h)){h=h.replace(re,(m0,a,b)=>`${a}${b} <b class="dose">${esc(dose)}</b>`);break}}}
- if(extra.length)h+=`<span class="dadd">${extra.join(' · ')}</span>`;
  return h.replace(/(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*\d+)?\s*(minuti|minutes|minute|mins|min|ore|ora|hours|hour|hrs|hr|h|secondi|seconds|secs|sec)\b/gi,(m0,n,u)=>{const v=parseFloat(n.replace(',','.')),sec=/^(o|h)/i.test(u)?v*3600:/^s/i.test(u)?v:v*60;return `<button class="tmr" data-timer="${Math.round(sec)}|${esc(m0)}">${ic('clock')}${esc(m0)}</button>`})}
 /* converter */
 const VOL={ml:1,l:1000,tsp:4.93,tbsp:14.79,cup:240,'fl oz':29.57},WT={g:1,kg:1000,oz:28.35,lb:453.6};
@@ -857,18 +857,18 @@ function rRecipes(){$('p-recipes').innerHTML=`<div class="top">${back('home')}<h
  ${S.recipes.length?`<div class="alb">${S.recipes.map(r=>`<button class="ab" data-rec="${r.id}"><span class="cv">${r.photo?pimg(r.photo):ic('cook').replace('<svg','<svg style="width:44px;height:44px"')}</span><b>${esc(r.title)}</b><small>${[r.time,r.serves?r.serves+' servings':''].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</small></button>`).join('')}</div>`
  :`<div class="card empty"><p>Save the recipes you love here, with doses written inside every step and timers ready where you need them.</p><button class="go" data-act="newrec">Add your first recipe</button></div>`}
 `}
-function rRecipe(){const r=S.recipes.find(x=>x.id===rid);if(!r){nav('recipes');return}const base=+r.serves||1,sv=rServ||base,f=sv/base,ings=r.ingr.map(parseIng);
+function rRecipe(){const r=S.recipes.find(x=>x.id===rid);if(!r){nav('recipes');return}const base=+r.serves||1,sv=rServ||base,f=sv/base,ings=r.ingr.map(parseIng).map(g=>g.split?{...g,split:[...g.split].sort((a,b)=>(a.s||0)-(b.s||0))}:g),cnt={},stepsHtml=r.steps.map(st=>`<li>${doseHtml(st,ings,f,cnt)}</li>`).join('');
  $('p-recipe').innerHTML=`<div class="top">${back('recipes')}<h2>${esc(r.title)}</h2><button class="ib" data-act="conv" aria-label="Kitchen converter" title="Converter">${ic('scale')}</button><button class="ib" data-act="editrec" aria-label="Edit recipe">${ic('pen')}</button></div>
  <div class="card">${r.photo?`<div class="rph">${pimg(r.photo)}</div><div class="btns" style="margin-top:10px"><label class="go alt sm upl">Change photo<input type="file" id="rpf" accept="image/*"></label><button class="go danger" data-act="delrph">Remove photo</button></div>`:`<label class="rpick">${ic('img')}<span>Add a photo of the dish</span><input type="file" id="rpf" accept="image/*"></label>`}
   <div class="rmeta">${r.time?`<span class="pill">${ic('clock')}${esc(r.time)}</span>`:''}<span class="serv"><button class="ib" data-serv="-1" aria-label="Fewer servings">−</button><b>${sv} serving${sv===1?'':'s'}</b><button class="ib" data-serv="1" aria-label="More servings">+</button></span></div></div>
  <div class="card"><h3>Ingredients</h3><ul class="ing">${ings.map(g=>{const main=g.q!=null&&g.q!==''?`<b>${esc(fmtQ(g.q*f,g.u))}</b> ${esc(g.name)}`:esc(g.name);
-   return g.split&&g.split.length?`<li><details class="isp"><summary>${main}<span class="ichev">${chev()}</span></summary><ul class="isub">${g.split.map(x=>`<li>Step ${x.s}: <b>${esc(fmtQ(x.q*f,g.u))}</b></li>`).join('')}</ul>${(()=>{const sum=g.split.reduce((a,x)=>a+x.q,0);return g.q!=null&&Math.abs(sum-g.q)>0.01?`<p class="muted isum">The steps add up to ${esc(fmtQ(sum*f,g.u))}, not ${esc(fmtQ(g.q*f,g.u))}.</p>`:''})()}</details></li>`:`<li>${main}</li>`}).join('')}</ul></div>
- <div class="card"><h3>Steps</h3><ol class="steps">${r.steps.map((st,i)=>`<li>${doseHtml(st,ings,f,i)}</li>`).join('')}</ol></div>
+   return g.split&&g.split.length?`<li><details class="isp"><summary>${main}<span class="ichev">${chev()}</span></summary><ul class="isub">${g.split.map((x,i)=>`<li>${ORD(i+1)} time: <b>${esc(fmtQ(x.q*f,g.u))}</b></li>`).join('')}</ul>${cnt[g.name]!==undefined&&cnt[g.name]<g.split.length?`<p class="muted isum">The steps mention ${esc(g.name.toLowerCase())} ${cnt[g.name]===1?'once':cnt[g.name]+' times'}, but it has ${g.split.length} amounts.</p>`:''}${(()=>{const sum=g.split.reduce((a,x)=>a+x.q,0);return g.q!=null&&Math.abs(sum-g.q)>0.01?`<p class="muted isum">The steps add up to ${esc(fmtQ(sum*f,g.u))}, not ${esc(fmtQ(g.q*f,g.u))}.</p>`:''})()}</details></li>`:`<li>${main}</li>`}).join('')}</ul></div>
+ <div class="card"><h3>Steps</h3><ol class="steps">${stepsHtml}</ol></div>
  ${r.note?`<div class="card"><h3>Notes</h3><p style="margin:0;white-space:pre-wrap">${esc(r.note)}</p></div>`:''}`}
-const irow=g=>`<div class="ibox"><div class="irow"><input class="field" name="iname" placeholder="Ingredient" value="${esc(g?g.name:'')}"><input class="field" name="iq" inputmode="decimal" placeholder="Qty" value="${g&&g.q!=null?esc(String(g.q).replace('.',',')):''}"><select class="field" name="iu" aria-label="Unit">${UNIT_OPTS.map(([v,l])=>`<option value="${v}"${(g?g.u:'g')===v?' selected':''}>${l}</option>`).join('')}</select><button type="button" class="x" data-act="irowdel" aria-label="Remove ingredient">×</button></div><div class="isplit">${(g&&g.split||[]).map(sp=>srowI(sp)).join('')}</div><button type="button" class="linkbtn isadd" data-act="isplitadd">${g&&g.split&&g.split.length?'+ Add another step':'Split across steps'}</button></div>`;
-const stepLines=()=>{const t=document.querySelector('#rf [name=steps]');return t?t.value.split('\n').map(x=>x.trim()).filter(Boolean):[]};
-const stepOpts=sel=>{const ls=stepLines(),n=Math.max(ls.length,sel||0,1);return Array.from({length:n},(_,i)=>`<option value="${i+1}"${sel===i+1?' selected':''}>Step ${i+1}${ls[i]?' · '+esc(ls[i].slice(0,28))+(ls[i].length>28?'…':''):''}</option>`).join('')};
-const srowI=sp=>`<div class="srowi"><span class="dotb2">•</span><select class="field" name="ss" aria-label="Step">${stepOpts(sp&&sp.s)}</select><input class="field" name="sq" inputmode="decimal" placeholder="Qty" value="${sp&&sp.q!=null?esc(String(sp.q).replace('.',',')):''}" aria-label="Quantity for this step"><button type="button" class="x" data-act="isplitdel" aria-label="Remove this step">×</button></div>`;
+const irow=g=>`<div class="ibox"><div class="irow"><input class="field" name="iname" placeholder="Ingredient" value="${esc(g?g.name:'')}"><input class="field" name="iq" inputmode="decimal" placeholder="Qty" value="${g&&g.q!=null?esc(String(g.q).replace('.',',')):''}"><select class="field" name="iu" aria-label="Unit">${UNIT_OPTS.map(([v,l])=>`<option value="${v}"${(g?g.u:'g')===v?' selected':''}>${l}</option>`).join('')}</select><button type="button" class="x" data-act="irowdel" aria-label="Remove ingredient">×</button></div><div class="isplit">${(g&&g.split||[]).map((sp,i)=>srowI(sp,i)).join('')}</div><button type="button" class="linkbtn isadd" data-act="isplitadd">${g&&g.split&&g.split.length?'+ Add another amount':'Used more than once? Split it'}</button></div>`;
+const ORD=n=>n+(n%10===1&&n%100!==11?'st':n%10===2&&n%100!==12?'nd':n%10===3&&n%100!==13?'rd':'th');
+const renumber=bx=>bx.querySelectorAll('.srowi .ord').forEach((o,i)=>o.textContent=ORD(i+1)+' time');
+const srowI=(sp,i)=>`<div class="srowi"><span class="dotb2">•</span><span class="ord">${ORD((i||0)+1)} time</span><input class="field" name="sq" inputmode="decimal" placeholder="Qty" value="${sp&&sp.q!=null?esc(String(sp.q).replace('.',',')):''}" aria-label="Quantity for this time"><button type="button" class="x" data-act="isplitdel" aria-label="Remove">×</button></div>`;
 let recFile=null;function recSheet(r){recFile=null;const e=!!r,ings=e?r.ingr.map(parseIng):[null,null,null];sheet(`<h2>${e?'Edit recipe':'New recipe'}</h2><form id="rf" style="display:grid;gap:10px">
  <label>Name<input class="field" name="title" required value="${e?esc(r.title):''}" placeholder="Pasta al tomate frito"></label>
  <div><p class="lbl">Photo (optional)</p><label class="rpick" id="rpick">${e&&r.photo?pimg(r.photo):`${ic('img')}<span>Add a photo of the dish</span>`}<input type="file" id="rff" accept="image/*"></label></div>
@@ -1069,8 +1069,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   case 'delorig':{const bd=BD(),o=bd.orig;bd.orig=null;save();close();render();toast('Original removed',()=>{bd.orig=o});break}
   case 'irowadd':{$('irows').insertAdjacentHTML('beforeend',irow(null));$('irows').lastElementChild.querySelector('input').focus();break}
   case 'irowdel':{const r=b.closest('.ibox');if($('irows').children.length>1)r.remove();else{r.querySelectorAll('input').forEach(x=>x.value='');r.querySelector('.isplit').innerHTML=''}break}
-  case 'isplitadd':{const bx=b.closest('.ibox'),box=bx.querySelector('.isplit'),used=[...box.querySelectorAll('[name=ss]')].map(x=>+x.value);box.insertAdjacentHTML('beforeend',srowI({s:used.length?Math.max(...used)+1:1}));box.lastElementChild.querySelector('[name=sq]').focus();b.textContent='+ Add another step';break}
-  case 'isplitdel':{const bx=b.closest('.ibox');b.closest('.srowi').remove();if(!bx.querySelector('.srowi'))bx.querySelector('.isadd').textContent='Split across steps';break}
+  case 'isplitadd':{const bx=b.closest('.ibox'),box=bx.querySelector('.isplit');if(!box.children.length){box.insertAdjacentHTML('beforeend',srowI(null,0))}box.insertAdjacentHTML('beforeend',srowI(null,box.children.length));renumber(bx);box.querySelector('.srowi [name=sq]:placeholder-shown')?.focus();b.textContent='+ Add another amount';break}
+  case 'isplitdel':{const bx=b.closest('.ibox');b.closest('.srowi').remove();renumber(bx);if(!bx.querySelector('.srowi'))bx.querySelector('.isadd').textContent='Used more than once? Split it';break}
   case 'popclose':$('pop').classList.remove('open');break;
   case 'popwater':(S.water[TODAY()]=S.water[TODAY()]||[]).push(250);S.lastDrink=Date.now();save();$('pop').classList.remove('open');render();toast('+250 ml water',null);break;
   case 'cofundo':{const a=S.coffee[TODAY()];if(a&&a.length){a.pop();save();render()}break}
@@ -1103,7 +1103,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   case 'restore':try{const n=migrate(JSON.parse($('bk').value));if(!n)throw 0;S=n;save();close();nav('home')}catch(e){$('bkm').textContent='That doesn’t look like a backup.'}break;
  }});
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
-document.addEventListener('input',e=>{if(e.target.name==='steps'&&e.target.closest('#rf')){document.querySelectorAll('#rf [name=ss]').forEach(x=>{const v=+x.value;x.innerHTML=stepOpts(v)})}if(e.target.id==='cvn'){cv.n=e.target.value;$('cvo').innerHTML=convOut()}});
+document.addEventListener('input',e=>{if(e.target.id==='cvn'){cv.n=e.target.value;$('cvo').innerHTML=convOut()}});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  if(t.id==='pf'){addPhotos([...t.files]);return}
  if(d.bkst){const l=L(),x=l&&l.items.find(z=>z.id===d.bkst);if(x){x.status=t.value;if(t.value==='done'&&!x.finished)x.finished=TODAY();if(t.value!=='done')delete x.finished;save();render();if(t.value==='done')toast('Finished! Another one on your shelf.',null)}return}
@@ -1128,8 +1128,8 @@ document.addEventListener('submit',ev=>{const f=ev.target;ev.preventDefault();co
   if(act==='editalbum')A().name=v;if(act==='renhab'){const h=S.habits.find(x=>x.id===hid);if(h)h.name=v}close()}
  else if(f.id==='wf'){const raw=String(fd.get('ml')).trim(),v=Math.round(+raw.replace(/[^\d.-]/g,''));if(!(v>0)){toast('Type how many ml you drank',null);return}if(v>3000){toast('That is more than 3 litres in one go. Check the number?',null);return}(S.water[TODAY()]=S.water[TODAY()]||[]).push(v);S.lastDrink=Date.now()}
  else if(f.id==='rf'){const g=k=>String(fd.get(k)||'');const ingr=[...f.querySelectorAll('.ibox')].map(r=>{const n=r.querySelector('[name=iname]').value.trim(),q=r.querySelector('[name=iq]').value.trim().replace(',','.');if(!n)return null;const o={name:n,q:q===''?null:(parseFloat(q)||null),u:r.querySelector('[name=iu]').value};
-   const sp=[...r.querySelectorAll('.srowi')].map(x=>({s:+x.querySelector('[name=ss]').value,q:parseFloat(x.querySelector('[name=sq]').value.replace(',','.'))})).filter(x=>x.s>0&&x.q>0);
-   if(sp.length){const m=new Map();sp.forEach(x=>m.set(x.s,(m.get(x.s)||0)+x.q));o.split=[...m].map(([s,q])=>({s,q})).sort((a,b)=>a.s-b.s);if(o.q==null)o.q=Math.round(o.split.reduce((a,x)=>a+x.q,0)*100)/100}return o}).filter(Boolean);
+   const sp=[...r.querySelectorAll('.srowi')].map(x=>({q:parseFloat(x.querySelector('[name=sq]').value.replace(',','.'))})).filter(x=>x.q>0);
+   if(sp.length){o.split=sp;if(o.q==null)o.q=Math.round(o.split.reduce((a,x)=>a+x.q,0)*100)/100}return o}).filter(Boolean);
   const data={title:g('title').trim(),serves:+g('serves')||'',time:g('time').trim(),ingr,steps:g('steps').split('\n').map(x=>x.trim()).filter(Boolean),note:g('note').trim()};if(!data.title)return;
   const r=S.recipes.find(x=>x.id===rid&&page==='recipe');let tgt=r;if(r)Object.assign(r,data);else{const n={id:uid(),at:TODAY(),...data};S.recipes.push(n);rid=n.id;tgt=n}rServ=null;save();close();nav('recipe');
   if(recFile){const fl=recFile;recFile=null;toast('Saving the photo…',null);storePhoto(fl,1600).then(ph=>{tgt.photo=ph;save();render();toast('Photo saved',null)},()=>toast('This photo could not be saved. Try a JPG or PNG.',null))}return}
