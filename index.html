@@ -617,7 +617,7 @@ addEventListener('resize',()=>{const g=$('bgrid');if(page==='home'&&g&&g.offsetW
 const grip=()=>`<span class="grip" data-grip aria-label="Drag to reorder" title="Drag to reorder">${ic('grip')}</span>`;
 const editBtn=(attr,id)=>`<button class="ib sm" ${attr}="${id}" aria-label="Edit">${ic('pen')}</button>`;
 const emptyNice=(icon,msg,cta)=>`<div class="empty">${ic(icon).replace('<svg','<svg width="38" height="38"')}<p>${esc(msg)}</p>${cta?`<button class="linkbtn" data-act="focusadd">${esc(cta)}</button>`:''}</div>`;
-function rList(){const l=L();if(!l){nav('home');return}if(l.type==='books')return rBooks(l);if(l.type==='people')return rPeople(l);const T=TYPES[l.type]||TYPES.check;
+function rList(){const l=L();if(!l){nav('home');return}if(l.type==='books')return rBooks(l);if(l.type==='people')return rPeople(l);const T=TYPES[l.type]||TYPES.check;if(l.type==='grocery'){l.shops=l.shops||[];let ch=false;l.items.forEach(i=>{if(!i.shop)return;const v=i.shop.trim(),m=l.shops.find(x=>x.toLowerCase()===v.toLowerCase());if(m){if(i.shop!==m){i.shop=m;ch=true}}else if(v){l.shops.push(v);i.shop=v;ch=true}else{delete i.shop;ch=true}});if(ch)save()}
  const shop=l.type==='grocery'&&l.shop&&(l.shops||[]).includes(l.shop)?l.shop:'';
  const OBJT=['grocery','wishlist','gifts','check'].includes(l.type),lcats=OBJT?[...new Set(l.items.map(i=>i.cat).filter(Boolean))].sort():[],lc=lcats.includes(licat[l.id])?licat[l.id]:'';
  const vis=l.items.filter(i=>(!shop||!i.shop||i.shop===shop)&&(!lc||i.cat===lc));
