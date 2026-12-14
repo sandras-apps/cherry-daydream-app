@@ -245,6 +245,13 @@ ul.items{list-style:none;margin:0;padding:0}
 .tourc{text-align:center}.tic{width:64px;height:64px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:var(--blush);color:var(--accent)}.tic svg{width:32px;height:32px}
 .tdots{display:flex;gap:6px;justify-content:center}.tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.tdots i.on{background:var(--accent);width:20px;border-radius:4px}
 #tour{z-index:9}
+.cfg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.cf{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;margin:0;padding:14px;min-width:0}.cf svg{color:var(--accent);width:26px;height:26px}.cf b{font-size:1rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cf small{color:var(--soft);font-size:.8rem}
+.crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem;color:var(--soft);margin:-6px 0 14px}.crumb b{color:var(--accent);font-weight:600}.crumb button{border:0;background:none;padding:0;font:inherit;color:var(--soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ch{margin:6px 0 8px}.cph{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:16px}.cph button{aspect-ratio:1;border:0;padding:0;border-radius:14px;overflow:hidden;background:var(--line)}.cph img{width:100%;height:100%;object-fit:cover;display:block}
+.cnote{display:block;width:100%;text-align:left;margin:0 0 10px}.cnote small{color:var(--soft)}.cnote b{display:block}.cnote p{margin:6px 0 0;color:var(--soft);font-size:.9rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.clist{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;margin:0 0 10px;gap:10px}.clist small{color:var(--soft);display:block}.clist>div{min-width:0;flex:1}.clist>svg{width:20px;height:20px;flex:none;color:var(--soft)}
+.addg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.addg>*{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}.addg svg{color:var(--accent);width:26px;height:26px}
+.cladd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:12px}.cladd:has([name=price]){grid-template-columns:minmax(0,1fr) 74px auto}.cladd .go{margin:0;padding:0 16px}
 .tlog{margin:0}.tlog .it{padding:10px 14px;min-height:0}.tlog .it p{margin:0}.tlog b{font-variant-numeric:tabular-nums}.tlog .muted{font-size:.88rem;flex:none}
 .cuprow{display:grid;grid-template-columns:auto minmax(0,1fr) 84px auto;gap:8px;align-items:center;margin-bottom:8px}.cuprow [name=cm]{text-align:right}.cuprow.dragging{opacity:.6}
 .kprow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:8px}
@@ -460,7 +467,7 @@ input.tfield{cursor:pointer;color:var(--ink);caret-color:transparent;font-varian
 <section id="p-water"></section>
 <section id="p-notes"></section>
 <section id="p-note"></section>
-<section id="p-stats"></section><section id="p-meals"></section><section id="p-langs"></section><section id="p-lang"></section><section id="p-moves"></section><section id="p-study"></section><section id="p-routine"></section><section id="p-hobbies"></section><section id="p-hobby"></section><section id="p-proj"></section><section id="p-spaces"></section><section id="p-groc"></section><section id="p-space"></section>
+<section id="p-stats"></section><section id="p-meals"></section><section id="p-langs"></section><section id="p-lang"></section><section id="p-moves"></section><section id="p-study"></section><section id="p-cald"></section><section id="p-calist"></section><section id="p-routine"></section><section id="p-hobbies"></section><section id="p-hobby"></section><section id="p-proj"></section><section id="p-spaces"></section><section id="p-groc"></section><section id="p-space"></section>
 
 <style>
 .set label:not(.go){display:grid;grid-template-columns:minmax(0,1fr) 136px;align-items:center;gap:12px;padding:8px 0}
@@ -529,7 +536,7 @@ gift:'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0',bag:
 book:'M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM5 17a3 3 0 0 1 3-3h10',star:'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z',
 bow:'M12 11c-3-4-8-5-8-2s5 4 8 2zM12 11c3-4 8-5 8-2s-5 4-8 2zM12 11l-3 8M12 11l3 8',lips:'M3 12c3-4 6-5 9-3 3-2 6-1 9 3-3 4-6 6-9 6s-6-2-9-6zM3 12h18',
 img:'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15 9h.01',rot:'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5',move:'M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3',cup:'M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 4h-2M8 3c0 2 2 2 2 4M12 3c0 2 2 2 2 4',trash:'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6',grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',clock:'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',cook:'M5 11h14v2a7 7 0 0 1-14 0zM3 11h18M9 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4',drop:'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z',cal:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',home:'M4 11l8-7 8 7v9H4z',gear:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',
-plus:'M12 5v14M5 12h14',back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',pen:'M4 20l4-1 11-11-3-3L5 16l-1 4z',cap:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6',feather:'M20 4c-7 0-12 5-13 12l-2 4M7 16h6c3-1 6-5 7-12M9 12h6'};
+plus:'M12 5v14M5 12h14',back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',pen:'M4 20l4-1 11-11-3-3L5 16l-1 4z',clist:'M4 7l2 2 3-3M4 15l2 2 3-3M12 8h8M12 16h8',cap:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6',feather:'M20 4c-7 0-12 5-13 12l-2 4M7 16h6c3-1 6-5 7-12M9 12h6'};
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]||P.star}"/></svg>`;
 const LIST_ICONS=['cherry','basket','heart','gift','bag','book','star','bow','lips'];
 const COLORS=['#a8323e','#c75b68','#e09aa2','#c9a27a','#6e2a3a','#a8636b','#8a6a8e'];
@@ -564,6 +571,7 @@ function tidy(o){const arr=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object
  o.notes=arr(o.notes).map(n=>{id(n);n.title=String(n.title??'');n.html=String(n.html??'');n.created=+n.created||Date.now();n.updated=+n.updated||n.created;return n});
  o.water=obj(o.water);o.coffee=obj(o.coffee);o.waterAt=obj(o.waterAt);o.meals=obj(o.meals);for(const k in o.meals)o.meals[k]=arr(o.meals[k]).map(id);
  o.langs=arr(o.langs).map(l=>{id(l);l.name=String(l.name??'Language');l.sessions=arr(l.sessions).map(id);l.words=arr(l.words).map(id);return l});
+ o.cal=obj(o.cal);o.cal.folders=arr(o.cal.folders).filter(f=>f&&typeof f==='object').map(f=>{id(f);f.name=String(f.name||'Folder');f.parent=f.parent||'';return f});o.cal.items=arr(o.cal.items).filter(x=>x&&typeof x==='object').map(x=>{id(x);if(x.type==='check'||x.type==='wish')x.items=arr(x.items).map(i=>{id(i);return i});return x});
  o.cups=Array.isArray(o.cups)?o.cups.filter(c=>c&&+c.ml>0).map(c=>{id(c);c.ml=Math.round(+c.ml);c.n=String(c.n||'');return c}):[100,250,330,500].map(ml=>{const c={n:'',ml};id(c);return c});o.waterN=obj(o.waterN);o.study=arr(o.study).map(x=>{id(x);x.points=arr(x.points);return x});o.pomoDone=obj(o.pomoDone);o.pomo=o.pomo&&typeof o.pomo==='object'&&!Array.isArray(o.pomo)?o.pomo:{};
  o.routines=arr(o.routines).map(r=>{id(r);r.ex=arr(r.ex);r.name=String(r.name||'Routine');return r});o.moves=arr(o.moves).map(m=>{id(m);m.ex=arr(m.ex);m.date=/^\d{4}-\d\d-\d\d$/.test(m.date||'')?m.date:TODAY();return m});
  o.hobbies=arr(o.hobbies).map(h=>{id(h);h.name=String(h.name??'Hobby');h.fields=Array.isArray(h.fields)?h.fields.map(String):[];h.projects=arr(h.projects).map(p=>{id(p);p.title=String(p.title??'Project');p.log=arr(p.log).map(id);p.vals=obj(p.vals);p.status=['idea','doing','done'].includes(p.status)?p.status:'doing';return p});return h});
@@ -624,6 +632,7 @@ function rHome(){const t=TODAY(),hd=S.habits.filter(h=>h.days[t]).length,td=S.to
  meals:`<button class="bub s4" data-go="meals" style="--c:${COLORS[5]}">${ic('meal')}<b>Meal plan</b><small>${(S.meals[t]||[]).length?(S.meals[t]||[]).length+' today':'plan the week'}</small></button>`,
  spaces:`<button class="bub s3" data-go="spaces" style="--c:${COLORS[4]}">${ic('folder')}<b>Spaces</b><small>${S.spaces.length?S.spaces.length+' space'+(S.spaces.length===1?'':'s'):'work, home…'}</small></button>`,
  langs:`<button class="bub s4" data-go="langs" style="--c:${COLORS[6]}">${ic('globe')}<b>Languages</b><small>${S.langs.length?S.langs.map(l=>sumA(l.sessions.filter(x=>x.date===t).map(x=>+x.min||0))).reduce((a,b)=>a+b,0)+' min today':'add one'}</small></button>`,
+ cald:`<button class="bub s4" data-go="cald" style="--c:${COLORS[3]}">${ic('folder')}<b>Calderone</b><small>${S.cal.folders.length?S.cal.folders.filter(f=>!f.parent).length+' folder'+(S.cal.folders.filter(f=>!f.parent).length===1?'':'s'):'a bit of everything'}</small></button>`,
  study:`<button class="bub s5" data-go="study" style="--c:${COLORS[6]||COLORS[2]}">${ic('cap')}<b>Study</b><small>${(m=>m?fmtM(m)+' today':S.pomo&&S.pomo.end?'focusing…':S.study.length?S.study.length+' sessions':'start a session')(sumA(S.study.filter(x=>x.date===t).map(x=>+x.min||0)))}</small></button>`,
  moves:`<button class="bub s7" data-go="moves" style="--c:${COLORS[4]}">${ic('run')}<b>Movement</b><small>${S.moves.some(m=>m.date===t)?'moved today':S.moves.length+' logged'}</small></button>`,
  hobbies:`<button class="bub s5" data-go="hobbies" style="--c:${COLORS[3]}">${ic('palette')}<b>Hobbies</b><small>${S.hobbies.length} hobb${S.hobbies.length===1?'y':'ies'}</small></button>`,
@@ -846,7 +855,7 @@ const SB_URL='https://ulcjjcnjhlkzotyqzlyv.supabase.co',SB_KEY='sb_publishable_k
 const GH=!(window.claude&&window.claude.use)&&!/[?&]nogh/.test(location.search);let sb=null,UID=null,UEMAIL='';const SURL={};
 function photoRefs(o){const out=[];for(const a of o.albums||[])for(let i=0;i<(a.photos||[]).length;i++)out.push([a.photos,i]);
  for(const b of o.boards||[]){if(b.orig)out.push([b,'orig']);for(const it of b.items||[])if(it.p)out.push([it,'p'])}
- for(const r of o.recipes||[])if(r.photo)out.push([r,'photo']);return out}
+ for(const r of o.recipes||[])if(r.photo)out.push([r,'photo']);for(const it of (o.cal&&o.cal.items)||[])if(it.photo)out.push([it,'photo']);return out}
 async function storeBlob(b){if(sb&&UID){const path=UID+'/'+uid()+'.jpg';const {error}=await sb.storage.from('photos').upload(path,b,{contentType:b.type||'image/jpeg'});if(error)throw error;return {id:uid(),sb:path,at:TODAY()}}
  if(ASSETS){const r=await ASSETS.upload(b);return {id:uid(),a:r.id,url:r.url,at:TODAY()}}
  const id=uid();await idbDo('readwrite',st=>st.put(b,id));return {id,local:1,at:TODAY()}}
@@ -1191,7 +1200,7 @@ function rSpace(){const x=SP();if(!x){nav('spaces');return}ensureLinks(x);const 
   ${x.links.length?x.links.map(k=>`<div class="logrow"><div><b>${esc(k.t||k.u.replace(/^https?:\/\//,'').slice(0,40))}</b>${linkBtn(k.u)}</div><button class="ib sm" data-spldel="${k.id}" aria-label="Remove link">${ic('x')}</button></div>`).join(''):'<p class="muted sm">Shared drives, websites, bookings… anything you open often.</p>'}</div>`}
 
 /* ---------- home bubbles: choose and order ---------- */
-const HB_FIXED=[['today','Today'],['water','Water & coffee'],['boards','Manifest & Visualize'],['recipes','Recipes'],['meals','Meal plan'],['spaces','Spaces'],['langs','Languages'],['study','Study'],['moves','Movement'],['hobbies','Hobbies'],['stats','Statistics']];
+const HB_FIXED=[['today','Today'],['water','Water & coffee'],['boards','Manifest & Visualize'],['recipes','Recipes'],['meals','Meal plan'],['spaces','Spaces'],['langs','Languages'],['study','Study'],['moves','Movement'],['hobbies','Hobbies'],['cald','Calderone'],['stats','Statistics']];
 const GKEY=k=>{const l=k.startsWith('list:')&&S.lists.find(x=>'list:'+x.id===k);return l&&l.type==='grocery'?'groc':k};
 function homeKeys(){const all=[...HB_FIXED.map(x=>x[0]),...S.lists.filter(l=>l.type!=='grocery').map(l=>'list:'+l.id),'groc'],ord=[...new Set((S.home.order||[]).map(GKEY))].filter(k=>all.includes(k));all.forEach(k=>{if(!ord.includes(k))ord.push(k)});return ord}
 const hbName=k=>k==='groc'?'Groceries':k.startsWith('list:')?(S.lists.find(l=>'list:'+l.id===k)||{}).name||'List':(HB_FIXED.find(x=>x[0]===k)||[0,k])[1];
@@ -1286,6 +1295,58 @@ function studySheet(x){const e=!!x,p=pmState();x=x||{date:TODAY(),min:p.acc||'',
  <button class="go">Save</button>${e?`<button type="button" class="linkbtn danger" data-act="stdel" data-confirm="Delete this study session" style="justify-self:center">Delete session</button>`:''}<button type="button" class="go ghost" data-act="close">Cancel</button></form>`);$('stf').dataset.id=e?x.id:''}
 const kpRow=v=>`<div class="kprow"><input class="field" name="kp" value="${esc(v)}" placeholder="A key point…" autocomplete="off"><button type="button" class="xbtn" data-act="kpdel" aria-label="Remove this point">${ic('x')}</button></div>`;
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#tabs [data-go=notes]'))nfold='';const b=e.target.closest&&e.target.closest('[data-stedit]');if(b){e.stopImmediatePropagation();const x=S.study.find(z=>z.id===b.dataset.stedit);if(x)studySheet(x)}},true);
+/* ---------- Calderone ---------- */
+let cfid='',clid='';
+const CF=id=>S.cal.folders.find(f=>f.id===id),CI=id=>S.cal.items.find(x=>x.id===id);
+const cfKids=id=>S.cal.folders.filter(f=>f.parent===id);
+const cfTree=id=>{const out=[id];for(let i=0;i<out.length;i++)cfKids(out[i]).forEach(f=>out.push(f.id));return out};
+const cfPath=id=>{const out=[];let f=CF(id),g=0;while(f&&g++<50){out.unshift(f);f=CF(f.parent)}return out};
+const cfLabel=id=>cfPath(id).map(f=>f.name).join(' › ');
+const cfCount=id=>{const tr=new Set(cfTree(id)),nf=cfKids(id).length,n=S.cal.items.filter(x=>tr.has(x.folder)).length;return nf||n?[nf?nf+' folder'+(nf===1?'':'s'):'',n?n+' thing'+(n===1?'':'s'):''].filter(Boolean).join(' · '):'empty'};
+const cfOpts=(sel,skip)=>{const bad=new Set(skip?cfTree(skip):[]),out=[];const walk=(p,dep)=>cfKids(p).sort((a,b)=>a.name.localeCompare(b.name)).forEach(f=>{if(bad.has(f.id))return;out.push(`<option value="${f.id}"${f.id===sel?' selected':''}>${' '.repeat(dep)}${esc(f.name)}</option>`);walk(f.id,dep+1)});walk('',0);return out.join('')};
+const clDone=x=>x.items.filter(i=>i.done).length;
+function rCald(){if(cfid&&!CF(cfid))cfid='';const f=CF(cfid),kids=cfKids(cfid).sort((a,b)=>a.name.localeCompare(b.name));
+ const fgrid=kids.length?`<div class="cfg">${kids.map(k=>`<button class="card cf" data-act="cfgo" data-id="${k.id}">${ic('folder')}<b>${esc(k.name)}</b><small>${cfCount(k.id)}</small></button>`).join('')}</div>`:'';
+ if(!f){$('p-cald').innerHTML=`<div class="top">${back('home')}<h2>Calderone</h2><button class="ib" data-act="cfnew" aria-label="New folder" style="margin-left:auto">${ic('plus')}</button></div>
+  <p class="muted sm" style="margin:-6px 0 14px">A little bit of everything, in folders.</p>${fgrid||`<div class="empty">${ic('folder').replace('<svg','<svg width="38" height="38"')}<p>Make your first folder, then fill it with photos, notes and lists.</p><button class="linkbtn" data-act="cfnew">New folder</button></div>`}`;return}
+ const its=S.cal.items.filter(x=>x.folder===cfid),ph=its.filter(x=>x.type==='photo'),nt=its.filter(x=>x.type==='note').sort((a,b)=>(b.upd||0)-(a.upd||0)),ls=its.filter(x=>x.type==='check'||x.type==='wish').sort((a,b)=>a.name.localeCompare(b.name));
+ const path=cfPath(cfid);
+ $('p-cald').innerHTML=`<div class="top"><button class="ib" data-act="cfup" aria-label="Back">${ic('back')}</button><h2>${esc(f.name)}</h2><button class="ib" data-act="cfedit" aria-label="Edit folder" style="margin-left:auto">${ic('pen')}</button><button class="ib" data-act="caladd" aria-label="Add">${ic('plus')}</button></div>
+ <div class="crumb"><button data-act="cfgo" data-id="">Calderone</button>${path.map((x,i)=>`<span>›</span>${i===path.length-1?`<b>${esc(x.name)}</b>`:`<button data-act="cfgo" data-id="${x.id}">${esc(x.name)}</button>`}`).join('')}</div>
+ ${fgrid}
+ ${ph.length?`<h3 class="lbl ch">Photos</h3><div class="cph">${ph.map(x=>`<button data-act="cph" data-id="${x.id}" aria-label="Open photo">${pimg(x.photo)}</button>`).join('')}</div>`:''}
+ ${nt.length?`<h3 class="lbl ch">Notes</h3>${nt.map(x=>`<button class="card cnote" data-act="cnote" data-id="${x.id}"><small>Note · ${nice(x.date||TODAY())}</small><b>${esc(x.title||'Untitled')}</b>${x.text?`<p>${esc(x.text)}</p>`:''}</button>`).join('')}`:''}
+ ${ls.length?`<h3 class="lbl ch">Lists</h3>${ls.map(x=>`<button class="card clist" data-act="clopen" data-id="${x.id}"><div><b>${esc(x.name)}</b><small>${x.type==='check'?`Checklist · ${clDone(x)} of ${x.items.length} done`:`Wishlist · ${x.items.length} item${x.items.length===1?'':'s'}`}</small></div>${chev()}</button>`).join('')}`:''}
+ ${!kids.length&&!its.length?`<div class="empty">${ic('folder').replace('<svg','<svg width="38" height="38"')}<p>Empty for now. Add photos, notes, lists or another folder.</p><button class="linkbtn" data-act="caladd">Add something</button></div>`:''}`}
+function rCalist(){const x=CI(clid);if(!x){nav('cald');return}const wish=x.type==='wish',tot=sumA(x.items.map(i=>+String(i.price||'').replace(',','.')||0)),dn=clDone(x);
+ const rows=[...x.items.filter(i=>!i.done),...x.items.filter(i=>i.done)];
+ $('p-calist').innerHTML=`<div class="top"><button class="ib" data-act="clback" aria-label="Back">${ic('back')}</button><h2>${esc(x.name)}</h2><button class="ib" data-act="cledit" aria-label="Edit list" style="margin-left:auto">${ic('pen')}</button></div>
+ <div class="crumb"><span>${esc(['Calderone',...cfPath(x.folder).map(f=>f.name)].join(' › '))}</span></div>
+ <form id="clif" class="cladd"><input class="field" name="text" placeholder="${wish?'Something you want':'Add an item'}" autocomplete="off" required>${wish?'<input class="field" name="price" inputmode="decimal" placeholder="€" aria-label="Price (optional)">':''}<button class="go" aria-label="Add">${ic('plus')}</button></form>
+ ${x.items.length?`<p class="muted sm" style="margin:2px 0 8px">${wish?`${x.items.length} item${x.items.length===1?'':'s'}${dn?' · '+dn+' got':''}${tot?' · '+tot.toFixed(2).replace('.',',')+' €':''}`:`${dn} of ${x.items.length} done`}</p>
+ <ul class="items">${rows.map(i=>`<li class="it${i.done?' done':''}"><button class="tick" data-act="cltick" data-id="${i.id}" aria-label="${wish?'Got it':'Done'}"><span></span></button><div class="tx"><p>${esc(i.text)}</p>${i.price?`<small>${esc(i.price)} €</small>`:''}</div><button class="xbtn" data-act="cldel" data-id="${i.id}" data-confirm="Remove this item" aria-label="Remove">${ic('x')}</button></li>`).join('')}</ul>
+ ${dn?`<div class="chips"><button class="go alt sm" data-act="clclear" data-confirm="Remove the ${wish?'items you got':'checked items'}">${wish?'Clear what you got':'Clear checked'}</button></div>`:''}`:`<p class="muted sm" style="text-align:center;margin-top:20px">Nothing here yet.</p>`}`}
+function cfSheet(f,parent){const e=!!f;sheet(`<h2>${e?'Edit folder':'New folder'}</h2>${!e&&parent?`<p class="muted sm" style="margin:-4px 0 12px">Inside Calderone › ${esc(cfLabel(parent))}</p>`:''}<form id="cff" style="display:grid;gap:10px">
+ <label>Name<input class="field" name="name" required value="${esc(e?f.name:'')}" placeholder="Erasmus, Casa nuova…" autocomplete="off"></label>
+ ${e?`<label>Inside<select class="field" name="parent"><option value="">Calderone (top level)</option>${cfOpts(f.parent,f.id)}</select></label>`:''}
+ <button class="go">Save</button>${e?`<button type="button" class="linkbtn danger" data-act="cfdel" data-confirm="Delete this folder and everything inside it" style="justify-self:center">Delete folder</button>`:''}<button type="button" class="go ghost" data-act="close">Cancel</button></form>`);const fm=$('cff');fm.dataset.id=e?f.id:'';fm.dataset.parent=e?'':(parent||'')}
+function calAdd(){const f=CF(cfid);if(!f)return cfSheet(null,'');sheet(`<h2>Add to ${esc(f.name)}</h2><p class="muted sm" style="margin:-4px 0 12px">It goes in Calderone › ${esc(cfLabel(cfid))}</p>
+ <div class="addg"><button data-act="cfnew2">${ic('folder')}Folder</button><label>${ic('img')}Photos<input type="file" id="calpf" accept="image/*" multiple hidden></label><button data-act="cnnew">${ic('note')}Note</button><button data-act="clnew" data-t="check">${ic('clist')}Checklist</button><button data-act="clnew" data-t="wish">${ic('bag')}Wishlist</button></div>
+ <p class="muted sm" id="calupm" style="text-align:center;margin:10px 0 0"></p><button class="go ghost" data-act="close" style="margin-top:8px;width:100%">Cancel</button>`)}
+async function calPhotos(files){const fid=cfid;if(!fid||!files.length)return;let ok=0,bad=0;for(let i=0;i<files.length;i++){const m=$('calupm');if(m)m.textContent=`Saving ${i+1} of ${files.length}…`;
+ try{const b=await shrink(files[i],1600,.85);const ph=await storeBlob(b);S.cal.items.push({id:uid(),folder:fid,type:'photo',photo:ph,date:TODAY(),upd:Date.now()});ok++;save()}catch(e){bad++}}
+ close();render();toast(bad?`${ok} saved, ${bad} couldn't be read`:`${ok} photo${ok===1?'':'s'} added`,null)}
+function cnSheet(x){const e=!!x;x=x||{folder:cfid};sheet(`<h2>${e?'Note':'New note'}</h2><form id="cnf" style="display:grid;gap:10px">
+ <label>Title<input class="field" name="title" value="${esc(x.title||'')}" placeholder="A little title" autocomplete="off"></label>
+ <label>Note<textarea class="field" name="text" rows="9" placeholder="Write anything…">${esc(x.text||'')}</textarea></label>
+ ${e?`<label>Folder<select class="field" name="folder">${cfOpts(x.folder)}</select></label>`:''}
+ <button class="go">Save</button>${e?`<button type="button" class="linkbtn danger" data-act="cidel" data-id="${x.id}" data-confirm="Delete this note" style="justify-self:center">Delete note</button>`:''}<button type="button" class="go ghost" data-act="close">Cancel</button></form>`);$('cnf').dataset.id=e?x.id:''}
+function clSheet(x,t){const e=!!x;sheet(`<h2>${e?'Edit list':t==='wish'?'New wishlist':'New checklist'}</h2><form id="clf" style="display:grid;gap:10px">
+ <label>Name<input class="field" name="name" required value="${esc(e?x.name:'')}" placeholder="${t==='wish'||(e&&x.type==='wish')?'Souvenirs, Things for the flat…':'Before leaving, To pack…'}" autocomplete="off"></label>
+ ${e?`<label>Folder<select class="field" name="folder">${cfOpts(x.folder)}</select></label>`:''}
+ <button class="go">${e?'Save':'Create'}</button>${e?`<button type="button" class="linkbtn danger" data-act="cidel" data-id="${x.id}" data-confirm="Delete this list" style="justify-self:center">Delete list</button>`:''}<button type="button" class="go ghost" data-act="close">Cancel</button></form>`);const fm=$('clf');fm.dataset.id=e?x.id:'';fm.dataset.t=t||''}
+function cphSheet(x){sheet(`<div class="viewer">${pimg(x.photo)}</div><p class="muted">Added ${nice(x.date||TODAY())}</p><form id="cphf" style="display:grid;gap:10px" data-id="${x.id}"><label>Folder<select class="field" name="folder">${cfOpts(x.folder)}</select></label>
+ <button class="go">Save</button><button type="button" class="linkbtn danger" data-act="cidel" data-id="${x.id}" data-confirm="Delete this photo" style="justify-self:center">Delete photo</button><button type="button" class="go ghost" data-act="close">Close</button></form>`);hydrate()}
 /* ---------- events for the new pages ---------- */
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;let hit=true;
  if(d.sta){st.area=d.sta;render()}
@@ -1320,6 +1381,24 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  else{hit=false;switch(d.act){
   case 'stats':hit=true;nav('stats');break;
   case 'bubbles':hit=true;bubbleSheet();break;
+  case 'cfgo':hit=true;cfid=d.id||'';if(page!=='cald')nav('cald');else{render();scrollTo(0,0)}break;
+  case 'cfup':{hit=true;const f=CF(cfid);cfid=f?f.parent:'';render();scrollTo(0,0);break}
+  case 'cfnew':hit=true;cfSheet(null,cfid);break;
+  case 'cfnew2':hit=true;cfSheet(null,cfid);break;
+  case 'cfedit':hit=true;cfSheet(CF(cfid));break;
+  case 'cfdel':{hit=true;const id=$('cff').dataset.id,f=CF(id);if(!f)break;const tr=new Set(cfTree(id)),oldF=S.cal.folders.slice(),oldI=S.cal.items.slice();S.cal.folders=S.cal.folders.filter(x=>!tr.has(x.id));S.cal.items=S.cal.items.filter(x=>!tr.has(x.folder));cfid=f.parent;close();save();render();toast('Folder deleted',()=>{S.cal.folders=oldF;S.cal.items=oldI});break}
+  case 'caladd':hit=true;calAdd();break;
+  case 'cnnew':hit=true;cnSheet(null);break;
+  case 'cnote':hit=true;cnSheet(CI(d.id));break;
+  case 'clnew':hit=true;clSheet(null,d.t);break;
+  case 'clopen':hit=true;clid=d.id;nav('calist');break;
+  case 'clback':{hit=true;const x=CI(clid);if(x)cfid=x.folder;nav('cald');break}
+  case 'cledit':hit=true;clSheet(CI(clid));break;
+  case 'cph':hit=true;cphSheet(CI(d.id));break;
+  case 'cidel':{hit=true;const ix=S.cal.items.findIndex(x=>x.id===d.id);if(ix<0)break;const [x]=S.cal.items.splice(ix,1);close();save();if(page==='calist'){cfid=x.folder;nav('cald')}else render();toast((x.type==='photo'?'Photo':x.type==='note'?'Note':'List')+' deleted',()=>{S.cal.items.splice(ix,0,x)});break}
+  case 'cltick':{hit=true;const x=CI(clid),i=x&&x.items.find(z=>z.id===d.id);if(i){i.done=!i.done;save();render()}break}
+  case 'cldel':{hit=true;const x=CI(clid);if(!x)break;const ix=x.items.findIndex(z=>z.id===d.id);if(ix<0)break;const [i]=x.items.splice(ix,1);save();render();toast('Removed',()=>x.items.splice(ix,0,i));break}
+  case 'clclear':{hit=true;const x=CI(clid);if(!x)break;const old=x.items.slice();x.items=x.items.filter(i=>!i.done);save();render();toast('Cleared',()=>{x.items=old});break}
   case 'wset':hit=true;waterSheet();break;
   case 'cupadd':{hit=true;$('cuprows').insertAdjacentHTML('beforeend',cupRow({}));bindSort();const r=$('cuprows').lastElementChild;r&&r.querySelector('input').focus();break}
   case 'cupdel':{hit=true;b.closest('.cuprow').remove();break}
@@ -1386,6 +1465,11 @@ document.addEventListener('submit',ev=>{const f=ev.target,fd=new FormData(f),g=k
  else if(f.id==='lgf'){const v=g('name');if(!v)return;const ex=f.dataset.id&&S.langs.find(x=>x.id===f.dataset.id);if(dupName(S.langs,v,ex||null,f,'a language'))return;const kind=fd.get('kind')==='know'?'know':'learn';if(ex){ex.name=v;ex.kind=kind}else S.langs.push({id:uid(),name:v,kind,sessions:[],words:[]});close();save();render()}
  else if(f.id==='lgsf'){const l=LG(),m=Math.round(+g('min').replace(',','.'));if(!(m>0)||m>1440){toast('Type how many minutes you practised',null);return}const ln=g('link');l.sessions.push({id:uid(),date:g('date')||TODAY(),min:m,what:g('what'),link:okUrl(ln)?ln:'',at:Date.now()});save();render();toast(m+' min of '+l.name+' saved. ¡Bien!',null)}
  else if(f.id==='lgwf'){const l=LG(),w=g('w');if(!w)return;if(l.words.some(x=>x.w.toLowerCase()===w.toLowerCase())){toast('"'+w+'" is already in your words',null);return}l.words.push({id:uid(),w,m:g('m'),at:Date.now()});save();render();setTimeout(()=>{const i=document.querySelector('#lgwf input');i&&i.focus()},30)}
+ else if(f.id==='cff'){const name=g('name');if(!name)return;const old=f.dataset.id&&CF(f.dataset.id);if(old){old.name=name;const np=String(fd.get('parent')||'');if(!cfTree(old.id).includes(np))old.parent=np}else{const nf={id:uid(),name,parent:f.dataset.parent||''};S.cal.folders.push(nf);cfid=nf.id}close();save();if(page!=='cald')nav('cald');else{render();scrollTo(0,0)}}
+ else if(f.id==='cnf'){const title=g('title'),text=String(fd.get('text')||'').trim();const old=f.dataset.id&&CI(f.dataset.id);if(!title&&!text&&!old){close();return}if(old){Object.assign(old,{title,text,upd:Date.now()});const nf=fd.get('folder');if(nf&&CF(nf))old.folder=nf}else S.cal.items.push({id:uid(),folder:cfid,type:'note',title,text,date:TODAY(),upd:Date.now()});close();save();render()}
+ else if(f.id==='clf'){const name=g('name');if(!name)return;const old=f.dataset.id&&CI(f.dataset.id);if(old){old.name=name;const nf=fd.get('folder');if(nf&&CF(nf))old.folder=nf;close();save();render()}else{const x={id:uid(),folder:cfid,type:f.dataset.t==='wish'?'wish':'check',name,items:[],date:TODAY(),upd:Date.now()};S.cal.items.push(x);clid=x.id;close();save();nav('calist')}}
+ else if(f.id==='cphf'){const x=CI(f.dataset.id),nf=fd.get('folder');if(x&&nf&&CF(nf))x.folder=nf;close();save();render()}
+ else if(f.id==='clif'){const x=CI(clid),text=g('text');if(!x||!text)return;const it={id:uid(),text};const pr=g('price');if(pr)it.price=pr;x.items.push(it);save();render();const i=$('clif');i&&i.querySelector('[name=text]').focus()}
  else if(f.id==='wsf'){const cups=[...f.querySelectorAll('.cuprow')].map(r=>({id:r.dataset.rid,n:r.querySelector('[name=cn]').value.trim(),ml:Math.round(+r.querySelector('[name=cm]').value.replace(',','.'))||0})).filter(c=>c.ml>0&&c.ml<=3000);
   S.cups=cups;const gg=Math.round(+fd.get('goal'));if(gg>=500&&gg<=6000)S.settings.goal=gg;const gl=Math.round(+fd.get('glasses'));if(gl>=4&&gl<=20)S.settings.glasses=gl;close();save();render();toast('Water settings saved',null)}
  else if(f.id==='stf'){const course=g('course');if(!course)return;const v={course,topic:g('topic'),date:g('date')||TODAY(),min:Math.max(0,Math.min(1440,Math.round(+g('min').replace(',','.'))||0))||'',covered:g('covered'),points:fd.getAll('kp').map(x=>String(x).trim()).filter(Boolean)};
@@ -1612,8 +1696,8 @@ function drawTour(){const [icn,h,p]=TOUR[tourI],last=tourI===TOUR.length-1;
 
 /* ---------- shell ---------- */
 const TABS=[['home','Home','home'],['cal','Calendar','cal'],['albums','Albums','img'],['notes','Notes','note'],['set','Settings','gear']];
-const ROOT={study:'home',groc:'home',routine:'moves',recipes:'home',recipe:'home',boards:'home',board:'home',list:'home',day:'cal',todos:'cal',habits:'cal',habit:'cal',album:'albums',water:'home',note:'notes',stats:'home',meals:'home',langs:'home',lang:'home',moves:'home',hobbies:'home',hobby:'home',proj:'home',spaces:'home',space:'home'};
-const PAGES={study:rStudy,groc:rGroc,routine:rRoutine,recipes:rRecipes,recipe:rRecipe,boards:rBoards,board:rBoard,home:rHome,list:rList,cal:rCal,day:rDay,todos:rTodos,habits:rHabits,habit:rHabit,albums:rAlbums,album:rAlbum,water:rWater,notes:rNotes,note:rNote,stats:rStats,meals:rMeals,langs:rLangs,lang:rLang,moves:rMoves,hobbies:rHobbies,hobby:rHobby,proj:rProj,spaces:rSpaces,space:rSpace,set:rSet};
+const ROOT={cald:'home',calist:'home',study:'home',groc:'home',routine:'moves',recipes:'home',recipe:'home',boards:'home',board:'home',list:'home',day:'cal',todos:'cal',habits:'cal',habit:'cal',album:'albums',water:'home',note:'notes',stats:'home',meals:'home',langs:'home',lang:'home',moves:'home',hobbies:'home',hobby:'home',proj:'home',spaces:'home',space:'home'};
+const PAGES={cald:rCald,calist:rCalist,study:rStudy,groc:rGroc,routine:rRoutine,recipes:rRecipes,recipe:rRecipe,boards:rBoards,board:rBoard,home:rHome,list:rList,cal:rCal,day:rDay,todos:rTodos,habits:rHabits,habit:rHabit,albums:rAlbums,album:rAlbum,water:rWater,notes:rNotes,note:rNote,stats:rStats,meals:rMeals,langs:rLangs,lang:rLang,moves:rMoves,hobbies:rHobbies,hobby:rHobby,proj:rProj,spaces:rSpaces,space:rSpace,set:rSet};
 function render(){applyLook();const d=new Date();$('date').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
  for(const p in PAGES)$('p-'+p).style.display=p===page?'':'none';
  document.querySelector('header').style.display=page==='home'?'':'none';PAGES[page]();hydrate();bindSort();renderAlerts();renderTimers();setTimeout(checkPop,600);if(page==='board')vbBind();
@@ -1772,7 +1856,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
 document.addEventListener('input',e=>{if(e.target.name==='iname'){const v=e.target.value.trim().toLowerCase(),hit=v&&ingNames().find(x=>x.n.toLowerCase()===v),row=e.target.closest('.irow');if(hit&&hit.u!==undefined&&row){const sel=row.querySelector('[name=iu]'),q=row.querySelector('[name=iq]');if(sel&&!q.value)sel.value=hit.u}}if(e.target.id==='cvn'){cv.n=e.target.value;$('cvo').innerHTML=convOut()}});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
- if(t.id==='pf'){addPhotos([...t.files]);return}
+ if(t.id==='pf'){addPhotos([...t.files]);return}if(t.id==='calpf'){calPhotos([...t.files]);return}
  if(d.bkst){const l=L(),x=l&&l.items.find(z=>z.id===d.bkst);if(x){x.status=t.value;if(t.value==='done'&&!x.finished)x.finished=TODAY();if(t.value!=='done')delete x.finished;save();render();if(t.value==='done')toast('Finished! Another one on your shelf.',null)}return}
  if(t.id==='bkfrom'||t.id==='bkto'){if(t.id==='bkfrom')bkFrom=t.value;else bkTo=t.value;render();return}
  if(t.id==='vbf'&&t.files[0]){vUpload(t.files[0],'orig');return}
