@@ -245,6 +245,7 @@ ul.items{list-style:none;margin:0;padding:0}
 .tourc{text-align:center}.tic{width:64px;height:64px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:var(--blush);color:var(--accent)}.tic svg{width:32px;height:32px}
 .tdots{display:flex;gap:6px;justify-content:center}.tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.tdots i.on{background:var(--accent);width:20px;border-radius:4px}
 #tour{z-index:9}
+.pcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 12px}.pcard>svg:first-child{width:24px;height:24px;color:var(--accent);flex:none}.pcard>div{flex:1;min-width:0}.pcard b{display:block}.pcard small{color:var(--soft);font-size:.82rem}.pcard>svg:last-child{width:20px;height:20px;color:var(--soft);flex:none}.uschip:has(input:checked){background:var(--accent);color:var(--bg);border-color:var(--accent)}
 .ghcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 14px}.ghcard>svg:first-child{width:22px;height:22px;color:var(--accent);flex:none}.ghcard>div{flex:1;min-width:0}.ghcard b{display:block}.ghcard small{color:var(--soft);font-size:.82rem}.ghcard>svg:last-child{width:20px;height:20px;color:var(--soft);flex:none}
 .ghd{display:flex;justify-content:space-between;margin:16px 0 6px}.ghd span{font-weight:600;color:var(--soft)}.ghsum{margin:0 0 6px}.ghsum b{display:block}.ghsum small{color:var(--soft)}.tlog .tx small{color:var(--soft);font-size:.8rem}
 .cfg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.cf{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;margin:0;padding:14px;min-width:0}.cf svg{color:var(--accent);width:26px;height:26px}.cf b{font-size:1rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cf small{color:var(--soft);font-size:.8rem}
@@ -670,7 +671,7 @@ function rList(){const l=L();if(!l){nav('home');return}if(l.type==='books')retur
  const items=[...vis].sort((a,b)=>(a.done?1:0)-(b.done?1:0));
  const shopBar=l.type!=='grocery'?'':(l.shops||[]).length?`<div class="shopbar"><span class="muted">Shopping at</span>${['',...l.shops].map(s=>`<button class="chip${shop===s?' on':''}" data-shop="${esc(s)}">${s?esc(s):'Everywhere'}</button>`).join('')}</div>`:`<div class="shopbar"><button class="chip" data-act="editlist">+ Add your supermarkets and usual items</button></div>`;
  const catBar=lcats.length?`<div class="catbar"><button class="chip${lc?'':' on'}" data-licat="">All</button>${lcats.map(c=>`<button class="chip${lc===c?' on':''}" data-licat="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:'';
- const usual=l.type==='grocery'&&(l.usual||[]).length?`<div class="pantryb"><button class="go alt sm" data-act="pantry">${ic('basket').replace('<svg','<svg width="16" height="16"')} Pantry check</button><span class="muted">Before the big shop: what do you still have?</span></div><div class="chips usual">${l.usual.map(u=>`<button class="chip" data-usual="${esc(u)}">+ ${esc(u)}</button>`).join('')}</div>`:'';
+ const usual=l.type==='grocery'&&(l.usual||[]).length?`<div class="chips usual">${l.usual.map(u=>`<button class="chip" data-usual="${esc(u)}">+ ${esc(u)}</button>`).join('')}</div>`:'';
  const body=items.length?`<ul class="items" data-sort="list">${items.map(i=>{let sub='',pill='',pink='';
    if(l.type==='grocery'){pill=[i.qty,i.price?euro(+i.price):''].filter(Boolean).join(' · ');if(!shop&&i.shop)sub=i.shop;if(i.done&&i.bought)sub=[sub,'bought '+dayLabel(i.bought).toLowerCase()+(i.boughtAt?' at '+hhmm(i.boughtAt):'')].filter(Boolean).join(' · ')}
    if(l.type==='people'){sub=i.note;pink=' pink'}
@@ -681,6 +682,7 @@ function rList(){const l=L();if(!l){nav('home');return}if(l.type==='books')retur
   :emptyNice(T.icon,T.empty,'Add the first one');
  $('p-list').innerHTML=`<div class="top">${back(l.type==='grocery'?'groc':'home')}<h2>${esc(l.name)}</h2><button class="ib" data-act="editlist" aria-label="List settings">${ic('pen')}</button></div>
  ${shopBar}<div class="card stat">${stat}</div>
+ ${l.type==='grocery'?`<button class="card pcard" data-act="${(l.usual||[]).length?'pantry':'usualset'}">${ic('basket')}<div><b>Pantry check</b><small>${(l.usual||[]).length?`Go through your ${l.usual.length} usual items: add only what's missing`:'Set the things you buy every time, then add them in a few taps'}</small></div>${chev()}</button>`:''}
  <form class="addf f${T.f.length}" id="listf">${T.f.map(([k,p])=>`<input name="${k}" placeholder="${esc(p)}" autocomplete="off" ${k==='price'?'inputmode="decimal" style="flex:0 1 120px"':''} ${k==='text'?'required':''}>`).join('')}<button class="go" aria-label="Add">+</button></form>${OBJT?`<div class="moreopt"><button class="linkbtn" data-act="imore">${ic('pen').replace('<svg','<svg width="13" height="13"')} More details: photo, link, category…</button></div>`:''}${usual}${catBar}${body}`}
 function rPeople(l){const groups={};for(const i of l.items){const k=(i.text||'').trim().toLowerCase();(groups[k]=groups[k]||{name:i.text.trim(),its:[]}).its.push(i)}
  const last=g=>g.its.reduce((m,i)=>(i.when||'')>m?i.when:m,'');const gs=Object.values(groups).sort((a,b)=>last(b).localeCompare(last(a))||a.name.localeCompare(b.name));
@@ -1392,6 +1394,12 @@ function rGhist(){const all=S.gbuy.slice().sort((a,b)=>b.day.localeCompare(a.day
  <div id="ghbody">${sum}${rows.length?Object.entries(days).map(([d,xs])=>{const t=sumA(xs.map(pr));return `<h3 class="lbl ghd">${longDate(d)}${t?`<span>${eur(t)}</span>`:''}</h3><ul class="items tlog">${xs.map(x=>`<li class="it"><div class="tx"><p>${x.at?`<b>${hhmm(x.at)}</b> · `:''}${esc(x.text)}</p><small>${[x.qty,x.shop,x.list].filter(Boolean).map(esc).join(' · ')}</small></div>${pr(x)?`<span class="muted">${eur(pr(x))}</span>`:''}</li>`).join('')}</ul>`}).join('')
   :`<p class="muted sm" style="text-align:center;margin-top:24px">${q?'Nothing found with that name.':'When you tick something on a grocery list, it shows up here with the day and time.'}</p>`}</div>`}
 document.addEventListener('input',e=>{if(e.target.id!=='ghq')return;ghq=e.target.value;const pos=e.target.selectionStart;rGhist();const i=$('ghq');i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}},true);
+function usualSheet(l){const cnt={};S.gbuy.forEach(x=>{const k=x.text.trim();if(k)cnt[k]=(cnt[k]||0)+1});l.items.forEach(i=>{const k=i.text.trim();if(k&&!(k in cnt))cnt[k]=0});
+ const have=new Set((l.usual||[]).map(u=>u.toLowerCase())),sug=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k])=>k).filter(k=>!have.has(k.toLowerCase())).slice(0,24);
+ sheet(`<h2>Your usual items</h2><p class="muted">The things you buy for <b>${esc(l.name)}</b> almost every time. The Pantry check goes through them before each shop.</p><form id="usf" style="display:grid;gap:12px">
+ ${sug.length?`<div><p class="lbl">Tap to add <span class="muted" style="font-weight:400">from your lists and history</span></p><div class="chips" style="gap:6px">${sug.map(k=>`<label class="chip rad uschip"><input type="checkbox" name="us" value="${esc(k)}">${esc(k)}</label>`).join('')}</div></div>`:''}
+ <label>Others, one per line<textarea class="field" name="more" rows="4" placeholder="Kitchen towels&#10;Toilet paper&#10;Coconut condensed milk">${esc((l.usual||[]).join('\n'))}</textarea></label>
+ <button class="go">Save and do the Pantry check</button><button type="button" class="go ghost" data-act="close">Cancel</button></form>`)}
 /* ---------- events for the new pages ---------- */
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;let hit=true;
  if(d.sta){st.area=d.sta;render()}
@@ -1461,6 +1469,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   case 'pmode':{hit=true;const p=pmState();p.mode=d.m;p.end=null;p.left=pmDur(d.m);save();render();break}
   case 'preset':{hit=true;const p=pmState();p.end=null;p.left=pmDur(p.mode);save();render();break}
   case 'pgo':{hit=true;const p=pmState();if(p.end){p.left=pmLeft();p.end=null}else{if(p.left<=0)p.left=pmDur(p.mode);p.end=Date.now()+p.left*1000}save();render();break}
+  case 'usualset':{hit=true;const l=L();if(l)usualSheet(l);break}
   case 'ghl':hit=true;ghl=d.v;render();break;
   case 'archnow':{hit=true;const l=L();if(l){close();setTimeout(()=>archAsk(l,true),250)}break}
   case 'archkeep':case 'archdrop':{hit=true;const l=L();if(l)doArch(l,d.act==='archdrop');break}
@@ -1520,6 +1529,7 @@ document.addEventListener('submit',ev=>{const f=ev.target,fd=new FormData(f),g=k
  else if(f.id==='cff'){const name=g('name');if(!name)return;const old=f.dataset.id&&CF(f.dataset.id);if(old){old.name=name;const np=String(fd.get('parent')||'');if(!cfTree(old.id).includes(np))old.parent=np}else{const nf={id:uid(),name,parent:f.dataset.parent||''};S.cal.folders.push(nf);cfid=nf.id}close();save();if(page!=='cald')nav('cald');else{render();scrollTo(0,0)}}
  else if(f.id==='cnf'){const title=g('title'),text=String(fd.get('text')||'').trim();const old=f.dataset.id&&CI(f.dataset.id);if(!title&&!text&&!old){close();return}if(old){Object.assign(old,{title,text,upd:Date.now()});const nf=fd.get('folder');if(nf&&CF(nf))old.folder=nf}else S.cal.items.push({id:uid(),folder:cfid,type:'note',title,text,date:TODAY(),upd:Date.now()});close();save();render()}
  else if(f.id==='clf'){const name=g('name');if(!name)return;const old=f.dataset.id&&CI(f.dataset.id);if(old){old.name=name;const nf=fd.get('folder');if(nf&&CF(nf))old.folder=nf;close();save();render()}else{const x={id:uid(),folder:cfid,type:f.dataset.t==='wish'?'wish':'check',name,items:[],date:TODAY(),upd:Date.now()};S.cal.items.push(x);clid=x.id;close();save();nav('calist')}}
+ else if(f.id==='usf'){const l=L();if(!l)return;const out=[],seen=new Set();[...fd.getAll('us'),...String(fd.get('more')||'').split('\n')].map(x=>String(x).trim()).filter(Boolean).forEach(x=>{const k=x.toLowerCase();if(!seen.has(k)){seen.add(k);out.push(x)}});l.usual=out;save();close();render();if(out.length)setTimeout(()=>document.querySelector('[data-act=pantry]')&&document.querySelector('[data-act=pantry]').click(),250)}
  else if(f.id==='clief'){const x=CI(clid),text=g('text');if(!x||!text)return;const id=f.dataset.id;let i=id&&x.items.find(z=>z.id===id);if(!i){i={id:uid()};x.items.push(i)}
   i.text=text;['qty','price','where','cat','note'].forEach(k=>{const v=g(k);if(v)i[k]=v;else delete i[k]});const ln=g('link');if(okUrl(ln))i.link=ln;else delete i.link;
   const nb=cliNew;cliNew=null;close();save();render();if(nb)storeBlob(nb).then(ph=>{i.photo=ph;save();render()}).catch(()=>toast("The photo couldn't be saved",null))}
