@@ -245,6 +245,9 @@ ul.items{list-style:none;margin:0;padding:0}
 .tourc{text-align:center}.tic{width:64px;height:64px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:var(--blush);color:var(--accent)}.tic svg{width:32px;height:32px}
 .tdots{display:flex;gap:6px;justify-content:center}.tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.tdots i.on{background:var(--accent);width:20px;border-radius:4px}
 #tour{z-index:9}
+.fstr{display:grid;gap:8px;margin:4px 0 8px}.fstr .chips{gap:6px}
+.sech{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px;font-size:1.15rem}.sech:first-of-type{margin-top:4px}.sech .ib{width:36px;height:36px}
+.favg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.favc{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;margin:0;padding:8px 8px 12px;min-width:0}.favi{width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--line);display:grid;place-items:center;margin-bottom:6px;color:var(--accent)}.favi img{width:100%;height:100%;object-fit:cover;display:block}.favc b{padding:0 4px;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.favc small{padding:0 4px;font-size:.8rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pstrip{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 14px;border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}.pstrip>svg:first-child{width:22px;height:22px;color:var(--accent);flex:none}.pstrip>div{flex:1;min-width:0}.pstrip b{display:block}.pstrip small{color:var(--soft);font-size:.8rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pstrip>svg:last-child{width:20px;height:20px;color:var(--soft);flex:none}
 .it.psoon small{color:var(--accent)}.it.pex p{color:var(--soft)}.it.pex small{color:var(--accent);font-weight:600}.psnz{flex:none;margin:0 4px 0 0;padding:0 12px;min-height:34px}.ib.boff{opacity:.55}
 .pfr{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:8px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}.pfr:first-of-type{border-top:0}.pfr small{display:block;color:var(--soft);font-size:.78rem}.pfr .field{margin:0}
@@ -474,7 +477,7 @@ input.tfield{cursor:pointer;color:var(--ink);caret-color:transparent;font-varian
 <section id="p-water"></section>
 <section id="p-notes"></section>
 <section id="p-note"></section>
-<section id="p-stats"></section><section id="p-meals"></section><section id="p-langs"></section><section id="p-lang"></section><section id="p-moves"></section><section id="p-study"></section><section id="p-cald"></section><section id="p-ghist"></section><section id="p-pantry"></section><section id="p-calist"></section><section id="p-routine"></section><section id="p-hobbies"></section><section id="p-hobby"></section><section id="p-proj"></section><section id="p-spaces"></section><section id="p-groc"></section><section id="p-space"></section>
+<section id="p-stats"></section><section id="p-meals"></section><section id="p-langs"></section><section id="p-lang"></section><section id="p-moves"></section><section id="p-study"></section><section id="p-cald"></section><section id="p-ghist"></section><section id="p-pantry"></section><section id="p-favs"></section><section id="p-calist"></section><section id="p-routine"></section><section id="p-hobbies"></section><section id="p-hobby"></section><section id="p-proj"></section><section id="p-spaces"></section><section id="p-groc"></section><section id="p-space"></section>
 
 <style>
 .set label:not(.go){display:grid;grid-template-columns:minmax(0,1fr) 136px;align-items:center;gap:12px;padding:8px 0}
@@ -508,7 +511,7 @@ nav.tabs button.on{color:var(--accent)}
 .sws button.on{border-color:var(--ink)}.sws svg{width:20px;height:20px}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:99px;padding:6px 6px 6px 18px;display:none;align-items:center;gap:8px;z-index:7;font-size:.9rem;white-space:nowrap}
 .toast button{background:none;border:0;color:var(--accent2);font-weight:800;min-height:38px;padding:0 10px}
-#nightf{position:fixed;inset:0;pointer-events:none;z-index:9;background:rgb(255 150 60 / .16);mix-blend-mode:multiply;display:none}
+#nightf{position:fixed;inset:0;pointer-events:none;z-index:2147483000;background:rgb(255 130 30 / var(--nfa,.2));mix-blend-mode:multiply;display:none}
 </style>
 </div>
 <nav class="tabs" aria-label="Pages"><div id="tabs"></div></nav>
@@ -579,7 +582,7 @@ function tidy(o){const arr=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object
  o.water=obj(o.water);o.coffee=obj(o.coffee);o.waterAt=obj(o.waterAt);o.meals=obj(o.meals);for(const k in o.meals)o.meals[k]=arr(o.meals[k]).map(id);
  o.langs=arr(o.langs).map(l=>{id(l);l.name=String(l.name??'Language');l.sessions=arr(l.sessions).map(id);l.words=arr(l.words).map(id);return l});
  if(!Array.isArray(o.gbuy)){o.gbuy=[];const add=(i,l,nm)=>{if(i&&i.bought)o.gbuy.push({id:Math.random().toString(36).slice(2,10),iid:i.id,text:String(i.text||''),list:nm,lid:l,day:i.bought,at:i.boughtAt||0,qty:i.qty||'',price:i.price||'',shop:i.shop||''})};arr(o.lists).forEach(l=>{if(l&&l.type==='grocery')arr(l.items).forEach(i=>i&&i.done&&add(i,l.id,l.name))});arr(o.garch).forEach(a=>arr(a&&a.items).forEach(i=>add(i,a.from,a.name)))}else o.gbuy=o.gbuy.filter(x=>x&&x.day);
- o.pantry=arr(o.pantry).filter(x=>x&&typeof x==='object').map(x=>{id(x);x.name=String(x.name||'');if(typeof x.alert!=='number')x.alert=-2;return x});o.pantryLog=arr(o.pantryLog);
+ o.favs=arr(o.favs).filter(x=>x&&typeof x==='object').map(x=>{id(x);return x});o.pantry=arr(o.pantry).filter(x=>x&&typeof x==='object').map(x=>{id(x);x.name=String(x.name||'');if(typeof x.alert!=='number')x.alert=-2;return x});o.pantryLog=arr(o.pantryLog);
  o.cal=obj(o.cal);o.cal.folders=arr(o.cal.folders).filter(f=>f&&typeof f==='object').map(f=>{id(f);f.name=String(f.name||'Folder');f.parent=f.parent||'';return f});o.cal.items=arr(o.cal.items).filter(x=>x&&typeof x==='object').map(x=>{id(x);if(x.type==='check'||x.type==='wish')x.items=arr(x.items).map(i=>{id(i);return i});return x});
  o.cups=Array.isArray(o.cups)?o.cups.filter(c=>c&&+c.ml>0).map(c=>{id(c);c.ml=Math.round(+c.ml);c.n=String(c.n||'');return c}):[100,250,330,500].map(ml=>{const c={n:'',ml};id(c);return c});o.waterN=obj(o.waterN);o.study=arr(o.study).map(x=>{id(x);x.points=arr(x.points);return x});o.pomoDone=obj(o.pomoDone);o.pomo=o.pomo&&typeof o.pomo==='object'&&!Array.isArray(o.pomo)?o.pomo:{};
  o.routines=arr(o.routines).map(r=>{id(r);r.ex=arr(r.ex);r.name=String(r.name||'Routine');return r});o.moves=arr(o.moves).map(m=>{id(m);m.ex=arr(m.ex);m.date=/^\d{4}-\d\d-\d\d$/.test(m.date||'')?m.date:TODAY();return m});
@@ -614,7 +617,7 @@ function layoutBg(s){const W=innerWidth,H=innerHeight,key=s+W+'x'+H,bg=$('bg');i
   out+=`<img src="st/${k}.webp" alt="" style="left:${x|0}px;top:${y|0}px;width:${sz|0}px;height:${sz|0}px;transform:rotate(${rot}deg)">`}
  bg.innerHTML=out;const hd=$('hdeco');hd.src=s==='dark'?'st/d-velvetbow.webp':'st/c-bow.webp';hd.style.width='76px'}
 function applyLook(){const s=skin(),r=document.documentElement;r.dataset.skin=s;r.style.setProperty('--fs',S.settings.fs[s]||1);
- $('nightf').style.display=S.settings.filter&&inRange(S.settings.fFrom,S.settings.fTo)?'block':'none';
+ $('nightf').style.display=S.settings.filter&&(S.settings.fAlways||inRange(S.settings.fFrom,S.settings.fTo))?'block':'none';$('nightf').style.setProperty('--nfa',[.12,.2,.3][S.settings.fLevel??1]);
  $('tag').textContent='Pretty, but make it work.';
 
  document.querySelector('meta[name=theme-color]').content=s==='dark'?'#1b0c0f':'#a8323e'}
@@ -646,7 +649,7 @@ function rHome(){const t=TODAY(),hd=S.habits.filter(h=>h.days[t]).length,td=S.to
  moves:`<button class="bub s7" data-go="moves" style="--c:${COLORS[4]}">${ic('run')}<b>Movement</b><small>${S.moves.some(m=>m.date===t)?'moved today':S.moves.length+' logged'}</small></button>`,
  hobbies:`<button class="bub s5" data-go="hobbies" style="--c:${COLORS[3]}">${ic('palette')}<b>Hobbies</b><small>${S.hobbies.length} hobb${S.hobbies.length===1?'y':'ies'}</small></button>`,
  stats:`<button class="bub s6" data-go="stats" style="--c:${COLORS[0]}">${ic('chart')}<b>Statistics</b><small>how it's going</small></button>`};
- {const gl=S.lists.filter(l=>l.type==='grocery');{const left=gl.reduce((a,l)=>a+l.items.filter(i=>!i.done).length,0);B.groc=`<button class="bub s2" data-go="groc" style="--c:${esc(gl[0]?gl[0].color:COLORS[2])}">${deco()}${ic('basket')}<b>Groceries</b><small>${(n=>n?n+' to use soon':!gl.length?'make a list':left+' to buy'+(gl.length>1?' · '+gl.length+' lists':''))(S.pantry.filter(pAlarm).length)}</small></button>`}}
+ {const gl=S.lists.filter(l=>l.type==='grocery');{const left=gl.reduce((a,l)=>a+l.items.filter(i=>!i.done).length,0);B.groc=`<button class="bub s2" data-go="groc" style="--c:${esc(gl[0]?gl[0].color:COLORS[2])}">${deco()}${ic('basket')}<b>Pantry & Groceries</b><small>${(n=>n?n+' to use soon':!gl.length?'make a list':left+' to buy'+(gl.length>1?' · '+gl.length+' lists':''))(S.pantry.filter(pAlarm).length)}</small></button>`}}
  S.lists.forEach((l,i)=>{if(l.type==='grocery')return;B['list:'+l.id]=`<button class="bub s${[3,1,5,0,4,7,2,6][i%8]}" data-open="${l.id}" style="--c:${esc(l.color)}">${deco()}${ic(l.icon)}<b>${esc(l.name)}</b><small>${esc(prog(l))}</small></button>`});
  const hid=(S.home.hidden||[]).map(GKEY),html=homeKeys().filter(k=>!hid.includes(k)&&B[k]).map(k=>B[k]).join('')+`<button class="bub add s${(S.lists.length+3)%8}" data-act="newlist" style="--c:var(--accent)">${ic('plus')}<b>New list</b></button>`;
  $('p-home').innerHTML=pantryStrip()+'<div class="grid" id="bgrid">'+html+'</div><div class="homeedit"><button class="chip" data-act="bubbles">'+ic('pen').replace('<svg','<svg width="14" height="14"')+' Choose and order bubbles</button></div>'+(S.installHide?'':installCard(true));packBubbles()}
@@ -795,7 +798,7 @@ function rSet(){const s=S.settings,sk=skin();const sw=(k,on)=>`<span class="sw">
  <div class="card set"><h3>Theme</h3><div class="chips">${[['auto','By time'],['coquette','Light'],['dark','Dark']].map(([k,n])=>`<button class="chip${s.mode===k?' on':''}" data-mode="${k}">${n}</button>`).join('')}</div>
   ${s.mode==='auto'?`<label>Dark from <input type="time" data-set="darkFrom" value="${s.darkFrom}"></label><label>until <input type="time" data-set="darkTo" value="${s.darkTo}"></label><p class="muted">Light the rest of the day. Now showing: ${sk==='dark'?'Dark':'Light'}.</p>`:''}</div>
  <div class="card set"><h3>Night filter</h3><label>Warm filter against blue light ${sw('filter',s.filter)}</label>
-  ${s.filter?`<label>From <input type="time" data-set="fFrom" value="${s.fFrom}"></label><label>until <input type="time" data-set="fTo" value="${s.fTo}"></label>`:''}</div>
+  ${s.filter?`<label>Always on ${sw('fAlways',s.fAlways)}</label>${s.fAlways?'':`<label>From <input type="time" data-set="fFrom" value="${s.fFrom}"></label><label>until <input type="time" data-set="fTo" value="${s.fTo}"></label>`}<div class="fstr"><span>Strength</span><div class="chips">${['Soft','Medium','Strong'].map((n,i)=>`<button class="chip${(s.fLevel??1)===i?' on':''}" data-act="flevel" data-v="${i}">${n}</button>`).join('')}</div></div><p class="muted sm" style="margin:0">${(s.fAlways||inRange(s.fFrom,s.fTo))?'On now.':`Off now: it turns on at ${s.fFrom}.`}</p>`:''}</div>
  <details class="card set fold"><summary>Text size</summary>${[['coquette','Light'],['dark','Dark']].map(([k,n])=>`<label>${n}<span class="fsz"><button class="ib" data-fs="${k}|-1" aria-label="Smaller">A−</button><b>${Math.round(s.fs[k]*100)}%</b><button class="ib" data-fs="${k}|1" aria-label="Bigger">A+</button></span></label>`).join('')}</details>
  <div class="card set"><h3>Reminders</h3><p class="muted">Shown inside the app while it's open.</p>
   <label>Water reminder ${sw('remWater',s.remWater)}</label>${s.remWater?`<label>If I haven't drunk for (hours) <input type="number" min="1" max="6" data-set="remEvery" value="${s.remEvery}" style="width:80px"></label><label>From <input type="time" data-set="remFrom" value="${s.remFrom}"></label><label>until <input type="time" data-set="remTo" value="${s.remTo}"></label>`:''}
@@ -865,7 +868,7 @@ const SB_URL='https://ulcjjcnjhlkzotyqzlyv.supabase.co',SB_KEY='sb_publishable_k
 const GH=!(window.claude&&window.claude.use)&&!/[?&]nogh/.test(location.search);let sb=null,UID=null,UEMAIL='';const SURL={};
 function photoRefs(o){const out=[];for(const a of o.albums||[])for(let i=0;i<(a.photos||[]).length;i++)out.push([a.photos,i]);
  for(const b of o.boards||[]){if(b.orig)out.push([b,'orig']);for(const it of b.items||[])if(it.p)out.push([it,'p'])}
- for(const r of o.recipes||[])if(r.photo)out.push([r,'photo']);for(const it of (o.cal&&o.cal.items)||[])if(it.photo)out.push([it,'photo']);return out}
+ for(const r of o.recipes||[])if(r.photo)out.push([r,'photo']);for(const it of (o.cal&&o.cal.items)||[])if(it.photo)out.push([it,'photo']);for(const it of o.favs||[])if(it.photo)out.push([it,'photo']);return out}
 async function storeBlob(b){if(sb&&UID){const path=UID+'/'+uid()+'.jpg';const {error}=await sb.storage.from('photos').upload(path,b,{contentType:b.type||'image/jpeg'});if(error)throw error;return {id:uid(),sb:path,at:TODAY()}}
  if(ASSETS){const r=await ASSETS.upload(b);return {id:uid(),a:r.id,url:r.url,at:TODAY()}}
  const id=uid();await idbDo('readwrite',st=>st.put(b,id));return {id,local:1,at:TODAY()}}
@@ -1169,15 +1172,18 @@ function rProj(){const h=HB(),p=PJ();if(!p){nav('hobby');return}const ll=lastLog
 /* ---------- spaces ---------- */
 let spid='';const SP=()=>S.spaces.find(x=>x.id===spid),SP_find=id=>S.spaces.find(x=>x.id===id);
 function rGroc(){const gl=S.lists.filter(l=>l.type==='grocery'),gcs=[...new Set(gl.map(l=>(l.gcat||'').trim()))].sort((a,b)=>!a?1:!b?-1:a.localeCompare(b)),grouped=gcs.length>1||gcs[0];
- $('p-groc').innerHTML=`<div class="top">${back('home')}<h2>Groceries</h2><button class="ib" data-go="ghist" aria-label="Purchase history" style="margin-left:auto">${ic('chart')}</button><button class="ib" data-act="newgroc" aria-label="New grocery list">${ic('plus')}</button></div>
- ${(()=>{const al=S.pantry.filter(pAlarm).length;return `<button class="card ghcard" data-go="pantry">${ic('bell')}<div><b>Pantry</b><small>${S.pantry.length?`${S.pantry.length} thing${S.pantry.length===1?'':'s'} at home${al?' · '+al+' to use soon':''}`:'Note when things expire, get a heads-up'}</small></div>${chev()}</button>`})()}
+ $('p-groc').innerHTML=`<div class="top">${back('home')}<h2>Pantry & Groceries</h2></div>
+ <h3 class="sech">Pantry</h3>
+ ${(()=>{const al=S.pantry.filter(pAlarm).length;return `<button class="card ghcard" data-go="pantry">${ic('bell')}<div><b>What's at home</b><small>${S.pantry.length?`${S.pantry.length} thing${S.pantry.length===1?'':'s'} at home${al?' · '+al+' to use soon':''}`:'Note when things expire, get a heads-up'}</small></div>${chev()}</button>`})()}
+ <button class="card ghcard" data-go="favs">${ic('heart')}<div><b>Favourite products</b><small>${S.favs.length?`${S.favs.length} product${S.favs.length===1?'':'s'} you love`:'Photos of what you love, where to find it and how much'}</small></div>${chev()}</button>
+ <h3 class="sech">Groceries <span><button class="ib sm" data-act="newgroc" aria-label="New grocery list">${ic('plus')}</button></span></h3>
  ${S.gbuy.length?`<button class="card ghcard" data-go="ghist">${ic('chart')}<div><b>Purchase history</b><small>${S.gbuy.length} thing${S.gbuy.length===1?'':'s'} bought · last ${(x=>dayLabel(x.day).toLowerCase()+(x.at?' at '+hhmm(x.at):''))(S.gbuy.slice().sort((a,b)=>(b.day+(b.at||0)).localeCompare(a.day+(a.at||0)))[0])}</small></div>${chev()}</button>`:''}
- <p class="muted" style="margin:-6px 0 12px">One list for each kind of shopping: the big monthly one, the urgent bits, the one for someone else…</p>
+ <p class="muted sm" style="margin:0 0 12px">One list for each kind of shopping: the big monthly one, the urgent bits, the one for someone else…</p>
  ${gcs.map(c=>(grouped?`<h3 class="lbl gch">${c?esc(c):'Other'}</h3>`:'')+gl.filter(l=>(l.gcat||'').trim()===c).map(l=>{const open=l.items.filter(i=>!i.done).length,tot=l.items.filter(i=>!i.done&&i.price!==undefined&&i.price!=='').reduce((a,i)=>a+(+i.price||0),0);
   return `<button class="card lgcard gcard" data-open="${l.id}" style="--c:${esc(l.color)}"><i class="gdot">${ic(l.icon)}</i><b>${esc(l.name)}</b><span>${open?open+' to buy':l.items.length?'all done':'empty'}${tot?' · '+tot.toFixed(2).replace('.',',')+' €':''}${(l.shops||[]).length?' · '+l.shops.map(esc).join(', '):''}</span>${chev()}</button>`}).join('')).join('')}
  <button class="go alt" data-act="newgroc" style="width:100%;margin-top:6px">+ New grocery list</button>
  ${S.garch.length?`<h3 class="lbl" style="margin:22px 0 8px">Archive</h3><p class="muted" style="margin:0 0 10px">Lists you finished. Open one to see when you bought each thing, use it again or delete it.</p>${S.garch.slice().sort((a,b)=>b.at.localeCompare(a.at)).map(a=>{const tot=a.items.reduce((t,i)=>t+(+i.price||0),0);return `<button class="card lgcard" data-garch="${a.id}"><b>${esc(a.name)}</b><span>${longDate(a.at)} · ${a.items.length} item${a.items.length===1?'':'s'}${tot?' · '+tot.toFixed(2).replace('.',',')+' €':''}</span>${chev()}</button>`}).join('')}`:''}`}
-function archAsk(l,manual){sheet(`<h2>${manual?'Archive this list':'All bought!'}</h2><p class="muted">${manual?`<b>${esc(l.name)}</b> goes in the archive as it is now, with what you bought and what was still left.`:`Everything on <b>${esc(l.name)}</b> is checked.`} Archive it? You'll find it at the bottom of Groceries, with the date you bought each thing.</p>
+function archAsk(l,manual){sheet(`<h2>${manual?'Archive this list':'All bought!'}</h2><p class="muted">${manual?`<b>${esc(l.name)}</b> goes in the archive as it is now, with what you bought and what was still left.`:`Everything on <b>${esc(l.name)}</b> is checked.`} Archive it? You'll find it at the bottom of Pantry & Groceries, with the date you bought each thing.</p>
  <div style="display:grid;gap:8px"><button class="go" data-act="archkeep">Archive and keep the list for next time</button><p class="muted" style="margin:-2px 0 6px;font-size:.8rem">The list empties but keeps its supermarkets and usual items. Good for the monthly shop.</p>
  <button class="go alt" data-act="archdrop">Archive and close the list</button><p class="muted" style="margin:-2px 0 6px;font-size:.8rem">For one-off lists: it leaves Groceries and lives only in the archive.</p>
  <button class="go ghost" data-act="close">Not now</button></div>`)}
@@ -1215,7 +1221,7 @@ function rSpace(){const x=SP();if(!x){nav('spaces');return}ensureLinks(x);const 
 const HB_FIXED=[['today','Today'],['water','Water & coffee'],['boards','Manifest & Visualize'],['recipes','Recipes'],['meals','Meal plan'],['spaces','Spaces'],['langs','Languages'],['study','Study'],['moves','Movement'],['hobbies','Hobbies'],['cald','Calderone'],['stats','Statistics']];
 const GKEY=k=>{const l=k.startsWith('list:')&&S.lists.find(x=>'list:'+x.id===k);return l&&l.type==='grocery'?'groc':k};
 function homeKeys(){const all=[...HB_FIXED.map(x=>x[0]),...S.lists.filter(l=>l.type!=='grocery').map(l=>'list:'+l.id),'groc'],ord=[...new Set((S.home.order||[]).map(GKEY))].filter(k=>all.includes(k));all.forEach(k=>{if(!ord.includes(k))ord.push(k)});return ord}
-const hbName=k=>k==='groc'?'Groceries':k.startsWith('list:')?(S.lists.find(l=>'list:'+l.id===k)||{}).name||'List':(HB_FIXED.find(x=>x[0]===k)||[0,k])[1];
+const hbName=k=>k==='groc'?'Pantry & Groceries':k.startsWith('list:')?(S.lists.find(l=>'list:'+l.id===k)||{}).name||'List':(HB_FIXED.find(x=>x[0]===k)||[0,k])[1];
 function bubbleSheet(){const ks=homeKeys();sheet(`<h2>Home bubbles</h2><p class="muted">Switch off the bubbles you don't use. Hold the dots and drag to change the order: the first ones sit at the top.</p>
  <ul class="items hbsort" data-sort="home">${ks.map(k=>`<li class="it" data-rid="${esc(k)}">${grip()}<div class="tx"><p>${esc(hbName(k))}</p></div><label class="sw"><input type="checkbox" data-hbv="${esc(k)}"${(S.home.hidden||[]).includes(k)?'':' checked'}><span></span></label></li>`).join('')}</ul>
  <button class="go ghost" data-act="close" style="width:100%">Done</button>`);bindSort()}
@@ -1443,6 +1449,27 @@ function pSetSheet(){sheet(`<h2>Pantry alerts</h2><form id="psf" style="display:
  <p class="muted sm" style="margin:-6px 0 0">Used by every product set to "Default". You can change it for single products.</p>
  <label class="chk"><input type="checkbox" name="home"${S.settings.pantryHome===false?'':' checked'}> Show the alert on the home page</label>
  <button class="go">Save</button><button type="button" class="go ghost" data-act="close">Cancel</button></form>`)}
+/* ---------- favourite products album ---------- */
+let favNew=null,favq='';
+function rFavs(){const q=favq.trim().toLowerCase(),xs=S.favs.filter(x=>!q||[x.name,x.brand,x.where,x.note].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.at||0)-(a.at||0));
+ $('p-favs').innerHTML=`<div class="top">${back('groc')}<h2>Favourites</h2><button class="ib" data-act="favnew" aria-label="Add a product" style="margin-left:auto">${ic('plus')}</button></div>
+ <p class="muted sm" style="margin:-6px 0 12px">The products you love, so you can find them again.</p>
+ ${S.favs.length>5?`<input class="field" id="favq" type="search" placeholder="Search name, brand, shop…" value="${esc(favq)}" autocomplete="off" style="width:100%;box-sizing:border-box;margin:0 0 12px">`:''}
+ ${xs.length?`<div class="favg">${xs.map(x=>`<button class="card favc" data-act="favopen" data-id="${x.id}"><div class="favi">${x.photo?pimg(x.photo):ic('heart')}</div><b>${esc(x.name)}</b><small>${esc([x.brand,x.price?fmtEur(x.price):''].filter(Boolean).join(' · '))||'&nbsp;'}</small>${x.where?`<small class="muted">${esc(x.where)}</small>`:''}</button>`).join('')}</div>`
+  :`<div class="empty">${ic('heart').replace('<svg','<svg width="38" height="38"')}<p>${q?'Nothing found.':'Snap the products you love, with where you bought them and how much they cost.'}</p>${q?'':'<button class="linkbtn" data-act="favnew">Add the first one</button>'}</div>`}`;hydrate()}
+const fmtEur=v=>{const n=+String(v).replace(',','.');return isNaN(n)?esc(v):n.toFixed(2).replace('.',',')+' €'};
+function favSheet(x){const e=!!x;x=x||{};favNew=null;
+ sheet(`<h2>${e?esc(x.name):'Add a favourite'}</h2><form id="favf" style="display:grid;gap:10px">
+ <div class="iphoto" id="favphw">${x.photo?`<span class="iphthumb">${pimg(x.photo)}</span>`:''}<label class="linkbtn upl">${x.photo?'Change photo':'Add a photo'}<input type="file" id="favph" accept="image/*"></label></div>
+ <label>Product<input class="field" name="name" required value="${esc(x.name||'')}" placeholder="What it is" autocomplete="off"></label>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Brand (optional)<input class="field" name="brand" value="${esc(x.brand||'')}" autocomplete="off"></label><label>Price (€)<input class="field" name="price" inputmode="decimal" value="${esc(x.price||'')}"></label></div>
+ <label>Where you bought it<input class="field" name="where" value="${esc(x.where||'')}" placeholder="Mercadona, a market…" autocomplete="off"></label>
+ <label>Link, if you bought it online<input class="field" name="link" inputmode="url" autocapitalize="off" spellcheck="false" value="${esc(x.link||'')}" placeholder="https://…"></label>
+ <label>Notes (optional)<textarea class="field" name="note" rows="3" placeholder="Why you liked it, the size, the flavour…">${esc(x.note||'')}</textarea></label>
+ ${e&&okUrl(x.link)?`<div class="btns">${linkBtn(x.link)}</div>`:''}
+ <button class="go">Save</button>${e?`<button type="button" class="linkbtn danger" data-act="favdel" data-id="${x.id}" data-confirm="Delete this product" style="justify-self:center">Delete</button>`:''}<button type="button" class="go ghost" data-act="close">Cancel</button></form>`);$('favf').dataset.id=e?x.id:'';hydrate()}
+document.addEventListener('change',async e=>{if(e.target.id!=='favph'||!e.target.files[0])return;e.stopImmediatePropagation();const w=$('favphw');try{const b=await shrink(e.target.files[0],1400,.85);favNew=b;w.innerHTML=`<span class="iphthumb"><img src="${URL.createObjectURL(b)}" alt=""></span><span class="muted sm" style="margin:0">Photo ready</span>`}catch(err){toast("That file isn't a photo",null)}},true);
+document.addEventListener('input',e=>{if(e.target.id!=='favq')return;favq=e.target.value;const pos=e.target.selectionStart;rFavs();const i=$('favq');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}},true);
 /* ---------- events for the new pages ---------- */
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;let hit=true;
  if(d.sta){st.area=d.sta;render()}
@@ -1513,6 +1540,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   case 'preset':{hit=true;const p=pmState();p.end=null;p.left=pmDur(p.mode);save();render();break}
   case 'pgo':{hit=true;const p=pmState();if(p.end){p.left=pmLeft();p.end=null}else{if(p.left<=0)p.left=pmDur(p.mode);p.end=Date.now()+p.left*1000}save();render();break}
   case 'usualset':{hit=true;const l=L();if(l)usualSheet(l);break}
+  case 'flevel':hit=true;S.settings.fLevel=+d.v;save();render();break;
+  case 'favnew':hit=true;favSheet(null);break;
+  case 'favopen':hit=true;favSheet(S.favs.find(x=>x.id===d.id));break;
+  case 'favdel':{hit=true;const ix=S.favs.findIndex(x=>x.id===d.id);if(ix<0)break;const [x]=S.favs.splice(ix,1);close();save();render();toast('Deleted',()=>{S.favs.splice(ix,0,x)});break}
   case 'padd':hit=true;pSheet(null);break;
   case 'pedit':hit=true;pSheet(S.pantry.find(x=>x.id===d.id));break;
   case 'pfrom':hit=true;pFromSheet();break;
@@ -1579,6 +1610,8 @@ document.addEventListener('submit',ev=>{const f=ev.target,fd=new FormData(f),g=k
  else if(f.id==='cff'){const name=g('name');if(!name)return;const old=f.dataset.id&&CF(f.dataset.id);if(old){old.name=name;const np=String(fd.get('parent')||'');if(!cfTree(old.id).includes(np))old.parent=np}else{const nf={id:uid(),name,parent:f.dataset.parent||''};S.cal.folders.push(nf);cfid=nf.id}close();save();if(page!=='cald')nav('cald');else{render();scrollTo(0,0)}}
  else if(f.id==='cnf'){const title=g('title'),text=String(fd.get('text')||'').trim();const old=f.dataset.id&&CI(f.dataset.id);if(!title&&!text&&!old){close();return}if(old){Object.assign(old,{title,text,upd:Date.now()});const nf=fd.get('folder');if(nf&&CF(nf))old.folder=nf}else S.cal.items.push({id:uid(),folder:cfid,type:'note',title,text,date:TODAY(),upd:Date.now()});close();save();render()}
  else if(f.id==='clf'){const name=g('name');if(!name)return;const old=f.dataset.id&&CI(f.dataset.id);if(old){old.name=name;const nf=fd.get('folder');if(nf&&CF(nf))old.folder=nf;close();save();render()}else{const x={id:uid(),folder:cfid,type:f.dataset.t==='wish'?'wish':'check',name,items:[],date:TODAY(),upd:Date.now()};S.cal.items.push(x);clid=x.id;close();save();nav('calist')}}
+ else if(f.id==='favf'){const name=g('name');if(!name)return;let ln=g('link');if(ln&&!/^https?:[/][/]/i.test(ln))ln='https://'+ln;const v={name,brand:g('brand'),price:g('price'),where:g('where'),link:okUrl(ln)?ln:'',note:g('note')};
+  let x=f.dataset.id&&S.favs.find(z=>z.id===f.dataset.id);if(x)Object.assign(x,v);else{x={id:uid(),at:Date.now(),...v};S.favs.push(x)}const nb=favNew;favNew=null;close();save();render();if(nb)storeBlob(nb).then(ph=>{x.photo=ph;save();render()}).catch(()=>toast("The photo couldn't be saved",null))}
  else if(f.id==='pff'){const name=g('name');if(!name)return;const pl=g('place2')||String(fd.get('place')||'');const v={name,exp:g('exp'),qty:g('qty'),place:pl,alert:+fd.get('alert')};const old=f.dataset.id&&S.pantry.find(x=>x.id===f.dataset.id);
   if(old){if(old.exp!==v.exp||old.alert!==v.alert)delete old.snooze;Object.assign(old,v)}else S.pantry.push({id:uid(),added:TODAY(),...v});close();save();render()}
  else if(f.id==='pfrf'){let n=0;fd.getAll('b').forEach(id=>{const b=S.gbuy.find(x=>x.id===id);if(!b)return;S.pantry.push({id:uid(),src:b.id,name:b.text,qty:b.qty||'',exp:String(fd.get('e_'+id)||''),place:'',alert:-2,added:TODAY()});n++});close();save();render();toast(`${n} added to the pantry`,null)}
@@ -1817,8 +1850,8 @@ function drawTour(){const [icn,h,p]=TOUR[tourI],last=tourI===TOUR.length-1;
 
 /* ---------- shell ---------- */
 const TABS=[['home','Home','home'],['cal','Calendar','cal'],['albums','Albums','img'],['notes','Notes','note'],['set','Settings','gear']];
-const ROOT={pantry:'groc',ghist:'groc',cald:'home',calist:'home',study:'home',groc:'home',routine:'moves',recipes:'home',recipe:'home',boards:'home',board:'home',list:'home',day:'cal',todos:'cal',habits:'cal',habit:'cal',album:'albums',water:'home',note:'notes',stats:'home',meals:'home',langs:'home',lang:'home',moves:'home',hobbies:'home',hobby:'home',proj:'home',spaces:'home',space:'home'};
-const PAGES={pantry:rPantry,ghist:rGhist,cald:rCald,calist:rCalist,study:rStudy,groc:rGroc,routine:rRoutine,recipes:rRecipes,recipe:rRecipe,boards:rBoards,board:rBoard,home:rHome,list:rList,cal:rCal,day:rDay,todos:rTodos,habits:rHabits,habit:rHabit,albums:rAlbums,album:rAlbum,water:rWater,notes:rNotes,note:rNote,stats:rStats,meals:rMeals,langs:rLangs,lang:rLang,moves:rMoves,hobbies:rHobbies,hobby:rHobby,proj:rProj,spaces:rSpaces,space:rSpace,set:rSet};
+const ROOT={favs:'groc',pantry:'groc',ghist:'groc',cald:'home',calist:'home',study:'home',groc:'home',routine:'moves',recipes:'home',recipe:'home',boards:'home',board:'home',list:'home',day:'cal',todos:'cal',habits:'cal',habit:'cal',album:'albums',water:'home',note:'notes',stats:'home',meals:'home',langs:'home',lang:'home',moves:'home',hobbies:'home',hobby:'home',proj:'home',spaces:'home',space:'home'};
+const PAGES={favs:rFavs,pantry:rPantry,ghist:rGhist,cald:rCald,calist:rCalist,study:rStudy,groc:rGroc,routine:rRoutine,recipes:rRecipes,recipe:rRecipe,boards:rBoards,board:rBoard,home:rHome,list:rList,cal:rCal,day:rDay,todos:rTodos,habits:rHabits,habit:rHabit,albums:rAlbums,album:rAlbum,water:rWater,notes:rNotes,note:rNote,stats:rStats,meals:rMeals,langs:rLangs,lang:rLang,moves:rMoves,hobbies:rHobbies,hobby:rHobby,proj:rProj,spaces:rSpaces,space:rSpace,set:rSet};
 function render(){applyLook();const d=new Date();$('date').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
  for(const p in PAGES)$('p-'+p).style.display=p===page?'':'none';
  document.querySelector('header').style.display=page==='home'?'':'none';PAGES[page]();hydrate();bindSort();renderAlerts();renderTimers();setTimeout(checkPop,600);if(page==='board')vbBind();
