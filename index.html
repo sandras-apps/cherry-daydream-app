@@ -69,7 +69,7 @@ header .date{color:var(--soft);font-size:.875rem;margin:4px 0 0}
 <div class="wrap">
 <header>
  <p class="tag" id="tag">Pretty, but make it work.</p>
- <h1>Cherry Daydream</h1>
+ <h1><img class="hlogo" src="art/logo-line.png" alt="" width="44" height="44">Cherry Daydream</h1>
  <p class="date" id="date"></p>
 </header>
 
@@ -246,6 +246,12 @@ ul.items{list-style:none;margin:0;padding:0}
 .tourc{text-align:center}.tic{width:64px;height:64px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:var(--blush);color:var(--accent)}.tic svg{width:32px;height:32px}
 .tdots{display:flex;gap:6px;justify-content:center}.tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.tdots i.on{background:var(--accent);width:20px;border-radius:4px}
 #tour{z-index:9}
+.art{display:block;margin:0 auto 6px;object-fit:contain;max-width:60%;height:auto}.empty .art{opacity:.95}.celeart{text-align:center;margin:-6px 0 4px}.celeart .art{margin:0 auto}
+.popc>.art{margin:0 auto 8px}.pomoh{display:flex;align-items:center;gap:8px}.pomoh .art{margin:0;width:34px;height:34px}
+.hlogo{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.12em;object-fit:contain}
+#cele{position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .25s}#cele.show{opacity:1;pointer-events:auto}
+.celec{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:20px 26px 18px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.18);transform:scale(.9);transition:transform .3s cubic-bezier(.3,1.4,.5,1);max-width:280px}#cele.show .celec{transform:scale(1)}.celec .art{margin:0 auto 8px;max-width:150px}.celec b{display:block;font-size:1.2rem;color:var(--accent)}.celec small{display:block;color:var(--soft);margin-top:4px}
+[data-skin=dark] .art,[data-skin=dark] .hlogo{filter:brightness(1.25) saturate(.9)}[data-skin=dark] .hlogo,[data-skin=dark] img[src*="logo-line"]{filter:brightness(1.9) saturate(.75)}
 .evd{display:flex;gap:2px;justify-content:center;margin-top:2px}.evd i{width:6px;height:6px;border-radius:50%;display:block}
 .evhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}.evhead h3{margin:0}.evhead .ib{width:34px;height:34px}
 .evc{display:grid;grid-template-columns:52px 4px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border:0;border-top:1px dashed var(--line);background:none;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.evhead+.evc{border-top:0}
@@ -643,7 +649,7 @@ function streak(h,from){let n=0,k=from||TODAY(),g=0;if(!h.days[k])k=addD(k,-1);c
 function hRange(h,ks){const st=hStart(h),t=TODAY();const due=ks.filter(k=>k>=st&&hDue(h,k)&&!(k===t&&!h.days[k])),done=due.filter(k=>h.days[k]).length;return{due:due.length,done,p:due.length?done/due.length:0}}
 function rate(h,days){return hRange(h,Array.from({length:days},(_,i)=>addD(TODAY(),-i))).p}
 const waterOf=k=>(S.water[k]||[]).reduce((a,b)=>a+b,0);
-function addWater(v,n){const t=TODAY();(S.water[t]=S.water[t]||[]).push(v);{const a=(S.waterN[t]=S.waterN[t]||[]);while(a.length<S.water[t].length-1)a.push('');a.push(n||'')}(S.waterAt[t]=S.waterAt[t]||[]).push(Date.now());S.lastDrink=Date.now()}
+function addWater(v,n){const t=TODAY(),before=waterOf(t);setTimeout(()=>{const g=S.settings.goal;if(before<g&&waterOf(t)>=g)cele('carafe','Goal reached','Your carafe is full today.')},400);(S.water[t]=S.water[t]||[]).push(v);{const a=(S.waterN[t]=S.waterN[t]||[]);while(a.length<S.water[t].length-1)a.push('');a.push(n||'')}(S.waterAt[t]=S.waterAt[t]||[]).push(Date.now());S.lastDrink=Date.now()}
 function undoWater(){const t=TODAY(),a=S.water[t];if(a&&a.length){const nn=S.waterN[t];if(nn&&nn.length===a.length)nn.pop();a.pop();(S.waterAt[t]||[]).pop()}}
 const dueOn=k=>S.habits.filter(h=>hDue(h,k));const habitPct=k=>{const d=dueOn(k);return d.length?d.filter(h=>h.days[k]).length/d.length:0};
 const L=()=>S.lists.find(l=>l.id===cur);
@@ -682,7 +688,8 @@ addEventListener('resize',()=>{const g=$('bgrid');if(page==='home'&&g&&g.offsetW
 /* ---------- lists ---------- */
 const grip=()=>`<span class="grip" data-grip aria-label="Drag to reorder" title="Drag to reorder">${ic('grip')}</span>`;
 const editBtn=(attr,id)=>`<button class="ib sm" ${attr}="${id}" aria-label="Edit">${ic('pen')}</button>`;
-const emptyNice=(icon,msg,cta)=>`<div class="empty">${ic(icon).replace('<svg','<svg width="38" height="38"')}<p>${esc(msg)}</p>${cta?`<button class="linkbtn" data-act="focusadd">${esc(cta)}</button>`:''}</div>`;
+const ARTI={run:'shoes',note:'diary',book:'books',books:'books',cap:'diary',basket:'basket'};const artImg=(k,w)=>`<img class="art" src="art/${k}.png" alt="" width="${w||120}" height="${w||120}" loading="lazy">`;
+const emptyNice=(icon,msg,cta)=>`<div class="empty">${ARTI[icon]?artImg(ARTI[icon]):ic(icon).replace('<svg','<svg width="38" height="38"')}<p>${esc(msg)}</p>${cta?`<button class="linkbtn" data-act="focusadd">${esc(cta)}</button>`:''}</div>`;
 function rList(){const l=L();if(!l){nav('home');return}if(l.type==='books')return rBooks(l);if(l.type==='people')return rPeople(l);const T=TYPES[l.type]||TYPES.check;if(l.type==='grocery'){l.shops=l.shops||[];let ch=false;l.items.forEach(i=>{if(!i.shop)return;const v=i.shop.trim(),m=l.shops.find(x=>x.toLowerCase()===v.toLowerCase());if(m){if(i.shop!==m){i.shop=m;ch=true}}else if(v){l.shops.push(v);i.shop=v;ch=true}else{delete i.shop;ch=true}});if(ch)save()}
  const shop=l.type==='grocery'&&l.shop&&(l.shops||[]).includes(l.shop)?l.shop:'';
  const OBJT=['grocery','wishlist','gifts','check'].includes(l.type),lcats=OBJT?[...new Set(l.items.map(i=>i.cat).filter(Boolean))].sort():[],lc=lcats.includes(licat[l.id])?licat[l.id]:'';
@@ -740,7 +747,7 @@ function rCal(){const t=TODAY(),y=calM.getFullYear(),m=calM.getMonth();
  const up=evUpcoming(60,8);
  $('p-cal').innerHTML=`<div class="mhead"><button class="ib" data-cm="-1" aria-label="Previous month">${ic('back')}</button><h2>${calM.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</h2><button class="chip" data-day="${t}">Today</button><button class="ib" data-cm="1" aria-label="Next month">${ic('next')}</button></div>
  <div class="card"><div class="cal">${cells}</div></div>
- <div class="card"><div class="evhead"><h3>Coming up</h3><button class="ib sm" data-act="evnew" data-k="${t}" aria-label="New event">${ic('plus')}</button></div>${up.length?up.map(([e,k])=>evRow(e,k,true)).join(''):'<p class="plushint" style="text-align:left">No events yet. Tap <span>+</span> to add one.</p>'}</div>`}
+ <div class="card"><div class="evhead"><h3>Coming up</h3><button class="ib sm" data-act="evnew" data-k="${t}" aria-label="New event">${ic('plus')}</button></div>${up.length?up.map(([e,k])=>evRow(e,k,true)).join(''):`<div class="empty" style="padding:6px 0 0">${artImg('calendar',96)}<p class="plushint">No events yet. Tap <span>+</span> to add one.</p></div>`}</div>`}
 const oldTodos=()=>S.todos.filter(x=>!x.done&&!x.dropped&&x.date<TODAY());
 const todoRow=(x,move)=>`<li class="it${x.done?' done':''}${x.dropped&&!x.done?' letgo':''}" data-rid="${x.id}">${move?grip():''}<button class="tick" data-todo="${x.id}" aria-label="${x.dropped&&!x.done?'Bring it back':'Done'}"><span>${x.dropped&&!x.done?ic('feather'):''}</span></button><div class="tx"><p>${esc(x.text)}</p>${catTag(x)}${x.dropped&&!x.done?'<small class="lg">It was too much, and that\'s okay</small>':!x.done&&x.date<TODAY()?'<small>Not done that day</small>':''}</div>${move?editBtn('data-tedit',x.id):''}</li>`;
 function rDay(){const t=TODAY(),tds=S.todos.filter(x=>x.date===sel),open=tds.filter(x=>!x.done&&!x.dropped),hd=dueOn(sel).filter(h=>h.days[sel]).length,fut=sel>t,w=waterOf(sel),g=S.settings.goal,old=sel===t?oldTodos().length:0;
@@ -762,7 +769,7 @@ function rTodos(){const t=TODAY(),tds=S.todos.filter(x=>x.date===sel).sort((a,b)
  $('p-todos').innerHTML=`<div class="top">${back('day')}<h2>To-do · ${dayLabel(sel)}</h2><button class="ib" data-stgo="todos" aria-label="To-do statistics">${ic('chart')}</button></div>${carry}
  <form class="addf" id="todof"><input name="text" placeholder="Add a to-do" required autocomplete="off">${S.todoCats.length?`<select class="field" name="cat" aria-label="Category">${S.todoCats.map(c=>`<option value="${c.id}"${(tcf||lastCat)===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select>`:''}<button class="go" aria-label="Add">+</button></form>
  <div class="catbar"><button class="chip${tcf?'':' on'}" data-tcf="">All</button>${S.todoCats.map(c=>`<button class="chip${tcf===c.id?' on':''}" data-tcf="${c.id}"><i class="cdot" style="background:${c.color}"></i>${esc(c.name)}</button>`).join('')}<button class="chip" data-act="cats">${ic('pen').replace('<svg','<svg width="14" height="14"')} Edit</button></div>
- ${tdv.length?`<ul class="items" data-sort="todos">${tdv.map(x=>todoRow(x,true)).join('')}</ul>${sel<=t&&tds.some(x=>!x.done&&!x.dropped)&&tds.some(x=>x.done||x.dropped)?`<div class="moreopt" style="justify-content:center;margin:2px 0 14px"><button class="linkbtn" data-letrest="${sel}" data-confirm="Let go of what's left for ${sel===t?'today':nice(sel)}" data-cfmsg="They stay here as not done, and won't follow you to tomorrow. Tomorrow is a fresh page." data-cfyes="Yes, let it go" data-cfno="Not yet">Wrapping up? Let the rest go for ${sel===t?'today':'that day'}</button></div>`:''}`:tds.length?'<p class="muted">Nothing in this category today.</p>':emptyNice('cal','Nothing planned for this day.','Add a to-do')}
+ ${tdv.length?`<ul class="items" data-sort="todos">${tdv.map(x=>todoRow(x,true)).join('')}</ul>${sel<=t&&tds.some(x=>!x.done&&!x.dropped)&&tds.some(x=>x.done||x.dropped)?`<div class="moreopt" style="justify-content:center;margin:2px 0 14px"><button class="linkbtn" data-letrest="${sel}" data-confirm="Let go of what's left for ${sel===t?'today':nice(sel)}" data-cfmsg="They stay here as not done, and won't follow you to tomorrow. Tomorrow is a fresh page." data-cfyes="Yes, let it go" data-cfno="Not yet">Wrapping up? Let the rest go for ${sel===t?'today':'that day'}</button></div>`:''}`:tds.length?'<p class="muted">Nothing in this category today.</p>':emptyNice('cal','Nothing planned for this day.','Add a to-do').replace(/<svg[\s\S]*?<\/svg>/,artImg('calendar',110))}
  ${up.length?`<div class="card"><h3>Coming up</h3>${up.map(([k,n])=>`<button class="door" data-sel="${k}" style="padding:8px 0"><span style="flex:1">${dayLabel(k)}</span><span class="cnt">${n} to-do</span>${chev()}</button>`).join('')}</div>`:''}`}
 function best(h){const st=hStart(h),t=TODAY();let b=0,c=0,k=st,g=0;while(k<=t&&g++<4000){if(h.days[k]){c++;b=Math.max(b,c)}else if(hDue(h,k)&&k!==t)c=0;k=addD(k,1)}return b}
 function rHabits(){const t=TODAY(),fut=sel>t,wk=Array.from({length:7},(_,i)=>addD(t,i-6));
@@ -798,7 +805,7 @@ function rAlbum(){const a=A();if(!a){nav('albums');return}
 /* ---------- water ---------- */
 function rWater(){const t=TODAY(),g=S.settings.goal,w=waterOf(t),p=Math.min(1,w/g),lvl=320-p*245,N=S.settings.glasses,per=g/N;
  const step=Math.min(1,Math.floor(w/per+.001)/N),fullNow=w>=g;
- const svg=`<div class="cwrap${fullNow?' full':''}"><img class="carafe" src="carafe.webp" alt="Carafe of pink grapefruit water, ${Math.round(p*100)} percent" style="filter:grayscale(${(1-step).toFixed(2)}) sepia(${((1-step)*.3+(skin()==='dark'?.22:.14)*step).toFixed(2)}) saturate(${skin()==='dark'?(.55+.1*step).toFixed(2):(.6+.08*step).toFixed(2)}) ${skin()==='dark'?'brightness(.86) hue-rotate(-10deg)':'brightness(1.03)'} opacity(${(.72+.28*step).toFixed(2)})">${fullNow?'<svg class="spark" aria-hidden="true"><use href="#spk"/></svg><svg class="spark s2" aria-hidden="true"><use href="#spk"/></svg>':''}</div>`;
+ const svg=`<div class="cwrap${fullNow?' full':''}"><img class="carafe" src="art/carafe.png" alt="Carafe of pink grapefruit water, ${Math.round(p*100)} percent" style="filter:grayscale(${(1-step).toFixed(2)}) sepia(${((1-step)*.3+(skin()==='dark'?.22:.14)*step).toFixed(2)}) saturate(${skin()==='dark'?(.55+.1*step).toFixed(2):(.6+.08*step).toFixed(2)}) ${skin()==='dark'?'brightness(.86) hue-rotate(-10deg)':'brightness(1.03)'} opacity(${(.72+.28*step).toFixed(2)})">${fullNow?'<svg class="spark" aria-hidden="true"><use href="#spk"/></svg><svg class="spark s2" aria-hidden="true"><use href="#spk"/></svg>':''}</div>`;
  const gl=Array.from({length:N},(_,i)=>{const f=Math.max(0,Math.min(1,(w-i*per)/per));return `<svg viewBox="0 0 26 34" aria-hidden="true"><defs><clipPath id="g${i}"><path d="M3 2H23L20 32H6Z"/></clipPath></defs><rect clip-path="url(#g${i})" x="0" y="${34-f*32}" width="26" height="34" fill="var(--accent2)"/><path d="M3 2H23L20 32H6Z" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round"/></svg>`}).join('');
  const wk=Array.from({length:7},(_,i)=>addD(t,i-6)),mx=Math.max(g,...wk.map(waterOf));
  const log=(S.water[t]||[]);
@@ -915,7 +922,7 @@ function authHtml(mode,msg){const m=msg?`<p class="amsg">${esc(msg)}</p>`:'';
  if(mode==='forgot')return `<form id="authf" data-mode="forgot"><h2>Forgot your password?</h2><p class="muted">We'll email you a link to choose a new one.</p>${m}<label>Email<input class="field" type="email" name="email" required autocomplete="email"></label><button class="go">Send me the link</button><button type="button" class="go ghost" data-auth="login">Back to sign in</button></form>`;
  if(mode==='wait')return `<div class="acard"><p class="muted">Opening your app…</p></div>`;
  return `<form id="authf" data-mode="login"><h2>Welcome back</h2><p class="muted">This app is private. Only invited people can sign in.</p>${m}<label>Email<input class="field" type="email" name="email" required autocomplete="email"></label><label>Password<input class="field" type="password" name="pw" required autocomplete="current-password"></label><button class="go">Sign in</button><button type="button" class="go ghost" data-auth="forgot">Forgot password?</button></form>`}
-function authShow(mode,msg){const a=$('auth');a.innerHTML=`<div class="abox"><p class="tag">Pretty, but make it work.</p><h1>Cherry Daydream</h1>${authHtml(mode,msg)}</div>`;a.classList.add('open');
+function authShow(mode,msg){const a=$('auth');a.innerHTML=`<div class="abox"><img src="art/logo-line.png" alt="" width="110" height="110" style="display:block;margin:0 auto 6px"><p class="tag">Pretty, but make it work.</p><h1>Cherry Daydream</h1>${authHtml(mode,msg)}</div>`;a.classList.add('open');
  const f=$('authf');if(f)f.addEventListener('submit',authSubmit);a.querySelectorAll('[data-auth]').forEach(b=>b.onclick=()=>b.dataset.auth==='cancel'?a.classList.remove('open'):authShow(b.dataset.auth))}
 async function authSubmit(e){e.preventDefault();e.stopPropagation();const f=e.target,fd=new FormData(f),btn=f.querySelector('button.go');btn.disabled=true;
  try{if(f.dataset.mode==='login'){const {data,error}=await sb.auth.signInWithPassword({email:String(fd.get('email')).trim(),password:String(fd.get('pw'))});if(error)throw error;await enter(data.user)}
@@ -1203,10 +1210,10 @@ function rGroc(){const gl=S.lists.filter(l=>l.type==='grocery'),gcs=[...new Set(
  <p class="muted sm" style="margin:0 0 12px">One list for each kind of shopping: the big monthly one, the urgent bits, the one for someone else…</p>
  ${gcs.map(c=>(grouped?`<h3 class="lbl gch">${c?esc(c):'Other'}</h3>`:'')+gl.filter(l=>(l.gcat||'').trim()===c).map(l=>{const open=l.items.filter(i=>!i.done).length,tot=l.items.filter(i=>!i.done&&i.price!==undefined&&i.price!=='').reduce((a,i)=>a+(+i.price||0),0);
   return `<button class="card lgcard gcard" data-open="${l.id}" style="--c:${esc(l.color)}"><i class="gdot">${ic(l.icon)}</i><b>${esc(l.name)}</b><span>${open?open+' to buy':l.items.length?'all done':'empty'}${tot?' · '+euro(tot):''}${(l.shops||[]).length?' · '+l.shops.map(esc).join(', '):''}</span>${chev()}</button>`}).join('')).join('')}
-${gl.length?'':'<p class="plushint" style="text-align:left">Tap <span>+</span> next to Groceries to make your first list.</p>'}
+${gl.length?'':`<div class="empty" style="padding-top:4px">${artImg('basket',110)}<p class="plushint">Tap <span>+</span> next to Groceries to make your first list.</p></div>`}
  ${S.gbuy.length?`<div class="subtle"><button class="linkbtn" data-go="ghist">${ic('chart')} Purchase history</button></div>`:''}
  ${S.garch.length?`<h3 class="lbl" style="margin:22px 0 8px">Archive</h3><p class="muted" style="margin:0 0 10px">Lists you finished. Open one to see when you bought each thing, use it again or delete it.</p>${S.garch.slice().sort((a,b)=>b.at.localeCompare(a.at)).map(a=>{const tot=a.items.reduce((t,i)=>t+(+i.price||0),0);return `<button class="card lgcard" data-garch="${a.id}"><b>${esc(a.name)}</b><span>${longDate(a.at)} · ${a.items.length} item${a.items.length===1?'':'s'}${tot?' · '+euro(tot):''}</span>${chev()}</button>`}).join('')}`:''}`}
-function archAsk(l,manual){sheet(`<h2>${manual?'Archive this list':'All bought!'}</h2><p class="muted">${manual?`<b>${esc(l.name)}</b> goes in the archive as it is now, with what you bought and what was still left.`:`Everything on <b>${esc(l.name)}</b> is checked.`} Archive it? You'll find it at the bottom of Pantry & Groceries, with the date you bought each thing.</p>
+function archAsk(l,manual){sheet(`${manual?'':`<div class="celeart">${artImg('basket',130)}</div>`}<h2>${manual?'Archive this list':'All bought!'}</h2><p class="muted">${manual?`<b>${esc(l.name)}</b> goes in the archive as it is now, with what you bought and what was still left.`:`Everything on <b>${esc(l.name)}</b> is checked.`} Archive it? You'll find it at the bottom of Pantry & Groceries, with the date you bought each thing.</p>
  <div style="display:grid;gap:8px"><button class="go" data-act="archkeep">Archive and keep the list for next time</button><p class="muted" style="margin:-2px 0 6px;font-size:.8rem">The list empties but keeps its supermarkets and usual items. Good for the monthly shop.</p>
  <button class="go alt" data-act="archdrop">Archive and close the list</button><p class="muted" style="margin:-2px 0 6px;font-size:.8rem">For one-off lists: it leaves Groceries and lives only in the archive.</p>
  <button class="go ghost" data-act="close">Not now</button></div>`)}
@@ -1303,7 +1310,7 @@ const mmss=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart
 function pmFinish(){const p=pmState(),t=TODAY();p.end=null;let msg;
  if(p.mode==='focus'){S.pomoDone[t]=(S.pomoDone[t]||0)+1;p.acc=(p.acc||0)+PM.focus[1];p.poms=(p.poms||0)+1;if(p.round>=4){p.mode='long';p.round=1;msg='Four rounds done. Take a long break.'}else{p.round++;p.mode='short';msg='Focus done. Take a little break.'}}
  else{p.mode='focus';msg='Break over. Ready when you are.'}
- p.left=pmDur(p.mode);save();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}toast(msg,null);if($('p-study')&&$('p-study').offsetParent)render()}
+ p.left=pmDur(p.mode);save();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}if(p.mode!=='focus')cele('timer',msg.split('.')[0],msg.split('.').slice(1).join('.').trim());else toast(msg,null);if($('p-study')&&$('p-study').offsetParent)render()}
 setInterval(()=>{const p=S.pomo;if(!p||!p.end)return;if(Date.now()>=p.end){pmFinish();return}const el=$('pomoT');if(el){const l=pmLeft();el.textContent=mmss(l);const r=$('pomoR');if(r)r.style.setProperty('--p',(l/pmDur(p.mode)*100).toFixed(2))}},1000);
 function stStreak(){const ds=new Set(S.study.map(x=>x.date));let k=TODAY();if(!ds.has(k))k=addD(k,-1);let n=0;while(ds.has(k)){n++;k=addD(k,-1)}return n}
 let stc='';
@@ -1313,7 +1320,7 @@ function rStudy(){const p=pmState(),t=TODAY(),wk=addD(t,-6),l=pmLeft(),run=!!p.e
  const courses=[...new Set(S.study.map(x=>x.course).filter(Boolean))];if(stc&&!courses.includes(stc))stc='';
  const ss=S.study.filter(x=>!stc||x.course===stc).sort((a,b)=>b.date.localeCompare(a.date)||(b.at||0)-(a.at||0));
  $('p-study').innerHTML=`<div class="top">${back('home')}<h2>Study</h2><button class="ib" data-act="stnew" aria-label="Log a study session" style="margin-left:auto">${ic('plus')}</button></div>
- <div class="card pomo"><h3>Pomodoro</h3>
+ <div class="card pomo"><h3 class="pomoh">${artImg('timer',40)}Pomodoro</h3>
   <div class="chips pmodes">${Object.entries(PM).map(([k,[n,m]])=>`<button class="chip${p.mode===k?' on':''}" data-act="pmode" data-m="${k}">${n} ${m}</button>`).join('')}</div>
   <div class="pring" id="pomoR" style="--p:${(l/pmDur(p.mode)*100).toFixed(2)}"><div><b id="pomoT">${mmss(l)}</b><small class="muted">${p.mode==='focus'?'Focus time':p.mode==='short'?'Little break':'Long break'}</small></div></div>
   <p class="muted sm" style="margin:0 0 10px">Round ${p.round} of 4 · ${S.pomoDone[t]||0} done today</p>
@@ -1351,7 +1358,7 @@ function cfGo(id){if(page!=='cald'){cfid=id;nav('cald');return}if(id===cfid)retu
 function rCald(){if(cfid&&!CF(cfid))cfid='';const f=CF(cfid),kids=cfKids(cfid).sort((a,b)=>a.name.localeCompare(b.name));
  const fgrid=kids.length?`<div class="cfg">${kids.map(k=>`<button class="card cf" data-act="cfgo" data-id="${k.id}">${ic('folder')}<b>${esc(k.name)}</b><small>${cfCount(k.id)}</small></button>`).join('')}</div>`:'';
  if(!f){$('p-cald').innerHTML=`<div class="top">${back('home')}<h2>Calderone</h2><button class="ib" data-act="cfnew" aria-label="New folder" style="margin-left:auto">${ic('plus')}</button></div>
-  <p class="muted sm" style="margin:-6px 0 14px">A little bit of everything, in folders.</p>${fgrid||`<div class="empty">${ic('folder').replace('<svg','<svg width="38" height="38"')}<p>Make your first folder, then fill it with photos, notes and lists.</p><button class="linkbtn" data-act="cfnew">New folder</button></div>`}`;return}
+  <p class="muted sm" style="margin:-6px 0 14px">A little bit of everything, in folders.</p>${fgrid||`<div class="empty">${artImg('folder')}<p>Make your first folder, then fill it with photos, notes and lists.</p><button class="linkbtn" data-act="cfnew">New folder</button></div>`}`;return}
  const its=S.cal.items.filter(x=>x.folder===cfid),ph=its.filter(x=>x.type==='photo'),nt=its.filter(x=>x.type==='note').sort((a,b)=>(b.upd||0)-(a.upd||0)),ls=its.filter(x=>x.type==='check'||x.type==='wish').sort((a,b)=>a.name.localeCompare(b.name)),lk=its.filter(x=>x.type==='link').sort((a,b)=>(b.upd||0)-(a.upd||0));
  const path=cfPath(cfid);
  $('p-cald').innerHTML=`<div class="top"><button class="ib" data-act="cfup" aria-label="Back">${ic('back')}</button><h2>${esc(f.name)}</h2><button class="ib" data-act="cfedit" aria-label="Edit folder" style="margin-left:auto">${ic('pen')}</button><button class="ib" data-act="caladd" aria-label="Add">${ic('plus')}</button></div>
@@ -1549,6 +1556,8 @@ function hSheet(h,isNew){const on=h.on||[0,1,2,3,4,5,6],pre=!h.on?'all':on.join(
 document.addEventListener('change',e=>{const f=e.target.closest&&e.target.closest('#hef');if(!f)return;const sets={all:[0,1,2,3,4,5,6],wk:[0,1,2,3,4],we:[5,6]};
  if(e.target.name==='pre'&&sets[e.target.value])f.querySelectorAll('[name=wd]').forEach(c=>c.checked=sets[e.target.value].includes(+c.value));
  if(e.target.name==='wd'){const v=[...f.querySelectorAll('[name=wd]:checked')].map(c=>c.value).join(''),k=v==='0123456'?'all':v==='01234'?'wk':v==='56'?'we':'custom';const r=f.querySelector(`[name=pre][value=${k}]`);if(r)r.checked=true}},true);
+function cele(k,title,sub){let o=$('cele');if(!o){o=document.createElement('div');o.id='cele';document.body.appendChild(o);o.onclick=()=>o.classList.remove('show')}
+ o.innerHTML=`<div class="celec">${artImg(k,150)}<b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;o.classList.add('show');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}clearTimeout(cele.t);cele.t=setTimeout(()=>o.classList.remove('show'),2600)}
 /* ---------- events for the new pages ---------- */
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;let hit=true;
  if(d.sta){st.area=d.sta;render()}
@@ -1729,7 +1738,7 @@ document.addEventListener('submit',ev=>{const f=ev.target,fd=new FormData(f),g=k
  else if(f.id==='mvf'){const title=g('title');if(!title)return;const ln=g('link'),ex=[...f.querySelectorAll('.exrow')].map(r=>({name:r.querySelector('[name=exn]').value.trim(),kg:r.querySelector('[name=exk]').value.trim().replace(',','.'),sets:r.querySelector('[name=exs]').value.trim(),reps:r.querySelector('[name=exr]').value.trim()})).filter(x=>x.name);
   const m={title,link:okUrl(ln)?ln:'',date:g('date')||TODAY(),min:Math.max(0,Math.min(1440,Math.round(+g('min').replace(',','.'))||0))||'',level:g('level'),ex,note:g('note')};if(f.dataset.rid)m.rid=f.dataset.rid;if(S.settings.kcal){const kc=Math.round(+String(fd.get('kcal')||'').replace(',','.'));m.kcal=kc>0&&kc<=10000?kc:''}
   const rr=m.rid&&fd.get('rtupd')&&S.routines.find(x=>x.id===m.rid);if(rr){rr.min=m.min;rr.level=m.level;rr.ex=ex.map(x=>({...x}));if(m.link)rr.link=m.link}
-  const old=f.dataset.id&&S.moves.find(x=>x.id===f.dataset.id);if(old)Object.assign(old,m);else S.moves.push({id:uid(),at:Date.now(),...m});close();save();render();if(!old)toast('Workout saved. Well done.',null)}
+  const old=f.dataset.id&&S.moves.find(x=>x.id===f.dataset.id);if(old)Object.assign(old,m);else S.moves.push({id:uid(),at:Date.now(),...m});close();save();render();if(!old)cele('shoes','Workout saved','Well done, darling.')}
  else if(f.id==='hbf'){const v=g('name');if(!v)return;const ex=f.dataset.id&&S.hobbies.find(x=>x.id===f.dataset.id);if(dupName(S.hobbies,v,ex||null,f,'a hobby'))return;const fields=[...new Set([...$('hbrows').querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean))];
   if(ex){ex.name=v;ex.fields=fields}else{const h={id:uid(),name:v,fields,projects:[]};S.hobbies.push(h);hbid=h.id}close();save();if(!ex)nav('hobby');else render()}
  else if(f.id==='pjf'){const h=HB(),title=g('title');if(!title)return;const ln=g('link'),vals={};f.querySelectorAll('[data-fv]').forEach(i=>{if(i.value.trim())vals[i.dataset.fv]=i.value.trim()});
@@ -1792,7 +1801,7 @@ function alertsHtml(){const s=S.settings,t=TODAY(),out=[],now=Date.now();
 function waterDue(){const s=S.settings,t=TODAY(),now=Date.now();if(!S.opened||S.opened.d!==t){S.opened={d:t,at:now};save()}if(now<S.opened.at+2*36e5)return false;if(!s.remWater||!inRange(s.remFrom,s.remTo)||waterOf(t)>=s.goal||now<snoozeW)return false;
  const start=pk(t).getTime()+mins(s.remFrom)*6e4,last=Math.max(S.lastDrink||0,start);return now-last>s.remEvery*36e5}
 function checkPop(){const p=$('pop');if($('tour').classList.contains('open')||p.classList.contains('open')||$('sheet').classList.contains('open')||!waterDue())return;const t=TODAY(),w=waterOf(t),g=S.settings.goal,first=!(S.lastDrink>pk(t).getTime());
- p.innerHTML=`<div class="popc" role="dialog" aria-modal="true" aria-labelledby="popt"><img src="carafe.webp" alt="" class="popimg" style="filter:grayscale(${(1-Math.min(1,w/g)).toFixed(2)}) saturate(.65) opacity(.9)"><h2 id="popt">${first?'Time for your first glass':'Sip, sip, darling'}</h2>
+ p.innerHTML=`<div class="popc" role="dialog" aria-modal="true" aria-labelledby="popt"><img src="art/carafe.png" alt="" class="popimg" style="filter:grayscale(${(1-Math.min(1,w/g)).toFixed(2)}) saturate(.65) opacity(.9)"><h2 id="popt">${first?'Time for your first glass':'Sip, sip, darling'}</h2>
   <p>${first?'No water yet today.':`It's been more than ${S.settings.remEvery} hour${S.settings.remEvery==1?'':'s'} since your last glass.`} You're at ${ml(w)} of ${ml(g)}.</p>
   <button class="go" data-popw="250" style="width:100%">+250 ml</button><form class="addf" id="pwf" style="margin:0"><input name="ml" inputmode="numeric" placeholder="Other amount (ml)" aria-label="Millilitres you drank"><button class="go alt">Add</button></form><button class="go ghost" data-act="snoozew" style="width:100%">Remind me in 30 min</button></div>`;
  p.classList.add('open')}
@@ -1842,7 +1851,7 @@ function convCard(){return `<div class="conv"><h2>Converter</h2><p class="muted"
 function rRecipes(){$('p-recipes').innerHTML=`<div class="top">${back('home')}<h2>Recipes</h2><button class="ib" data-act="conv" aria-label="Kitchen converter" title="Converter">${ic('scale')}</button><button class="ib" data-act="newrec" aria-label="New recipe">${ic('plus')}</button></div>
  ${S.recipes.length>1?`<div class="chips per rsort">${[['new','Newest'],['old','Oldest'],['fast','Quickest'],['az','A–Z']].map(([k,n])=>`<button class="chip${(S.settings.recSort||'new')===k?' on':''}" data-rsort="${k}">${n}</button>`).join('')}</div>`:''}
  ${S.recipes.length?`<div class="alb">${sortedRecipes().map(r=>`<button class="ab rc" data-rec="${r.id}"><span class="cv">${r.photo?pimg(r.photo):ic('cook').replace('<svg','<svg style="width:44px;height:44px"')}</span><b title="${esc(r.title)}"${r.title.length>34?' class="long"':''}>${esc(r.title)}</b><small>${[fmtTime(r.time),r.serves?r.serves+' servings':''].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</small></button>`).join('')}</div>`
- :`<div class="card empty"><p>Save the recipes you love here, with doses written inside every step and timers ready where you need them.</p><button class="go" data-act="newrec">Add your first recipe</button></div>`}
+ :`<div class="card empty">${artImg('recipe')}<p>Save the recipes you love here, with doses written inside every step and timers ready where you need them.</p><button class="go" data-act="newrec">Add your first recipe</button></div>`}
 `}
 function rRecipe(){const r=S.recipes.find(x=>x.id===rid);if(!r){nav('recipes');return}const base=+r.serves||1,sv=rServ||base,f=sv/base,ings=r.ingr.map(parseIng).map(g=>g.split?{...g,split:[...g.split].sort((a,b)=>(a.s||0)-(b.s||0))}:g),cnt={},stepsHtml=r.steps.map(st=>`<li>${doseHtml(st,ings,f,cnt)}</li>`).join('');
  $('p-recipe').innerHTML=`<div class="top">${back('recipes')}<h2>${esc(r.title)}</h2><button class="ib" data-act="conv" aria-label="Kitchen converter" title="Converter">${ic('scale')}</button><button class="ib" data-act="editrec" aria-label="Edit recipe">${ic('pen')}</button></div>
@@ -1914,7 +1923,7 @@ function addCoffee(type,force){const t=TODAY(),def=COF.find(c=>c[0]===type),mg=d
   if(tooLate()){cofPop(`<h2>It's getting late</h2><p>Caffeine stays in your body for hours. With bedtime at ${S.settings.sleep}, a coffee now could make it harder to fall asleep and sleep well.</p><p>A decaf or an herbal tea might be kinder tonight.</p>`,type,true);return}}
  (S.coffee[t]=S.coffee[t]||[]).push({t:type,mg,at:Date.now()});save();render();
  if(type!=='decaf'&&tot<lim&&tot+mg>=lim)cofPop(`<h2>That's your limit for today</h2><p>You're at about <b>${tot+mg} mg</b> of caffeine, and your daily limit is ${lim} mg. From here, water, decaf or tea are the better choice.</p>`,null)}
-function cofPop(html,type,late){const p=$('pop');p.innerHTML=`<div class="popc" role="dialog" aria-modal="true">${html}<div class="btns">${type?`<button class="go" data-act="popwater">+250 ml water instead</button>${late?'<button class="go alt" data-cofadd="decaf" data-force="1">Make it decaf</button>':''}<button class="go alt" data-cofadd="${type}" data-force="1">Have it anyway</button>`:'<button class="go" data-act="popclose">Got it</button><button class="go alt" data-act="popwater">+250 ml water</button>'}</div>${type?'<button class="go ghost" data-act="popclose" style="width:100%">Never mind</button>':''}</div>`;p.classList.add('open')}
+function cofPop(html,type,late){const p=$('pop');p.innerHTML=`<div class="popc" role="dialog" aria-modal="true">${artImg('cup',100)}${html}<div class="btns">${type?`<button class="go" data-act="popwater">+250 ml water instead</button>${late?'<button class="go alt" data-cofadd="decaf" data-force="1">Make it decaf</button>':''}<button class="go alt" data-cofadd="${type}" data-force="1">Have it anyway</button>`:'<button class="go" data-act="popclose">Got it</button><button class="go alt" data-act="popwater">+250 ml water</button>'}</div>${type?'<button class="go ghost" data-act="popclose" style="width:100%">Never mind</button>':''}</div>`;p.classList.add('open')}
 function coffeeCard(){const t=TODAY(),list=cofOf(t),mg=mgOf(t),lim=S.settings.cafLimit,late=tooLate(),cut=`${pad(Math.floor(cutoff()/60))}:${pad(cutoff()%60)}`;
  return `<div class="card"><h3>Coffee</h3><p class="muted">${list.length?`${list.length} today · about ${mg} mg of ${lim} mg caffeine`:'No coffee yet today.'} ${late?'· It’s past your caffeine cut-off.':`· Last call for caffeine: ${cut}.`}</p>
  <div class="cups">${list.map(c=>`<span class="cup${c.t==='decaf'?' dec':''}" title="${esc(COF.find(x=>x[0]===c.t)[1])}">${ic('cup')}</span>`).join('')}</div>
@@ -2107,7 +2116,7 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
 document.addEventListener('input',e=>{if(e.target.name==='iname'){const v=e.target.value.trim().toLowerCase(),hit=v&&ingNames().find(x=>x.n.toLowerCase()===v),row=e.target.closest('.irow');if(hit&&hit.u!==undefined&&row){const sel=row.querySelector('[name=iu]'),q=row.querySelector('[name=iq]');if(sel&&!q.value)sel.value=hit.u}}if(e.target.id==='cvn'){cv.n=e.target.value;$('cvo').innerHTML=convOut()}});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  if(t.id==='pf'){addPhotos([...t.files]);return}if(t.id==='calpf'){calPhotos([...t.files]);return}
- if(d.bkst){const l=L(),x=l&&l.items.find(z=>z.id===d.bkst);if(x){x.status=t.value;if(t.value==='done'&&!x.finished)x.finished=TODAY();if(t.value!=='done')delete x.finished;save();render();if(t.value==='done')toast('Finished! Another one on your shelf.',null)}return}
+ if(d.bkst){const l=L(),x=l&&l.items.find(z=>z.id===d.bkst);if(x){x.status=t.value;if(t.value==='done'&&!x.finished)x.finished=TODAY();if(t.value!=='done')delete x.finished;save();render();if(t.value==='done')cele('books','Finished!','Another one on your shelf.')}return}
  if(t.id==='bkfrom'||t.id==='bkto'){if(t.id==='bkfrom')bkFrom=t.value;else bkTo=t.value;render();return}
  if(t.id==='vbf'&&t.files[0]){vUpload(t.files[0],'orig');return}
  if(t.id==='vif'&&t.files[0]){vUpload(t.files[0],'item');return}
