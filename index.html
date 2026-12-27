@@ -647,7 +647,7 @@ nav.tabs button.on{color:var(--accent)}
 .sws button.on{border-color:var(--ink)}.sws svg{width:20px;height:20px}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:99px;padding:6px 6px 6px 18px;display:none;align-items:center;gap:8px;z-index:7;font-size:.9rem;white-space:nowrap}
 .toast button{background:none;border:0;color:var(--accent2);font-weight:800;min-height:38px;padding:0 10px}
-#nightf{position:fixed;inset:0;pointer-events:none;z-index:2147483000;background:rgb(255 140 40 / var(--nfa,.2));mix-blend-mode:multiply;-webkit-backdrop-filter:sepia(var(--nfs,.3)) saturate(1.05) brightness(var(--nfb,.98));backdrop-filter:sepia(var(--nfs,.3)) saturate(1.05) brightness(var(--nfb,.98));display:none}
+#nightf{position:fixed;inset:0;pointer-events:none;z-index:2147483000;background:var(--nfc,rgb(255 222 180));mix-blend-mode:multiply;display:none}
 </style>
 </div>
 <nav class="tabs" aria-label="Pages"><div id="tabs"></div></nav>
@@ -753,7 +753,7 @@ function layoutBg(s){const W=innerWidth,H=innerHeight,key=s+W+'x'+H,bg=$('bg');i
   out+=`<img src="st/${k}.webp" alt="" style="left:${x|0}px;top:${y|0}px;width:${sz|0}px;height:${sz|0}px;transform:rotate(${rot}deg)">`}
  bg.innerHTML=out;const hd=$('hdeco');hd.src=s==='dark'?'st/d-velvetbow.webp':'st/c-bow.webp';hd.style.width='76px'}
 function applyLook(){const s=skin(),r=document.documentElement,fd=S.settings.mode==='formaldark';r.dataset.skin=s;r.classList.toggle('fdark',fd);r.style.setProperty('--fs',S.settings.fs[s]||1);
- $('nightf').style.display=S.settings.filter&&(S.settings.fAlways||inRange(S.settings.fFrom,S.settings.fTo))?'block':'none';{const L=S.settings.fLevel??1,dk=s==='dark'||fd,nf=$('nightf');nf.style.setProperty('--nfa',(dk?[.04,.07,.1]:[.04,.07,.1])[L]);nf.style.setProperty('--nfs',(dk?[.25,.4,.55]:[.18,.3,.42])[L]);nf.style.setProperty('--nfb',(dk?[.99,.97,.95]:[.99,.98,.96])[L])}
+ $('nightf').style.display=S.settings.filter&&(S.settings.fAlways||inRange(S.settings.fFrom,S.settings.fTo))?'block':'none';{const L=S.settings.fLevel??1,dk=s==='dark'||fd,nf=$('nightf');nf.style.setProperty('--nfc','rgb(255 237 212)')}
  $('tag').textContent='Pretty, but make it work.';
 
  document.querySelector('meta[name=theme-color]').content=s==='dark'?'#1b0c0f':fd?'#121a26':s==='formal'?'#3a5a86':'#a8323e'}
@@ -965,7 +965,7 @@ function rSet(){const s=S.settings,sk=skin();const sw=(k,on)=>`<span class="sw">
  <div class="card set"><h3>Theme</h3><div class="chips">${[['auto','By time'],['coquette','Light'],['dark','Dark'],['formal','Formal light'],['formaldark','Formal dark']].map(([k,n])=>`<button class="chip${s.mode===k?' on':''}" data-mode="${k}">${n}</button>`).join('')}</div>
   ${s.mode==='auto'?`<label>Dark from <input type="time" data-set="darkFrom" value="${s.darkFrom}"></label><label>until <input type="time" data-set="darkTo" value="${s.darkTo}"></label><p class="muted">Light the rest of the day. Now showing: ${sk==='dark'?'Dark':'Light'}.</p>`:''}</div>
  <div class="card set"><h3>Night filter</h3><label>Warm filter against blue light ${sw('filter',s.filter)}</label>
-  ${s.filter?`<label>Always on ${sw('fAlways',s.fAlways)}</label>${s.fAlways?'':`<label>From <input type="time" data-set="fFrom" value="${s.fFrom}"></label><label>until <input type="time" data-set="fTo" value="${s.fTo}"></label>`}<div class="fstr"><span>Strength</span><div class="chips">${['Soft','Medium','Strong'].map((n,i)=>`<button class="chip${(s.fLevel??1)===i?' on':''}" data-act="flevel" data-v="${i}">${n}</button>`).join('')}</div></div><p class="muted sm" style="margin:0">${(s.fAlways||inRange(s.fFrom,s.fTo))?'On now.':`Off now: it turns on at ${s.fFrom}.`}</p>`:''}</div>
+  ${s.filter?`<label>Always on ${sw('fAlways',s.fAlways)}</label>${s.fAlways?'':`<label>From <input type="time" data-set="fFrom" value="${s.fFrom}"></label><label>until <input type="time" data-set="fTo" value="${s.fTo}"></label>`}<p class="muted sm" style="margin:0">${(s.fAlways||inRange(s.fFrom,s.fTo))?'On now.':`Off now: it turns on at ${s.fFrom}.`}</p>`:''}</div>
  <details class="card set fold"><summary>Text size</summary>${[['coquette','Light'],['dark','Dark'],['formal','Formal']].map(([k,n])=>`<label>${n}<span class="fsz"><button class="ib" data-fs="${k}|-1" aria-label="Smaller">A−</button><b>${Math.round((s.fs[k]||1)*100)}%</b><button class="ib" data-fs="${k}|1" aria-label="Bigger">A+</button></span></label>`).join('')}</details>
  <div class="card set"><h3>Reminders</h3><p class="muted">Shown inside the app while it's open.</p>
   <label>Water reminder ${sw('remWater',s.remWater)}</label>${s.remWater?`<label>If I haven't drunk for (hours) <input type="number" min="1" max="6" data-set="remEvery" value="${s.remEvery}" style="width:80px"></label><label>From <input type="time" data-set="remFrom" value="${s.remFrom}"></label><label>until <input type="time" data-set="remTo" value="${s.remTo}"></label>`:''}
