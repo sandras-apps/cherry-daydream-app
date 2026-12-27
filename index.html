@@ -154,7 +154,9 @@ html.fdark[data-skin=formal] .fico,html.fdark[data-skin=formal] .fflake,html.fda
 .pdfwrap.pdfsys,.pdfwrap.pdfsys *{font-family:system-ui,-apple-system,Roboto,"Segoe UI",sans-serif!important}[data-skin=dark] .pdfwrap.pdfsys,[data-skin=dark] .pdfwrap.pdfsys *{font-family:Georgia,"Noto Serif",serif!important}
 .pdfwrap .cph{align-items:start}.pdfwrap .pdfph{margin:0;display:flex;flex-direction:column;gap:4px;min-width:0}.pdfwrap .pdfph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}.pdfwrap .pdfph p{margin:0;font-size:.78rem;color:var(--ink)}.pdfwrap .pdfph .pdfa{font-size:.74rem;white-space:normal;word-break:break-all}
 .pdfwrap .cf b{white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}
-</style>
+.cf small{white-space:nowrap}.pdfwrap .cf small{white-space:nowrap!important}
+.pdfwrap{width:560px!important}.pdfwrap .cph{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}.pdfwrap .pdfph img,.pdfwrap .cph img{height:112px!important;aspect-ratio:auto!important;width:100%;object-fit:cover}
+.pdfwrap sup.pdfn{font-size:.62em;margin-left:2px;vertical-align:super}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -743,7 +745,7 @@ let page='home',cur=null,undo=null,ref=null,pushT=null,armed=null;
 let sel=TODAY(),calM=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1)})(),calTab='all';
 
 let saveWarned=false;function save(){S.updated=Date.now();try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;toast('This device is out of space for the app. Export a backup to be safe.',null)}}if(ref){clearTimeout(pushT);pushT=setTimeout(push,700)}}
-async function push(){try{await ref.set({json:JSON.stringify(S),updated:S.updated})}catch(e){}}
+async function push(){if(navigator.onLine===false)return;try{await ref.set({json:JSON.stringify(S),updated:S.updated})}catch(e){}}
 
 /* ---------- theme + night filter ---------- */
 const mins=t=>{const [h,m]=String(t||'0:0').split(':').map(Number);return h*60+(m||0)};
@@ -1055,12 +1057,21 @@ async function withPhotos(o){const c=JSON.parse(JSON.stringify(o)),seen=new Map(
 async function uploadEmbedded(o){const refs=photoRefs(o).filter(([obj,k])=>obj[k]&&obj[k].data),done=new Map();let n=0;
  for(const [obj,k] of refs){const p=obj[k];n++;toast(`Uploading photos ${n} of ${refs.length}…`,null);
   try{if(!done.has(p.data))done.set(p.data,await storeBlob(await (await fetch(p.data)).blob()));const s=done.get(p.data);obj[k]={...s,at:p.at||s.at}}catch(e){}}}
-async function hydrateSB(){if(!sb)return;const ims=[...document.querySelectorAll('img[data-sb]')],now=Date.now(),need=[...new Set(ims.map(i=>i.dataset.sb).filter(p=>!SURL[p]||SURL[p].exp<now))];
- if(need.length){try{const {data}=await sb.storage.from('photos').createSignedUrls(need,43200);(data||[]).forEach(d=>{if(d.signedUrl)SURL[d.path]={url:d.signedUrl,exp:now+42e6}})}catch(e){}}
+async function hydrateSB(){if(!sb)return;const ims=[...document.querySelectorAll('img[data-sb]')],now=Date.now();let pc=null;try{pc=await caches.open('cherry-photos')}catch(e){}
+ const paths=[...new Set(ims.map(i=>i.dataset.sb))];
+ /* 1. photos already kept on the phone show at once, also offline */
+ if(pc)for(const p of paths){if(SURL[p]&&SURL[p].local)continue;try{const r=await pc.match('/_photo/'+p);if(r){SURL[p]={url:URL.createObjectURL(await r.blob()),exp:Infinity,local:true}}}catch(e){}}
+ const need=paths.filter(p=>!SURL[p]||SURL[p].exp<now);
+ if(need.length&&navigator.onLine!==false){try{const {data}=await sb.storage.from('photos').createSignedUrls(need,3600);for(const d of (data||[])){if(!d.signedUrl)continue;SURL[d.path]={url:d.signedUrl,exp:now+3.3e6};
+   /* 2. keep a copy on the phone for next time and for offline */
+   if(pc)fetch(d.signedUrl).then(r=>r.ok?r.blob():null).then(b=>{if(!b)return;pc.put('/_photo/'+d.path,new Response(b,{headers:{'Content-Type':b.type||'image/jpeg'}}));if(!SURL[d.path].local){SURL[d.path]={url:URL.createObjectURL(b),exp:Infinity,local:true}}}).catch(()=>{})}}catch(e){}}
  ims.forEach(i=>{const u=SURL[i.dataset.sb];if(u&&i.src!==u.url)i.src=u.url})}
 async function pull(first){if(!sb||!UID)return;try{const {data,error}=await sb.from('app_state').select('json,updated').eq('user_id',UID).maybeSingle();if(error)throw error;
  if(data&&data.json&&(first||(+data.updated||0)>(S.updated||0))){const n=migrate(JSON.parse(data.json));if(n){S=n;try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}render()}}
- else if(!data)push()}catch(e){}}
+ else if(!data||(S.updated||0)>(+data.updated||0))push()}catch(e){}}
+var OFFLINE=false;
+function goOffline(why){const own=localStorage.getItem('cd-owner');if(!own||!localStorage.getItem(K2))return false;OFFLINE=true;UID=own;ref={set:o=>sb.from('app_state').upsert({user_id:UID,json:o.json,updated:o.updated}).then(r=>{if(r.error)throw r.error})};$('auth').classList.remove('open');render();toast('Offline: everything works, changes sync when you are back online',null);return true}
+addEventListener('online',async()=>{if(!sb)return;try{const {data:{session}}=await sb.auth.getSession();if(session){OFFLINE=false;UID=session.user.id;await pull(false)}}catch(e){}});
 function authHtml(mode,msg){const m=msg?`<p class="amsg">${esc(msg)}</p>`:'';
  if(mode==='setpw')return `<form id="authf" data-mode="setpw"><h2>Choose your password</h2><p class="muted">You'll use it with your email to open Cherry Daydream on any device.</p>${m}<label>New password<input class="field" type="password" name="pw" minlength="8" required autocomplete="new-password"></label><button class="go">Save and enter</button>${UID?'<button type="button" class="go ghost" data-auth="cancel">Cancel</button>':''}</form>`;
  if(mode==='forgot')return `<form id="authf" data-mode="forgot"><h2>Forgot your password?</h2><p class="muted">We'll email you a link to choose a new one.</p>${m}<label>Email<input class="field" type="email" name="email" required autocomplete="email"></label><button class="go">Send me the link</button><button type="button" class="go ghost" data-auth="login">Back to sign in</button></form>`;
@@ -1085,16 +1096,16 @@ async function startGH(){const hashType=(location.hash.match(/type=(invite|recov
   sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
   if(herr){history.replaceState(null,'',location.pathname);authShow('forgot',/expired|otp/i.test(herr+' '+(hp.get('error_description')||''))?'This link has expired or was already opened. Links work only once. Type your email to get a fresh one.':'That link did not work. Type your email to get a fresh one.');return}
   sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY')authShow('setpw')});
-  const {data:{session}}=await sb.auth.getSession();
-  if(session&&(hashType==='invite'||hashType==='recovery'))authShow('setpw');else if(session)await enter(session.user);else{history.replaceState(null,'',location.pathname);authShow('login')}
+  let session=null;try{session=(await sb.auth.getSession()).data.session}catch(e){}
+  if(session&&(hashType==='invite'||hashType==='recovery'))authShow('setpw');else if(session)await enter(session.user);else if(navigator.onLine===false&&goOffline()){}else{history.replaceState(null,'',location.pathname);authShow('login')}
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&UID)pull(false)})}
- catch(e){authShow('login','Could not reach the server. Check your connection and reload.')}}
+ catch(e){if(!goOffline())authShow('login','Could not reach the server. Check your connection and reload.')}}
 
 /* ---------- install on home screen ---------- */
 let instEv=null;const STANDALONE=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(page==='home'||page==='set')render()});
 addEventListener('appinstalled',()=>{instEv=null;toast('Cherry Daydream is on your home screen',null);render()});
-if(GH&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(GH&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 function installCard(home){if(!GH||STANDALONE())return '';const how=instEv?'':IOS?'In Safari, tap the Share button, then <b>Add to Home Screen</b>.':'Open your browser menu (the three dots), then <b>Add to Home screen</b> or <b>Install app</b>.';
  return `<div class="card inst">${ic('cherry')}<div style="flex:1;min-width:0"><b>${instEv?'Install Cherry as an app':'Keep it on your home screen'}</b><p class="muted">${instEv?'Open it like an app, full screen, with the cherry icon.':how}</p></div>${instEv?'<button class="go sm" data-act="install">Install</button>':''}${home?'<button class="ib sm" data-act="insthide" aria-label="Hide this">'+ic('x')+'</button>':''}</div>`}
 /* ---------- ask before deleting ---------- */
@@ -2395,7 +2406,7 @@ async function pdfMake(all){if(PDFBUSY)return;PDFBUSY=true;const pg=page;sheet(`
   if(pg==='cald'&&all&&cfid){const keep=cfid,walk=id=>cfKids(id).sort((a,b)=>a.name.localeCompare(b.name)).flatMap(k=>[k.id,...walk(k.id)]);try{for(const id of walk(keep)){cfid=id;rCald();wrap.insertAdjacentHTML('beforeend','<div class="pdfsec">'+$('p-cald').innerHTML+'</div>')}}finally{cfid=keep;render()}}
   const fcss=PDFFC[skin()]||'';
   const fcss0=await pdfFonts();if(!fcss0)wrap.classList.add('pdfsys');
-  pdfClean(wrap);document.body.appendChild(wrap);
+  pdfClean(wrap);const LK=[];wrap.querySelectorAll('a[href]').forEach(a=>{const u=a.getAttribute('href');let n=LK.findIndex(z=>z.u===u)+1;if(!n){LK.push({u,t:(a.closest('figure')&&a.closest('figure').querySelector('p')||a.querySelector('b')||{}).textContent||''});n=LK.length}const sp=document.createElement('sup');sp.className='pdfn';sp.textContent=n;a.appendChild(sp)});document.body.appendChild(wrap);
   try{await hydrate()}catch(e){}
   for(let k=0;k<40&&[...wrap.querySelectorAll('img[data-sb],img[data-local]')].some(i=>!i.getAttribute('src'));k++){await new Promise(r=>setTimeout(r,150));try{await hydrate()}catch(e){}}
   wrap.querySelectorAll('img[data-sb],img[data-local]').forEach(i=>{if(i.getAttribute('src'))return;const f=i.closest('figure');i.remove();if(f&&!f.children.length)f.remove()});
@@ -2414,6 +2425,9 @@ async function pdfMake(all){if(PDFBUSY)return;PDFBUSY=true;const pg=page;sheet(`
    if(n)doc.addPage();doc.setFillColor(bg[0],bg[1],bg[2]);doc.rect(0,0,PW,PH,'F');doc.addImage(url,'JPEG',M,M,W*sc,h*sc,undefined,'FAST');
    links.filter(l=>l.y>=y&&l.y+l.h<=end).forEach(l=>doc.link(M+l.x*sc,M+(l.y-y)*sc,l.w*sc,l.h*sc,{url:l.u}));
    y=end;n++;if(n>40)break}
+  if(LK.length){doc.addPage();doc.setFillColor(bg[0],bg[1],bg[2]);doc.rect(0,0,PW,PH,'F');const ink=getComputedStyle(document.body).color.match(/\d+/g).slice(0,3).map(Number),acc=(()=>{const d=document.createElement('div');d.style.color='var(--accent)';document.body.appendChild(d);const m=getComputedStyle(d).color.match(/\d+/g).slice(0,3).map(Number);d.remove();return m})();
+   let yy=M+20;doc.setFont('helvetica','bold');doc.setFontSize(18);doc.setTextColor(acc[0],acc[1],acc[2]);doc.text('Links',M,yy);yy+=24;doc.setFontSize(10.5);
+   LK.forEach((l,k)=>{if(yy>PH-M-30){doc.addPage();doc.setFillColor(bg[0],bg[1],bg[2]);doc.rect(0,0,PW,PH,'F');yy=M+20}doc.setFont('helvetica','bold');doc.setTextColor(ink[0],ink[1],ink[2]);doc.text((k+1)+'.  '+(l.t||lkHost(l.u)).slice(0,80),M,yy);yy+=14;doc.setFont('helvetica','normal');doc.setTextColor(acc[0],acc[1],acc[2]);const lines=doc.splitTextToSize(l.u,PW-2*M-14);lines.forEach(t=>{doc.textWithLink(t,M+14,yy,{url:l.u});yy+=13});yy+=8});n++}
   const name=(title.replace(/[\\/:*?"<>|#&'%]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||'Cherry')+'.pdf';
   PDFOUT=new File([doc.output('blob')],name,{type:'application/pdf'});
   const canShare=!!(navigator.canShare&&navigator.canShare({files:[PDFOUT]}));
