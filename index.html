@@ -1949,7 +1949,7 @@ function peekNote(id){const n=S.notes.find(x=>x.id===id);if(!n)return;
  document.addEventListener('contextmenu',e=>{if(e.target.closest('.ncard'))e.preventDefault()})})();
 
 /* ---------- alerts ---------- */
-let snoozeW=0;
+let snoozeW=(()=>{try{return +localStorage.getItem('cd-snoozew')||0}catch(e){return 0}})();
 function alertsHtml(){const s=S.settings,t=TODAY(),out=[],now=Date.now();
  if(s.remTodo&&new Date().getHours()*60+new Date().getMinutes()>=mins(s.remTodoAt)&&!S.todos.some(x=>x.date===t)&&S.todoSkip!==t)
   out.push(`<div class="alert">${ic('cal')}<p>Plan your day: add today’s to-dos.</p><button class="chip" data-day="${t}">Open today</button><button class="x" data-act="skiptodo" aria-label="Not today">×</button></div>`);
@@ -2218,7 +2218,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(d.fs){const [k,s]=d.fs.split('|');S.settings.fs[k]=Math.max(.85,Math.min(1.5,Math.round(((S.settings.fs[k]||1)+ s*.05)*100)/100));save();render();return}
  switch(d.act){
   case 'export':exportData();break;
-  case 'snoozew':snoozeW=Date.now()+30*6e4;$('pop').classList.remove('open');renderAlerts();break;
+  case 'snoozew':snoozeW=Date.now()+30*6e4;try{localStorage.setItem('cd-snoozew',String(snoozeW))}catch(e){}$('pop').classList.remove('open');renderAlerts();break;
   case 'skiptodo':S.todoSkip=TODAY();save();renderAlerts();break;
   case 'newrec':recSheet(null);break;
   case 'editrec':recSheet(S.recipes.find(x=>x.id===rid));break;
