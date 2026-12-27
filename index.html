@@ -149,6 +149,8 @@ html.fdark[data-skin=formal] .fico,html.fdark[data-skin=formal] .fflake,html.fda
 @keyframes drip{0%{transform:translateY(-10px);opacity:0}25%{opacity:1}100%{transform:translateY(26px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.drop{animation:none}}
 .caraf svg{overflow:visible}
+.pdfwrap b,.pdfwrap small,.pdfwrap p,.pdfwrap .tx,.pdfwrap .crumb,.pdfwrap .crumb *{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;overflow-wrap:break-word}
+.pdfwrap .pdfsec{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line)}
 </style>
 </head>
 <body>
@@ -2382,20 +2384,25 @@ function pdfClean(c){
  c.querySelectorAll('[data-sb]').forEach(i=>{if(!i.getAttribute('src'))i.remove()});
  c.querySelectorAll('[style*="display:none"],[hidden]').forEach(e=>e.remove())}
 function pdfBg(){const v=getComputedStyle(document.body).getPropertyValue('--bg').trim()||'#ffffff';const d=document.createElement('div');d.style.color=v;document.body.appendChild(d);const m=getComputedStyle(d).color.match(/\d+(\.\d+)?/g)||[255,255,255];d.remove();return m.slice(0,3).map(Number)}
-async function pdfMake(){if(PDFBUSY)return;PDFBUSY=true;const pg=page;sheet(`<div class="pdfwait"><div class="pdfspin"></div><h2>Making your PDF…</h2><p class="muted">It stays on your phone. The first time takes a few seconds more.</p></div>`);
+async function pdfMake(all){if(PDFBUSY)return;PDFBUSY=true;const pg=page;sheet(`<div class="pdfwait"><div class="pdfspin"></div><h2>Making your PDF…</h2><p class="muted">It stays on your phone. The first time takes a few seconds more.</p></div>`);
  let wrap;try{await pdfLibs();
   if(pg==='hroutine'){PDFX=true;render()}
   const sec=$('p-'+pg),title=pdfTitle(sec);wrap=document.createElement('div');wrap.className='pdfwrap';wrap.innerHTML=sec.innerHTML;if(pg==='hroutine'){PDFX=false;render()}
+  if(pg==='cald'&&all&&cfid){const keep=cfid,walk=id=>cfKids(id).sort((a,b)=>a.name.localeCompare(b.name)).flatMap(k=>[k.id,...walk(k.id)]);try{for(const id of walk(keep)){cfid=id;rCald();wrap.insertAdjacentHTML('beforeend','<div class="pdfsec">'+$('p-cald').innerHTML+'</div>')}}finally{cfid=keep;render()}}
+  const fcss=await pdfFonts();
   pdfClean(wrap);document.body.appendChild(wrap);
   await Promise.all([...wrap.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,6000)})));
   await new Promise(r=>setTimeout(r,120));
   const W=wrap.offsetWidth,H=wrap.scrollHeight,{jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'a4',compress:true}),PW=595.28,PH=841.89,M=26,sc=(PW-2*M)/W,pageH=Math.floor((PH-2*M)/sc),bg=pdfBg(),top=wrap.getBoundingClientRect().top;
-  const cuts=[...wrap.querySelectorAll('.card,li,p,h2,h3,h4,.it,.rstep,.rsub,.gfig,.mday,.meal,.frow,.ftbl,.gah,.items,img,.tile,.cfi,.mvc,tr')].map(e=>Math.round(e.getBoundingClientRect().bottom-top)).filter(v=>v>0).sort((a,b)=>a-b);
+  const boxes=[...wrap.querySelectorAll('.card,li,p,h2,h3,h4,.it,.rstep,.rsub,.gfig,.mday,.meal,.frow,.gah,img,.tile,.cfi,.cf,.mvc,tr,button,small,b')].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.top-top),Math.round(r.bottom-top)]}).filter(b=>b[1]>b[0]);
+  const atoms=boxes.filter(b=>b[1]-b[0]<pageH*.9);
+  wrap.querySelectorAll('h2,h3,h4,.lbl,.crumb,.pdfsec>.pdft').forEach(h=>{const n=h.nextElementSibling;if(!n)return;const a=h.getBoundingClientRect(),c=n.getBoundingClientRect(),bt=Math.min(c.bottom,c.top+120);atoms.push([Math.round(a.top-top),Math.round(bt-top)])});
+  const cuts=[...new Set(boxes.flatMap(b=>[b[0]-4,b[1]+4]))].filter(v=>v>0&&!atoms.some(b=>b[0]<v&&b[1]>v)).sort((a,b)=>a-b);
   const links=[...wrap.querySelectorAll('a[href]')].map(a=>{const r=a.getBoundingClientRect();return {u:a.href,x:r.left-wrap.getBoundingClientRect().left,y:r.top-top,w:r.width,h:r.height}});
   let y=0,n=0;
-  while(y<H-4){let end=Math.min(H,y+pageH);if(end<H){const ok=cuts.filter(v=>v>y+pageH*.35&&v<=y+pageH);if(ok.length)end=ok[ok.length-1]+6}
+  while(y<H-4){let end=Math.min(H,y+pageH);if(end<H){const ok=cuts.filter(v=>v>y+pageH*.3&&v<=y+pageH);if(ok.length)end=ok[ok.length-1]}
    const h=Math.max(10,end-y);
-   const url=await htmlToImage.toJpeg(wrap,{quality:.9,pixelRatio:2,width:W,height:h,backgroundColor:`rgb(${bg.join(',')})`,style:{transform:`translateY(${-y}px)`,margin:'0',position:'static',left:'0',top:'0'},cacheBust:false,imagePlaceholder:'data:image/gif;base64,R0lGODlhAQABAAAAACw='});
+   const url=await htmlToImage.toJpeg(wrap,{quality:.9,pixelRatio:2,fontEmbedCSS:fcss||undefined,skipFonts:!fcss,width:W,height:h,backgroundColor:`rgb(${bg.join(',')})`,style:{transform:`translateY(${-y}px)`,margin:'0',position:'static',left:'0',top:'0'},cacheBust:false,imagePlaceholder:'data:image/gif;base64,R0lGODlhAQABAAAAACw='});
    if(n)doc.addPage();doc.setFillColor(bg[0],bg[1],bg[2]);doc.rect(0,0,PW,PH,'F');doc.addImage(url,'JPEG',M,M,W*sc,h*sc,undefined,'FAST');
    links.filter(l=>l.y>=y&&l.y+l.h<=end).forEach(l=>doc.link(M+l.x*sc,M+(l.y-y)*sc,l.w*sc,l.h*sc,{url:l.u}));
    y=end;n++;if(n>40)break}
@@ -2405,9 +2412,20 @@ async function pdfMake(){if(PDFBUSY)return;PDFBUSY=true;const pg=page;sheet(`<di
   sheet(`<div class="pdfwait">${ic('check').replace('<svg','<svg class="pdfok"')}<h2>Your PDF is ready</h2><p class="muted">${esc(name)} · ${n} page${n===1?'':'s'}</p><div style="display:grid;gap:10px;width:100%">${canShare?'<button class="go" data-pdfshare>Share</button>':''}<button class="go${canShare?' alt':''}" data-pdfsave>Save to the phone</button><button class="go ghost" data-act="close">Close</button></div></div>`)
  }catch(e){PDFX=false;close();toast(navigator.onLine===false?'The first PDF needs internet for a moment':'The PDF couldn’t be made. Try again',null)}
  finally{if(wrap)wrap.remove();PDFBUSY=false}}
+
+var PDFFC={};
+async function pdfFonts(){const sk=skin();if(PDFFC[sk]!==undefined)return PDFFC[sk];let out='';
+ try{const link=[...document.querySelectorAll('link[href*="fonts.googleapis.com/css"]')][0];if(!link)throw 0;
+  const cs=getComputedStyle(document.documentElement),fam=(cs.getPropertyValue('--body')+','+cs.getPropertyValue('--title')).split(',').map(x=>x.trim().replace(/["']/g,'')).filter(Boolean);
+  const css=await (await fetch(link.href)).text(),blocks=css.split('@font-face').slice(1).map(b=>'@font-face'+b.slice(0,b.indexOf('}')+1));
+  const want=blocks.filter(b=>{const f=(b.match(/font-family:\s*'([^']+)'/)||[])[1];const r=(b.match(/unicode-range:\s*([^;]+)/)||[])[1]||'';return f&&fam.includes(f)&&/U\+0000-00FF/.test(r)});
+  for(const b of want){const u=(b.match(/url\(([^)]+)\)/)||[])[1];if(!u)continue;const blob=await (await fetch(u.replace(/['"]/g,''))).blob();const d=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob)});out+=b.replace(u,d)+'\n'}
+ }catch(e){out=''}
+ PDFFC[sk]=out;return out}
 function pdfSave(){if(!PDFOUT)return;const a=document.createElement('a'),u=URL.createObjectURL(PDFOUT);a.href=u;a.download=PDFOUT.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);toast('PDF saved',null)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pdfgo],[data-pdfshare],[data-pdfsave]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
- if(b.dataset.pdfgo!==undefined){pdfMake();return}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pdfgo],[data-pdfshare],[data-pdfsave],[data-pdfall]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ if(b.dataset.pdfgo!==undefined){if(page==='cald'&&cfid&&cfKids(cfid).length){sheet(`<h2>Share as PDF</h2><p class="muted">This folder has folders inside. What should the PDF include?</p><div style="display:grid;gap:10px"><button class="go" data-pdfall="1">Everything, folders inside included</button><button class="go alt" data-pdfall="0">Just this folder: its items and the folders as a list</button><button class="go ghost" data-act="close">Cancel</button></div>`);return}pdfMake();return}
+ if(b.dataset.pdfall!==undefined){pdfMake(b.dataset.pdfall==='1');return}
  if(b.dataset.pdfsave!==undefined){pdfSave();return}
  if(PDFOUT)navigator.share({files:[PDFOUT],title:PDFOUT.name.replace(/\.pdf$/,'')}).catch(err=>{if(err&&err.name!=='AbortError')pdfSave()})},true);
 
