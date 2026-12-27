@@ -805,11 +805,11 @@ function formalHome(keys,B,o){const g=S.settings.goal||2000,wp=Math.min(100,Math
  const groups=`<div class="ftbl"><h4>Your sections</h4>${keys.map(row).join('')}<button class="frow fadd" data-act="newlist">${ic('plus')}<span class="fn">New list</span><span class="fv"></span><span class="fc"></span></button></div>`;
  return top+groups}
 /* organic packing: each bubble drops into the highest free spot, with an even gap and a gentle sideways drift */
-let packW=0;function packBubbles(){const g=$('bgrid');if(!g)return;g.classList.add('packed');if(!g.offsetWidth)return;const W=g.offsetWidth;packW=W;const GAP=14,bs=[...g.children],placed=[];
+let packW=0;function packBubbles(){const g=$('bgrid');if(!g)return;g.classList.add('packed');if(!g.offsetWidth)return;const W=g.offsetWidth;packW=W;const GAP=22,bs=[...g.children],placed=[];
  const ds=bs.map(b=>b.offsetWidth);g.classList.add('packed');
  bs.forEach((b,i)=>{const d=ds[i],r=d/2,bias=[.15,.55,.85,.35,.7,.1,.5,.9][i%8];let best=null;
   for(let y=r;y<4000&&!best;y+=5){const xs=[];for(let x=r;x<=W-r;x+=5)xs.push(x);xs.sort((a,c)=>Math.abs(a-(r+bias*(W-d)))-Math.abs(c-(r+bias*(W-d))));
-   for(const x of xs){if(placed.every(p=>Math.hypot(p.x-x,p.y-y)>=p.r+r+GAP)){best={x,y,r};break}}}
+   for(const x of xs){if(placed.every(p=>Math.hypot(p.x-x,p.y-y)>=(p.r+r)*1.05+GAP)){best={x,y,r};break}}}
   placed.push(best);b.style.left=(best.x-r)+'px';b.style.top=(best.y-r)+'px'});
  g.style.height=Math.max(...placed.map(p=>p.y+p.r))+40+'px'}
 addEventListener('resize',()=>{const g=$('bgrid');if(page==='home'&&g&&g.offsetWidth!==packW)packBubbles()});
