@@ -647,7 +647,7 @@ nav.tabs button.on{color:var(--accent)}
 .sws button.on{border-color:var(--ink)}.sws svg{width:20px;height:20px}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:99px;padding:6px 6px 6px 18px;display:none;align-items:center;gap:8px;z-index:7;font-size:.9rem;white-space:nowrap}
 .toast button{background:none;border:0;color:var(--accent2);font-weight:800;min-height:38px;padding:0 10px}
-#nightf{position:fixed;inset:0;pointer-events:none;z-index:2147483000;background:rgb(255 140 40 / var(--nfa,.2));mix-blend-mode:multiply;-webkit-backdrop-filter:sepia(var(--nfs,.6)) saturate(1.25) hue-rotate(-8deg) brightness(var(--nfb,.92));backdrop-filter:sepia(var(--nfs,.6)) saturate(1.25) hue-rotate(-8deg) brightness(var(--nfb,.92));display:none}
+#nightf{position:fixed;inset:0;pointer-events:none;z-index:2147483000;background:rgb(255 140 40 / var(--nfa,.2));mix-blend-mode:multiply;-webkit-backdrop-filter:sepia(var(--nfs,.3)) saturate(1.05) brightness(var(--nfb,.98));backdrop-filter:sepia(var(--nfs,.3)) saturate(1.05) brightness(var(--nfb,.98));display:none}
 </style>
 </div>
 <nav class="tabs" aria-label="Pages"><div id="tabs"></div></nav>
@@ -753,7 +753,7 @@ function layoutBg(s){const W=innerWidth,H=innerHeight,key=s+W+'x'+H,bg=$('bg');i
   out+=`<img src="st/${k}.webp" alt="" style="left:${x|0}px;top:${y|0}px;width:${sz|0}px;height:${sz|0}px;transform:rotate(${rot}deg)">`}
  bg.innerHTML=out;const hd=$('hdeco');hd.src=s==='dark'?'st/d-velvetbow.webp':'st/c-bow.webp';hd.style.width='76px'}
 function applyLook(){const s=skin(),r=document.documentElement,fd=S.settings.mode==='formaldark';r.dataset.skin=s;r.classList.toggle('fdark',fd);r.style.setProperty('--fs',S.settings.fs[s]||1);
- $('nightf').style.display=S.settings.filter&&(S.settings.fAlways||inRange(S.settings.fFrom,S.settings.fTo))?'block':'none';{const L=S.settings.fLevel??1,dk=s==='dark'||fd,nf=$('nightf');nf.style.setProperty('--nfa',(dk?[.06,.1,.16]:[.1,.16,.24])[L]);nf.style.setProperty('--nfs',[.45,.7,.95][L]);nf.style.setProperty('--nfb',(dk?[.97,.94,.9]:[.97,.93,.88])[L])}
+ $('nightf').style.display=S.settings.filter&&(S.settings.fAlways||inRange(S.settings.fFrom,S.settings.fTo))?'block':'none';{const L=S.settings.fLevel??1,dk=s==='dark'||fd,nf=$('nightf');nf.style.setProperty('--nfa',(dk?[.04,.07,.1]:[.04,.07,.1])[L]);nf.style.setProperty('--nfs',(dk?[.25,.4,.55]:[.18,.3,.42])[L]);nf.style.setProperty('--nfb',(dk?[.99,.97,.95]:[.99,.98,.96])[L])}
  $('tag').textContent='Pretty, but make it work.';
 
  document.querySelector('meta[name=theme-color]').content=s==='dark'?'#1b0c0f':fd?'#121a26':s==='formal'?'#3a5a86':'#a8323e'}
