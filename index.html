@@ -134,6 +134,8 @@ html.fdark[data-skin=formal] .tick{border-color:#5c779d}
 html.fdark[data-skin=formal] .fbar i{background:linear-gradient(90deg,#4d6a91,#8fb0dc)}
 html.fdark[data-skin=formal] .caraf svg [stroke="#ffffff"]{opacity:.25}
 html.fdark[data-skin=formal] .bub>img.bico,html.fdark[data-skin=formal] .rico,html.fdark[data-skin=formal] .cara img+img{filter:brightness(0) invert(.75) sepia(.4) hue-rotate(180deg) saturate(1.6)!important}
+.albart{width:56%;height:auto;object-fit:contain;opacity:.95}[data-skin=dark] .albart{filter:brightness(0) invert(.88) sepia(.5) saturate(1.6) hue-rotate(305deg)}[data-skin=formal] .albart{filter:brightness(0) invert(.36) sepia(1) hue-rotate(178deg) saturate(2.4)}html.fdark[data-skin=formal] .albart{filter:brightness(0) invert(.75) sepia(.4) hue-rotate(180deg) saturate(1.6)}
+.ab .cv:has(.albart){display:grid;place-items:center}
 </style>
 </head>
 <body>
@@ -787,7 +789,7 @@ function formalHome(keys,B,o){const g=S.settings.goal||2000,wp=Math.min(100,Math
   const icon=b.querySelector(':scope>svg'),name=(b.querySelector('b')||{}).textContent||'';let v=(b.querySelector('small')||{}).textContent||'';
   if(k==='water')v=`${wp}% · ${o.cof} coffee${o.cof===1?'':'s'}`;
   return `<button class="frow" ${at}>${icon?icon.outerHTML:''}<span class="fn">${esc(name)}</span><span class="fv">${esc(v.trim())}</span><span class="fc" aria-hidden="true">›</span></button>`};
- const groups=GR.map(([h,f])=>{const ks=keys.filter(k=>!used.has(k)&&f(k));ks.forEach(k=>used.add(k));let rows=ks.map(row).join('');if(h==='Lists')rows+=`<button class="frow fadd" data-act="newlist">${ic('plus')}<span class="fn">New list</span><span class="fv"></span><span class="fc"></span></button>`;return rows?`<div class="ftbl"><h4>${h}</h4>${rows}</div>`:''}).join('');
+ const groups=`<div class="ftbl"><h4>Your sections</h4>${keys.map(row).join('')}<button class="frow fadd" data-act="newlist">${ic('plus')}<span class="fn">New list</span><span class="fv"></span><span class="fc"></span></button></div>`;
  return top+groups}
 /* organic packing: each bubble drops into the highest free spot, with an even gap and a gentle sideways drift */
 let packW=0;function packBubbles(){const g=$('bgrid');if(!g)return;g.classList.add('packed');if(!g.offsetWidth)return;const W=g.offsetWidth;packW=W;const GAP=14,bs=[...g.children],placed=[];
@@ -918,13 +920,13 @@ let aid=null,ASSETS=null,DL=null;
 const A=()=>S.albums.find(a=>a.id===aid);
 const pimg=(p,cls)=>!p?'':p.data?`<img class="${cls||''}" src="${p.data}" alt="">`:p.sb?`<img class="${cls||''}" data-sb="${esc(p.sb)}" alt="">`:p.local?`<img class="${cls||''}" data-local="${p.id}" alt="">`:`<img class="${cls||''}" src="${esc(p.url&&p.url.startsWith('https://')?p.url:'/_blob/'+p.a)}" alt="" loading="lazy">`;
 function rAlbums(){$('p-albums').innerHTML=`<div class="top"><h2>Albums</h2></div><p class="muted" style="margin:-6px 0 12px">Your own boards: style, pilates, anything you want to keep.</p>
- <div class="alb">${S.albums.map(a=>`<button class="ab" data-alb="${a.id}"><span class="cv">${a.photos.length?pimg(a.photos[a.photos.length-1]):`<svg viewBox="0 0 48 32"><use href="#bow"/></svg>`}</span><b>${esc(a.name)}</b><small>${a.photos.length} photo${a.photos.length===1?'':'s'}</small></button>`).join('')}
+ <div class="alb">${S.albums.map(a=>`<button class="ab" data-alb="${a.id}"><span class="cv">${a.photos.length?pimg(a.photos[a.photos.length-1]):`<img class="albart" src="art/album.png" alt="" width="96" height="96" loading="lazy">`}</span><b>${esc(a.name)}</b><small>${a.photos.length} photo${a.photos.length===1?'':'s'}</small></button>`).join('')}
  <button class="ab new" data-act="newalbum"><span class="cv" style="background:none">${ic('plus').replace('<svg','<svg style="width:36px;height:36px"')}</span><b>New album</b><small>&nbsp;</small></button></div>`}
 function rAlbum(){const a=A();if(!a){nav('albums');return}
  $('p-album').innerHTML=`<div class="top">${back('albums')}<h2>${esc(a.name)}</h2><button class="ib" data-act="editalbum" aria-label="Edit album">${ic('pen')}</button></div>
  <div class="chips"><label class="go upl">${ic('plus').replace('<svg','<svg width="20" height="20"')} Add photos<input type="file" id="pf" accept="image/*" multiple></label></div><p class="muted" id="upm"></p>
  ${(()=>{const ln=S.boards.flatMap(b=>b.items.filter(i=>i.album===a.id).map(i=>b.name+': '+(i.title||'goal')));return ln.length?`<p class="muted" style="margin:-4px 0 10px">${ic('star').replace('<svg','<svg width="14" height="14" style="vertical-align:-2px"')} Linked to ${esc(ln.join(', '))}</p>`:''})()}
- ${a.photos.length?`<div class="mas">${[...a.photos].reverse().map(p=>`<button data-ph="${p.id}" aria-label="Open photo">${pimg(p)}</button>`).join('')}</div>`:'<div class="empty"><p>No photos yet. Add the first one.</p></div>'}`}
+ ${a.photos.length?`<div class="mas">${[...a.photos].reverse().map(p=>`<button data-ph="${p.id}" aria-label="Open photo">${pimg(p)}</button>`).join('')}</div>`:'<div class="empty">'+artImg('album',110)+'<p>No photos yet. Add the first one.</p></div>'}`}
 
 /* ---------- water ---------- */
 function rWater(){const t=TODAY(),g=S.settings.goal,w=waterOf(t),p=Math.min(1,w/g),lvl=320-p*245,N=S.settings.glasses,per=g/N;
