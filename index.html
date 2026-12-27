@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#a8323e">
-<title>Cherry Daydream</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png"><link rel="icon" href="icons/icon-192-v2.png"><meta name="theme-color" content="#a8323e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cherry">
+<title>Cherry Daydream</title><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://ulcjjcnjhlkzotyqzlyv.supabase.co wss://ulcjjcnjhlkzotyqzlyv.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png"><link rel="icon" href="icons/icon-192-v2.png"><meta name="theme-color" content="#a8323e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cherry">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=EB+Garamond:wght@400;500;600&family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -984,7 +984,7 @@ function rSet(){const s=S.settings,sk=skin();const sw=(k,on)=>`<span class="sw">
  <div class="card set"><h3>Water</h3><label>Daily goal (ml) <input type="number" min="500" max="6000" step="100" data-set="goal" value="${s.goal}" style="width:110px"></label><label>Glasses shown <input type="number" min="4" max="20" data-set="glasses" value="${s.glasses}" style="width:90px"></label></div>
  <div class="card set"><h3>Home</h3><p class="muted">Pick the bubbles you use and put your favourites at the top.</p><button class="go alt" data-act="bubbles">Choose and order bubbles</button></div>
  ${installCard(false)}<div class="card set"><h3>Help</h3><p class="muted">Forgot where things are?</p><button class="go alt" data-act="tour">Show the welcome tour again</button></div>
- ${GH&&UID?`<div class="card set"><h3>Account</h3><p class="muted">Signed in as <b>${esc(UEMAIL)}</b>. Your lists and photos sync on every device where you sign in.</p><div class="btns"><button class="go alt" data-act="chpw">Change password</button><button class="go ghost" data-act="signout">Sign out</button></div></div>`:''}
+ ${GH&&UID?`<div class="card set"><h3>Account</h3><p class="muted">Signed in as <b>${esc(UEMAIL)}</b>. Your lists and photos sync on every device where you sign in.</p><div class="btns"><button class="go alt" data-act="chpw">Change password</button><button class="go ghost" data-act="signout">Sign out</button></div><button class="linkbtn" data-act="signoutall" data-confirm="Sign out everywhere" data-cfmsg="Cherry will close on every phone and computer where you are signed in, this one too. Your lists and photos stay safe online; you sign in again with your email and password." data-cfyes="Sign out everywhere" style="margin-top:10px">Sign out of all devices</button></div>`:''}
  <div class="card set"><h3>Import & export</h3><p class="muted">Everything saves by itself to your account. Export makes one backup file with your photos inside, to keep safe or to move your app to another version.</p>
   <div class="btns"><button class="go" data-act="export">Export backup</button><label class="go alt upl">Import backup<input type="file" id="impf" accept=".json,application/json"></label><button class="go alt" data-act="backup">Copy backup</button></div></div>`}
 
@@ -1088,7 +1088,7 @@ async function enter(user){if(!user)return;const fresh1=localStorage.getItem('cd
  if(fresh1){if(localStorage.getItem('cd-owner')){S=tidy(fresh());S.tourDone=true}localStorage.setItem('cd-owner',user.id)}
  UID=user.id;UEMAIL=user.email||'';ref={set:o=>sb.from('app_state').upsert({user_id:UID,json:o.json,updated:o.updated}).then(r=>{if(r.error)throw r.error})};
  $('auth').classList.remove('open');await pull(fresh1);render();if(!S.tourDone)setTimeout(showTour,400)}
-async function signOut(){try{await sb.auth.signOut()}catch(e){}try{localStorage.removeItem(K2);localStorage.removeItem('cd-owner')}catch(e){}location.reload()}
+async function signOut(all){try{await sb.auth.signOut(all?{scope:'global'}:undefined)}catch(e){}try{localStorage.removeItem(K2);localStorage.removeItem('cd-owner')}catch(e){}try{await caches.delete('cherry-photos')}catch(e){}location.reload()}
 async function startGH(){const hashType=(location.hash.match(/type=(invite|recovery|signup|magiclink)/)||[])[1];
  const hp=new URLSearchParams(location.hash.slice(1)+'&'+location.search.slice(1)),herr=hp.get('error_code')||hp.get('error');
  authShow('wait');
@@ -2249,7 +2249,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   case 'install':if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;render()})}break;
   case 'insthide':S.installHide=true;save();render();toast('You can find it again in Settings',null);break;
   case 'conv':sheet(convCard());setTimeout(()=>{const n=$('cvn');n&&n.select()},60);break;
-  case 'signout':signOut();break;
+  case 'signout':signOut();break;   case 'signoutall':signOut(true);break;
   case 'chpw':authShow('setpw');break;
   case 'newnote':{const n={id:uid(),title:'',html:'',fav:false,created:Date.now(),updated:Date.now(),...(nfold?{folder:nfold}:{})};S.notes.push(n);nid=n.id;save();nav('note');setTimeout(()=>$('ntitle')&&$('ntitle').focus(),50);break}
   case 'nfav':{const n=NT();n.fav=!n.fav;save();b.classList.toggle('on',n.fav);b.setAttribute('aria-pressed',n.fav);toast(n.fav?'Added to favourites':'Removed from favourites',null);break}
@@ -2382,7 +2382,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-wskip],[da
    No link to the app or the account: just the content.
    ===================================================================== */
 var PDFP=['list','recipe','note','calist','cald','hroutine','meals','gall','pantry','favs','board','album','proj','ghist'],PDFX=false,PDFBUSY=false,PDFOUT=null;
-var PDFLIB=['https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
+var PDFLIB=GH?['vendor/html-to-image.js','vendor/jspdf.umd.min.js']:['https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
 function pdfLink(){if(!PDFP||!PDFP.includes(page)||page==='cald'&&!cfid)return;const sec=$('p-'+page);if(!sec||!sec.firstElementChild)return;sec.insertAdjacentHTML('beforeend','<div class="subtle pdfl"><button class="linkbtn" data-pdfgo>'+ic('share').replace('<svg','<svg width="14" height="14"')+' Share as PDF</button></div>')}
 function loadJs(u){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.async=true;s.onload=()=>ok();s.onerror=()=>ko(new Error('load'));document.head.appendChild(s)})}
 async function pdfLibs(){if(!window.htmlToImage)await loadJs(PDFLIB[0]);if(!(window.jspdf&&window.jspdf.jsPDF))await loadJs(PDFLIB[1])}
