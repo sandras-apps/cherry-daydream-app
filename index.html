@@ -659,8 +659,9 @@ nav.tabs button.on{color:var(--accent)}
 /* bubble text always inside the ring: --k is set from the bubble's size */
 #p-home .bub:not(.add){padding:16px 15px}
 #p-home .bub:not(.add) b{font-size:calc(.95rem * var(--k,1));line-height:1.18}
-#p-home .bub:not(.add) small{font-size:calc(.72rem * max(.8,var(--k,1)));max-width:74%;line-height:1.15}
+#p-home .bub:not(.add) small{font-size:max(10.5px,calc(.72rem * var(--k,1)));max-width:76%;line-height:1.15}
 #p-home .bub:not(.add)>img.bico{width:calc(2.6rem * var(--k,1));height:calc(2.6rem * var(--k,1))}
+.ibi::before{content:"";position:absolute;inset:-11px}
 </style>
 </div>
 <nav class="tabs" aria-label="Pages"><div id="tabs"></div></nav>
