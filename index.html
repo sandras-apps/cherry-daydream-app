@@ -122,6 +122,18 @@ body.guiding nav.tabs{display:none!important}body.guiding main{padding-bottom:0}
 .pdfwait{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:10px 0}.pdfwait h2{margin:6px 0 0}
 .pdfspin{width:38px;height:38px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:pdfsp 1s linear infinite}@keyframes pdfsp{to{transform:rotate(360deg)}}
 .pdfok{width:40px;height:40px;color:var(--accent)}
+
+.cfl{stroke:var(--accent)}
+html.fdark[data-skin=formal]{color-scheme:dark;--bg:#121a26;--card:#1a2433;--ink:#e3e9f2;--soft:#95a3b8;--accent:#8fb0dc;--accent2:#4d6a91;--blush:#1f2b3d;--line:#2a3850;--gold:#71879f;--water:rgb(143 176 220 / .3)}
+html.fdark[data-skin=formal] .go:not(.alt):not(.ghost):not(.danger){background:linear-gradient(180deg,#7fa2d1,#6a8fc2);border-color:#6a8fc2;color:#0f1622}
+html.fdark[data-skin=formal] .chip.on,html.fdark[data-skin=formal] .tick.on{color:#0f1622}
+html.fdark[data-skin=formal] .card,html.fdark[data-skin=formal] .ftbl{box-shadow:0 1px 2px rgb(0 0 0 / .25),0 6px 18px rgb(0 0 0 / .18)}
+html.fdark[data-skin=formal] .ftbl h4{background:linear-gradient(90deg,#1d2939,#172131);color:#9fb3cf}
+html.fdark[data-skin=formal] .frow>svg{color:#8fa7c7}html.fdark[data-skin=formal] .frow .fv{color:#95a3b8}
+html.fdark[data-skin=formal] .tick{border-color:#5c779d}
+html.fdark[data-skin=formal] .fbar i{background:linear-gradient(90deg,#4d6a91,#8fb0dc)}
+html.fdark[data-skin=formal] .caraf svg [stroke="#ffffff"]{opacity:.25}
+html.fdark[data-skin=formal] .bub>img.bico,html.fdark[data-skin=formal] .rico,html.fdark[data-skin=formal] .cara img+img{filter:brightness(0) invert(.75) sepia(.4) hue-rotate(180deg) saturate(1.6)!important}
 </style>
 </head>
 <body>
@@ -716,7 +728,7 @@ async function push(){try{await ref.set({json:JSON.stringify(S),updated:S.update
 /* ---------- theme + night filter ---------- */
 const mins=t=>{const [h,m]=String(t||'0:0').split(':').map(Number);return h*60+(m||0)};
 const inRange=(f,t)=>{const n=new Date(),x=n.getHours()*60+n.getMinutes(),a=mins(f),b=mins(t);return a<=b?x>=a&&x<b:x>=a||x<b};
-const skin=()=>S.settings.mode==='auto'?(inRange(S.settings.darkFrom,S.settings.darkTo)?'dark':'coquette'):S.settings.mode;
+const skin=()=>S.settings.mode==='auto'?(inRange(S.settings.darkFrom,S.settings.darkTo)?'dark':'coquette'):S.settings.mode==='formaldark'?'formal':S.settings.mode;
 const STK={coquette:['c-bow','c-envelope','c-laceheart','c-gingheart','c-gingframe','c-star','c-anatomy','c-frame','c-redheart','c-rose','c-heart1','c-heart2','c-pearls','c-photo','c-lady','c-cherries','c-perfume'],
  dark:['d-ribbon','d-corset','d-mirror','d-ringbox','d-cherries','d-lacebow','d-perfume','d-pearls','d-bouquet','d-heels','d-velvetbow','d-key','d-necklace','d-headband','d-rose','d-heartmirror','d-earring','d-perfume2','d-teacup','d-books','d-lipstick','d-blackbow','d-garter','d-cherries2','d-candle','d-bow2']};
 function layoutBg(s){const W=innerWidth,H=innerHeight,key=s+W+'x'+H,bg=$('bg');if(bg.dataset.k===key)return;bg.dataset.k=key;
@@ -725,11 +737,11 @@ function layoutBg(s){const W=innerWidth,H=innerHeight,key=s+W+'x'+H,bg=$('bg');i
  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){if(rnd()<.38)continue;const sz=Math.min(cw,ch)*(.5+rnd()*.2),x=c*cw+rnd()*(cw-sz),y=r*ch+rnd()*(ch-sz),rot=Math.round((rnd()-.5)*24),k=list[n++%list.length];
   out+=`<img src="st/${k}.webp" alt="" style="left:${x|0}px;top:${y|0}px;width:${sz|0}px;height:${sz|0}px;transform:rotate(${rot}deg)">`}
  bg.innerHTML=out;const hd=$('hdeco');hd.src=s==='dark'?'st/d-velvetbow.webp':'st/c-bow.webp';hd.style.width='76px'}
-function applyLook(){const s=skin(),r=document.documentElement;r.dataset.skin=s;r.style.setProperty('--fs',S.settings.fs[s]||1);
- $('nightf').style.display=S.settings.filter&&(S.settings.fAlways||inRange(S.settings.fFrom,S.settings.fTo))?'block':'none';$('nightf').style.setProperty('--nfa',(s==='dark'?[.08,.13,.19]:[.12,.2,.3])[S.settings.fLevel??1]);
+function applyLook(){const s=skin(),r=document.documentElement,fd=S.settings.mode==='formaldark';r.dataset.skin=s;r.classList.toggle('fdark',fd);r.style.setProperty('--fs',S.settings.fs[s]||1);
+ $('nightf').style.display=S.settings.filter&&(S.settings.fAlways||inRange(S.settings.fFrom,S.settings.fTo))?'block':'none';$('nightf').style.setProperty('--nfa',(s==='dark'||fd?[.08,.13,.19]:[.12,.2,.3])[S.settings.fLevel??1]);
  $('tag').textContent='Pretty, but make it work.';
 
- document.querySelector('meta[name=theme-color]').content=s==='dark'?'#1b0c0f':'#a8323e'}
+ document.querySelector('meta[name=theme-color]').content=s==='dark'?'#1b0c0f':fd?'#121a26':s==='formal'?'#3a5a86':'#a8323e'}
 const deco=()=>'';
 
 /* ---------- helpers ---------- */
@@ -796,8 +808,8 @@ const BICO={today:1,water:1,boards:1,recipes:1,meals:1,spaces:1,langs:1,cald:1,s
  <defs><clipPath id="${id}"><path d="${body}"/></clipPath><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfdcec"/><stop offset="1" stop-color="#a7bcd8"/></linearGradient></defs>
  <g clip-path="url(#${id})"><rect x="30" y="${y}" width="140" height="${(bot-y+10).toFixed(1)}" fill="url(#${id}g)" style="transition:y 1s ease,height 1s ease"/>${st>0?`<path d="M30 ${y} q17.5 -5 35 0 t35 0 t35 0 t35 0" stroke="#8aa4c6" stroke-width="2"/>`:''}
  ${st>.12?`<g transform="translate(92 ${Math.max(+y+34,150).toFixed(1)}) rotate(-18)" opacity=".95"><circle r="22" fill="#f6f1d8" stroke="#c9b75a" stroke-width="2.4"/><circle r="16" stroke="#c9b75a" stroke-width="1.4"/><path d="M0 -16V16M-16 0H16M-11.3 -11.3L11.3 11.3M-11.3 11.3L11.3 -11.3" stroke="#c9b75a" stroke-width="1.3"/></g>`:''}</g>
- <path d="${body}" stroke="#3a5a86" stroke-width="3.2"/><path d="M76 40 L124 40" stroke="#3a5a86" stroke-width="3.2"/><path d="M72 40 L128 40" stroke="#3a5a86" stroke-width="3.2"/>
- <path d="M160 112 C182 112 188 132 186 150 C184 170 174 182 162 186" stroke="#3a5a86" stroke-width="3.2"/>
+ <path d="${body}" class="cfl" stroke-width="3.2"/><path d="M76 40 L124 40" class="cfl" stroke-width="3.2"/><path d="M72 40 L128 40" class="cfl" stroke-width="3.2"/>
+ <path d="M160 112 C182 112 188 132 186 150 C184 170 174 182 162 186" class="cfl" stroke-width="3.2"/>
  <path d="M52 132 C52 112 60 98 72 90" stroke="#ffffff" stroke-width="4" opacity=".7"/>
  <g transform="translate(150 54)" stroke="#a7bcd8" stroke-width="1.8"><path d="M0 -9V9M-7.8 -4.5L7.8 4.5M-7.8 4.5L7.8 -4.5"/></g></svg></span>`};
 const cara=(st,cls,alt)=>skin()==='formal'?caraF(st,cls,alt):`<span class="cara ${cls}" role="img" aria-label="${esc(alt||'')}"${alt?'':' aria-hidden="true"'}><img src="art/carafe-fill.png" alt="" style="filter:grayscale(${(Math.pow(1-Math.min(1,st),1.5)*.85).toFixed(2)}) opacity(${(.8+.2*Math.min(1,st)).toFixed(2)})"><img src="art/carafe-line.png" alt=""></span>`;const ARTI={run:'shoes',note:'diary',book:'books',books:'books',cap:'diary',basket:'basket'};const artImg=(k,w)=>`<img class="art" src="art/${k}.png" alt="" width="${w||120}" height="${w||120}" loading="lazy">`;
@@ -935,7 +947,7 @@ function rWater(){const t=TODAY(),g=S.settings.goal,w=waterOf(t),p=Math.min(1,w/
 /* ---------- settings ---------- */
 function rSet(){const s=S.settings,sk=skin();const sw=(k,on)=>`<span class="sw"><input type="checkbox" data-set="${k}" ${on?'checked':''}><span></span></span>`;
  $('p-set').innerHTML=`<div class="top"><h2>Settings</h2></div>
- <div class="card set"><h3>Theme</h3><div class="chips">${[['auto','By time'],['coquette','Light'],['dark','Dark'],['formal','Formal']].map(([k,n])=>`<button class="chip${s.mode===k?' on':''}" data-mode="${k}">${n}</button>`).join('')}</div>
+ <div class="card set"><h3>Theme</h3><div class="chips">${[['auto','By time'],['coquette','Light'],['dark','Dark'],['formal','Formal light'],['formaldark','Formal dark']].map(([k,n])=>`<button class="chip${s.mode===k?' on':''}" data-mode="${k}">${n}</button>`).join('')}</div>
   ${s.mode==='auto'?`<label>Dark from <input type="time" data-set="darkFrom" value="${s.darkFrom}"></label><label>until <input type="time" data-set="darkTo" value="${s.darkTo}"></label><p class="muted">Light the rest of the day. Now showing: ${sk==='dark'?'Dark':'Light'}.</p>`:''}</div>
  <div class="card set"><h3>Night filter</h3><label>Warm filter against blue light ${sw('filter',s.filter)}</label>
   ${s.filter?`<label>Always on ${sw('fAlways',s.fAlways)}</label>${s.fAlways?'':`<label>From <input type="time" data-set="fFrom" value="${s.fFrom}"></label><label>until <input type="time" data-set="fTo" value="${s.fTo}"></label>`}<div class="fstr"><span>Strength</span><div class="chips">${['Soft','Medium','Strong'].map((n,i)=>`<button class="chip${(s.fLevel??1)===i?' on':''}" data-act="flevel" data-v="${i}">${n}</button>`).join('')}</div></div><p class="muted sm" style="margin:0">${(s.fAlways||inRange(s.fFrom,s.fTo))?'On now.':`Off now: it turns on at ${s.fFrom}.`}</p>`:''}</div>
