@@ -149,8 +149,11 @@ html.fdark[data-skin=formal] .fico,html.fdark[data-skin=formal] .fflake,html.fda
 @keyframes drip{0%{transform:translateY(-10px);opacity:0}25%{opacity:1}100%{transform:translateY(26px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.drop{animation:none}}
 .caraf svg{overflow:visible}
-.pdfwrap b,.pdfwrap small,.pdfwrap p,.pdfwrap .tx,.pdfwrap .crumb,.pdfwrap .crumb *{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;overflow-wrap:break-word}
+.pdfwrap b,.pdfwrap small,.pdfwrap p,.pdfwrap .tx,.pdfwrap .crumb,.pdfwrap .crumb *{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;overflow-wrap:normal}
 .pdfwrap .pdfsec{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line)}
+.pdfwrap.pdfsys,.pdfwrap.pdfsys *{font-family:system-ui,-apple-system,Roboto,"Segoe UI",sans-serif!important}[data-skin=dark] .pdfwrap.pdfsys,[data-skin=dark] .pdfwrap.pdfsys *{font-family:Georgia,"Noto Serif",serif!important}
+.pdfwrap .cph{align-items:start}.pdfwrap .pdfph{margin:0;display:flex;flex-direction:column;gap:4px;min-width:0}.pdfwrap .pdfph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}.pdfwrap .pdfph p{margin:0;font-size:.78rem;color:var(--ink)}.pdfwrap .pdfph .pdfa{font-size:.74rem;white-space:normal;word-break:break-all}
+.pdfwrap .cf b{white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}
 </style>
 </head>
 <body>
@@ -807,11 +810,11 @@ function formalHome(keys,B,o){const g=S.settings.goal||2000,wp=Math.min(100,Math
  const groups=`<div class="ftbl"><h4>Your sections</h4>${keys.map(row).join('')}<button class="frow fadd" data-act="newlist">${ic('plus')}<span class="fn">New list</span><span class="fv"></span><span class="fc"></span></button></div>`;
  return top+groups}
 /* organic packing: each bubble drops into the highest free spot, with an even gap and a gentle sideways drift */
-let packW=0;function packBubbles(){const g=$('bgrid');if(!g)return;g.classList.add('packed');if(!g.offsetWidth)return;const W=g.offsetWidth;packW=W;const GAP=22,bs=[...g.children],placed=[];
+let packW=0;function packBubbles(){const g=$('bgrid');if(!g)return;g.classList.add('packed');if(!g.offsetWidth)return;const W=g.offsetWidth;packW=W;const GAP=16,bs=[...g.children],placed=[];
  const ds=bs.map(b=>b.offsetWidth);g.classList.add('packed');
  bs.forEach((b,i)=>{const d=ds[i],r=d/2,bias=[.15,.55,.85,.35,.7,.1,.5,.9][i%8];let best=null;
   for(let y=r;y<4000&&!best;y+=5){const xs=[];for(let x=r;x<=W-r;x+=5)xs.push(x);xs.sort((a,c)=>Math.abs(a-(r+bias*(W-d)))-Math.abs(c-(r+bias*(W-d))));
-   for(const x of xs){if(placed.every(p=>Math.hypot(p.x-x,p.y-y)>=(p.r+r)*1.05+GAP)){best={x,y,r};break}}}
+   for(const x of xs){if(placed.every(p=>Math.hypot(p.x-x,p.y-y)>=(p.r+r)*1.015+GAP)){best={x,y,r};break}}}
   placed.push(best);b.style.left=(best.x-r)+'px';b.style.top=(best.y-r)+'px'});
  g.style.height=Math.max(...placed.map(p=>p.y+p.r))+40+'px'}
 addEventListener('resize',()=>{const g=$('bgrid');if(page==='home'&&g&&g.offsetWidth!==packW)packBubbles()});
@@ -2381,7 +2384,8 @@ function pdfClean(c){
  c.querySelectorAll('a[href]').forEach(a=>{if(!okUrl(a.getAttribute('href'))){a.removeAttribute('href');return}if(!a.textContent.trim()||a.classList.contains('ilink')||a.classList.contains('ib')){a.className='pdfa';a.textContent=lkHost(a.getAttribute('href'))+' ↗'}});
  c.querySelectorAll('details').forEach(d=>d.open=true);c.querySelectorAll('p.muted').forEach(p=>{if(/Saves by itself/.test(p.textContent))p.remove()});
  c.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
- c.querySelectorAll('[data-sb]').forEach(i=>{if(!i.getAttribute('src'))i.remove()});
+ c.querySelectorAll('.cph button[data-id]').forEach(b=>{const x=S.cal.items.find(z=>z.id===b.dataset.id),f=document.createElement('figure');f.className='pdfph';const im=b.querySelector('img');if(im)f.appendChild(im);if(x&&(x.cap||x.caption)){const p=document.createElement('p');p.textContent=x.cap||x.caption;f.appendChild(p)}if(x&&okUrl(x.link)){const a=document.createElement('a');a.className='pdfa';a.href=x.link;a.textContent=lkHost(x.link)+' ↗';f.appendChild(a)}b.replaceWith(f)});
+ c.querySelectorAll('.phlk').forEach(e=>e.remove());
  c.querySelectorAll('[style*="display:none"],[hidden]').forEach(e=>e.remove())}
 function pdfBg(){const v=getComputedStyle(document.body).getPropertyValue('--bg').trim()||'#ffffff';const d=document.createElement('div');d.style.color=v;document.body.appendChild(d);const m=getComputedStyle(d).color.match(/\d+(\.\d+)?/g)||[255,255,255];d.remove();return m.slice(0,3).map(Number)}
 async function pdfMake(all){if(PDFBUSY)return;PDFBUSY=true;const pg=page;sheet(`<div class="pdfwait"><div class="pdfspin"></div><h2>Making your PDF…</h2><p class="muted">It stays on your phone. The first time takes a few seconds more.</p></div>`);
@@ -2389,12 +2393,16 @@ async function pdfMake(all){if(PDFBUSY)return;PDFBUSY=true;const pg=page;sheet(`
   if(pg==='hroutine'){PDFX=true;render()}
   const sec=$('p-'+pg),title=pdfTitle(sec);wrap=document.createElement('div');wrap.className='pdfwrap';wrap.innerHTML=sec.innerHTML;if(pg==='hroutine'){PDFX=false;render()}
   if(pg==='cald'&&all&&cfid){const keep=cfid,walk=id=>cfKids(id).sort((a,b)=>a.name.localeCompare(b.name)).flatMap(k=>[k.id,...walk(k.id)]);try{for(const id of walk(keep)){cfid=id;rCald();wrap.insertAdjacentHTML('beforeend','<div class="pdfsec">'+$('p-cald').innerHTML+'</div>')}}finally{cfid=keep;render()}}
-  const fcss=await pdfFonts();
+  const fcss=PDFFC[skin()]||'';
+  const fcss0=await pdfFonts();if(!fcss0)wrap.classList.add('pdfsys');
   pdfClean(wrap);document.body.appendChild(wrap);
-  await Promise.all([...wrap.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,6000)})));
+  try{await hydrate()}catch(e){}
+  for(let k=0;k<40&&[...wrap.querySelectorAll('img[data-sb],img[data-local]')].some(i=>!i.getAttribute('src'));k++){await new Promise(r=>setTimeout(r,150));try{await hydrate()}catch(e){}}
+  wrap.querySelectorAll('img[data-sb],img[data-local]').forEach(i=>{if(i.getAttribute('src'))return;const f=i.closest('figure');i.remove();if(f&&!f.children.length)f.remove()});
+  await Promise.all([...wrap.querySelectorAll('img')].map(i=>i.complete&&i.naturalWidth?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,8000)})));
   await new Promise(r=>setTimeout(r,120));
   const W=wrap.offsetWidth,H=wrap.scrollHeight,{jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'a4',compress:true}),PW=595.28,PH=841.89,M=26,sc=(PW-2*M)/W,pageH=Math.floor((PH-2*M)/sc),bg=pdfBg(),top=wrap.getBoundingClientRect().top;
-  const boxes=[...wrap.querySelectorAll('.card,li,p,h2,h3,h4,.it,.rstep,.rsub,.gfig,.mday,.meal,.frow,.gah,img,.tile,.cfi,.cf,.mvc,tr,button,small,b')].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.top-top),Math.round(r.bottom-top)]}).filter(b=>b[1]>b[0]);
+  const boxes=[...wrap.querySelectorAll('.card,li,p,h2,h3,h4,.it,.rstep,.rsub,.gfig,.mday,.meal,.frow,.gah,img,.tile,.cfi,.cf,.mvc,tr,button,small,b,figure,.pdfph,.cnote,.clist')].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.top-top),Math.round(r.bottom-top)]}).filter(b=>b[1]>b[0]);
   const atoms=boxes.filter(b=>b[1]-b[0]<pageH*.9);
   wrap.querySelectorAll('h2,h3,h4,.lbl,.crumb,.pdfsec>.pdft').forEach(h=>{const n=h.nextElementSibling;if(!n)return;const a=h.getBoundingClientRect(),c=n.getBoundingClientRect(),bt=Math.min(c.bottom,c.top+120);atoms.push([Math.round(a.top-top),Math.round(bt-top)])});
   const cuts=[...new Set(boxes.flatMap(b=>[b[0]-4,b[1]+4]))].filter(v=>v>0&&!atoms.some(b=>b[0]<v&&b[1]>v)).sort((a,b)=>a-b);
