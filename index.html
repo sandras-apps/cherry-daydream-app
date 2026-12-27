@@ -136,6 +136,13 @@ html.fdark[data-skin=formal] .caraf svg [stroke="#ffffff"]{opacity:.25}
 html.fdark[data-skin=formal] .bub>img.bico,html.fdark[data-skin=formal] .rico,html.fdark[data-skin=formal] .cara img+img{filter:brightness(0) invert(.75) sepia(.4) hue-rotate(180deg) saturate(1.6)!important}
 .albart{width:56%;height:auto;object-fit:contain;opacity:.95}[data-skin=dark] .albart{filter:brightness(0) invert(.88) sepia(.5) saturate(1.6) hue-rotate(305deg)}[data-skin=formal] .albart{filter:brightness(0) invert(.36) sepia(1) hue-rotate(178deg) saturate(2.4)}html.fdark[data-skin=formal] .albart{filter:brightness(0) invert(.75) sepia(.4) hue-rotate(180deg) saturate(1.6)}
 .ab .cv:has(.albart){display:grid;place-items:center}
+
+.frow .fico{width:26px;height:26px;object-fit:contain;margin:-4px}
+[data-skin=formal] .flake{display:none!important}.fflake{display:none}[data-skin=formal] .fflake{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.3em}
+[data-skin=formal] .albart{content:url(art/f-album.png);filter:none!important;width:58%}
+[data-skin=formal] img.art[src="art/cup.png"]{content:url(art/f-cup.png)}[data-skin=formal] img.art[src="art/basket.png"]{content:url(art/f-groc.png)}[data-skin=formal] img.art[src="art/calendar.png"]{content:url(art/f-cal.png)}[data-skin=formal] img.art[src="art/books.png"],[data-skin=formal] img.art[src="art/recipe.png"]{content:url(art/f-book.png)}[data-skin=formal] img.art[src="art/timer.png"]{content:url(art/f-study.png)}[data-skin=formal] img.art[src="art/shoes.png"]{content:url(art/f-moves.png)}[data-skin=formal] img.art[src="art/album.png"]{content:url(art/f-album.png)}
+[data-skin=formal] img.art:is([src="art/cup.png"],[src="art/basket.png"],[src="art/calendar.png"],[src="art/books.png"],[src="art/recipe.png"],[src="art/timer.png"],[src="art/shoes.png"],[src="art/album.png"]){display:inline-block!important;max-width:96px;height:auto}
+html.fdark[data-skin=formal] .fico,html.fdark[data-skin=formal] .fflake,html.fdark[data-skin=formal] .albart,html.fdark[data-skin=formal] img.art{filter:invert(1) hue-rotate(180deg) brightness(1.05)!important}
 </style>
 </head>
 <body>
@@ -174,7 +181,7 @@ header .date{color:var(--soft);font-size:.875rem;margin:4px 0 0}
 <div class="wrap">
 <header>
  <p class="tag" id="tag">Pretty, but make it work.</p>
- <h1><img class="hlogo" src="art/logo-line.png" alt="" width="44" height="44"><svg class="flake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2 2M12 2l2 2M12 22l-2-2M12 22l2-2M3.3 7l.7 2.7M3.3 7l2.7-.7M20.7 17l-2.7.7M20.7 17l-.7-2.7M3.3 17l2.7.7M3.3 17l.7-2.7M20.7 7l-.7 2.7M20.7 7l-2.7-.7"/></svg>Cherry Daydream</h1>
+ <h1><img class="hlogo" src="art/logo-line.png" alt="" width="44" height="44"><img class="fflake" src="art/f-flake.png" alt="" width="40" height="40"><svg class="flake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2 2M12 2l2 2M12 22l-2-2M12 22l2-2M3.3 7l.7 2.7M3.3 7l2.7-.7M20.7 17l-2.7.7M20.7 17l-.7-2.7M3.3 17l2.7.7M3.3 17l.7-2.7M20.7 7l-.7 2.7M20.7 7l-2.7-.7"/></svg>Cherry Daydream</h1>
  <p class="date" id="date"></p>
 </header>
 
@@ -786,7 +793,7 @@ function formalHome(keys,B,o){const g=S.settings.goal||2000,wp=Math.min(100,Math
  const GR=[['Today',k=>['today','water'].includes(k)],['Home & food',k=>['groc','recipes','meals'].includes(k)],['Growth',k=>['study','langs','moves','hobbies','boards'].includes(k)],['Lists',k=>k.startsWith('list:')],['Everything else',()=>true]];
  const tpl=document.createElement('div'),used=new Set();
  const row=k=>{tpl.innerHTML=B[k];const b=tpl.firstElementChild;if(!b)return '';const at=[...b.attributes].filter(a=>a.name.startsWith('data-')).map(a=>`${a.name}="${esc(a.value)}"`).join(' ');
-  const icon=b.querySelector(':scope>svg'),name=(b.querySelector('b')||{}).textContent||'';let v=(b.querySelector('small')||{}).textContent||'';
+  const fk=k.startsWith('list:')?({check:'check',books:'book'})[(S.lists.find(l=>'list:'+l.id===k)||{}).type]:({today:'cal',water:'cup',recipes:'book',meals:'meals',groc:'groc',spaces:'spaces',study:'study',moves:'moves'})[k];const icon=fk?{outerHTML:`<img class="fico" src="art/f-${fk}.png" alt="" width="40" height="40">`}:b.querySelector(':scope>svg'),name=(b.querySelector('b')||{}).textContent||'';let v=(b.querySelector('small')||{}).textContent||'';
   if(k==='water')v=`${wp}% · ${o.cof} coffee${o.cof===1?'':'s'}`;
   return `<button class="frow" ${at}>${icon?icon.outerHTML:''}<span class="fn">${esc(name)}</span><span class="fv">${esc(v.trim())}</span><span class="fc" aria-hidden="true">›</span></button>`};
  const groups=`<div class="ftbl"><h4>Your sections</h4>${keys.map(row).join('')}<button class="frow fadd" data-act="newlist">${ic('plus')}<span class="fn">New list</span><span class="fv"></span><span class="fc"></span></button></div>`;
