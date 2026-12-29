@@ -799,6 +799,14 @@ html.sdark[data-skin=syrup] .go.alt{background:radial-gradient(ellipse 13% 8% at
 html.sdark[data-skin=syrup] select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23d9b983' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E")!important}
 [data-skin=syrup] .themesel{min-height:54px;font-weight:800;font-size:1.05rem;padding-left:20px;background-color:color-mix(in srgb,var(--ka) 45%,var(--card))!important;color:var(--ink);box-shadow:inset 2px 6px 10px rgb(var(--sh) / .17),inset 0 0 0 1px rgb(255 255 255 / var(--rim)),0 8px 15px -6px color-mix(in srgb,var(--ka) 70%,transparent)}select option,select optgroup{color:var(--ink);background:var(--card)}
 [data-skin=syrup] .fold summary::after{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--kb) 60%,var(--card));color:var(--ink);box-shadow:inset 1px 3px 5px rgb(var(--sh) / .2)}
+/* syrup with the night filter on: the bluest parts (lilac, mint, plum, white gloss) turn warm and softer; the filter does the rest */
+html.nightw[data-skin=syrup]:not(.sdark){--bg:#f4e2dc;--card:#faeee9;--kb:#e2b4c2;--kc:#d3cfa4;--ka:#ee8fa6;--sk:#ee8fa6;--gold:#c79a86;--line:#e6cdc8;--blush:#f2d6d4;--hi:.55;--lo:.42;--rim:.32}
+html.nightw[data-skin=syrup]:not(.sdark) body{background:linear-gradient(165deg,#f5dfd8,#f1dcd9 58%,#efe3d3) fixed}
+html.nightw[data-skin=syrup]:not(.sdark) body:not(.guiding)::after{background:linear-gradient(to top,#efe2d4 30%,transparent)}
+html.nightw[data-skin=syrup]:not(.sdark) .hname2{--lb1:#e2647f;--lb2:#f4bdbf}html.nightw[data-skin=syrup] .lgl{opacity:.6}
+html.nightw.sdark[data-skin=syrup]{--kb:#55222b;--kd:#862a35;--hi:.45;--lo:.18;--ink:#f0dfcc}
+html.nightw.sdark[data-skin=syrup] :is(.bub:not(.add),.go:not(.alt):not(.ghost):not(.danger):not(.yes),.chip,.ib,.tm){--ball:radial-gradient(ellipse 13% 8% at 29% 16%,rgb(255 235 215 / .5) 45%,transparent),radial-gradient(ellipse 58% 26% at 54% 97%,rgb(255 205 185 / .24),transparent)}
+html.nightw[data-skin=syrup] .bub[data-open]{--sk:color-mix(in oklab,var(--c) 38%,#f0a99c)!important}html.nightw.sdark[data-skin=syrup] .bub[data-open]{--sk:color-mix(in oklab,var(--c) 20%,#5e1a24)!important}
 /* light and dark: a burgundy decanter with gold */
 :root{--dg:#b18a55;--dg2:#8c6536;--dl1:#a52c48;--dl2:#560d20;--dgl:#7c1f33;--dgo:.07}[data-skin=dark]{--dg:#d9b983;--dg2:#a9824c;--dl1:#9c2a45;--dl2:#4a0a1b;--dgl:#ffd9d0;--dgo:.09}
 /* plain icons */
@@ -929,11 +937,12 @@ function layoutBg(s){const W=innerWidth,H=innerHeight,key=s+W+'x'+H,bg=$('bg');i
  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){if(rnd()<.38)continue;const sz=Math.min(cw,ch)*(.5+rnd()*.2),x=c*cw+rnd()*(cw-sz),y=r*ch+rnd()*(ch-sz),rot=Math.round((rnd()-.5)*24),k=list[n++%list.length];
   out+=`<img src="st/${k}.webp" alt="" style="left:${x|0}px;top:${y|0}px;width:${sz|0}px;height:${sz|0}px;transform:rotate(${rot}deg)">`}
  bg.innerHTML=out;const hd=$('hdeco');hd.src=s==='dark'?'st/d-velvetbow.webp':'st/c-bow.webp';hd.style.width='76px'}
-function applyLook(){const s=skin(),r=document.documentElement,fd=tmode()==='formaldark';r.dataset.skin=s;r.classList.toggle('fdark',fd);r.classList.toggle('sdark',s==='syrup'&&sdark());r.style.setProperty('--fs',S.settings.fs[s]||1);
- $('nightf').style.display=S.settings.filter&&(S.settings.fAlways||inRange(S.settings.fFrom,S.settings.fTo))?'block':'none';{const L=S.settings.fLevel??1,dk=s==='dark'||fd,nf=$('nightf');nf.style.setProperty('--nfc','rgb(255 237 212)')}
+const nightOn=()=>!!S.settings.filter&&(!!S.settings.fAlways||inRange(S.settings.fFrom,S.settings.fTo));
+function applyLook(){const s=skin(),nw=nightOn(),r=document.documentElement,fd=tmode()==='formaldark';r.dataset.skin=s;r.classList.toggle('fdark',fd);r.classList.toggle('sdark',s==='syrup'&&sdark());r.classList.toggle('nightw',s==='syrup'&&nw);r.style.setProperty('--fs',S.settings.fs[s]||1);
+ $('nightf').style.display=nw?'block':'none';{const L=S.settings.fLevel??1,dk=s==='dark'||fd,nf=$('nightf');nf.style.setProperty('--nfc','rgb(255 237 212)')}
  $('tag').textContent='Pretty, but make it work.';
 
- const tc=s==='syrup'?(sdark()?'#30101a':'#f8e5e6'):s==='dark'?'#1b0c0f':fd?'#121a26':s==='formal'?'#3a5a86':'#a8323e';document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=tc)}
+ const tc=s==='syrup'?(sdark()?(nw?'#300f16':'#30101a'):nw?'#f5cfb4':'#f8e5e6'):s==='dark'?'#1b0c0f':fd?'#121a26':s==='formal'?'#3a5a86':'#a8323e';document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=tc)}
 const deco=()=>'';
 
 /* ---------- helpers ---------- */
@@ -1228,7 +1237,7 @@ function rSet(){const s=S.settings,sk=skin();const sw=(k,on)=>`<span class="sw">
  <div class="card set"><h3>Water</h3><label>Daily goal (ml) <input type="number" min="500" max="6000" step="100" data-set="goal" value="${s.goal}" style="width:110px"></label><label>Glasses shown <input type="number" min="4" max="20" data-set="glasses" value="${s.glasses}" style="width:90px"></label></div>
  <div class="card set"><h3>Home</h3><p class="muted">Pick the bubbles you use and put your favourites at the top.</p><button class="go alt" data-act="bubbles">Choose and order bubbles</button></div>
  ${installCard(false)}<div class="card set"><h3>Help</h3><p class="muted">Forgot where things are?</p><button class="go alt" data-act="tour">Show the welcome tour again</button></div>
- ${GH&&UID?`<div class="card set"><h3>Account</h3><p class="muted">Signed in as <b>${esc(UEMAIL)}</b>. Your lists and photos sync on every device where you sign in.</p><div class="btns"><button class="go alt" data-act="chpw">Change password</button><button class="go ghost" data-act="signout">Sign out</button></div><button class="linkbtn" data-act="signoutall" data-confirm="Sign out everywhere" data-cfmsg="Cherry will close on every phone and computer where you are signed in, this one too. Your lists and photos stay safe online; you sign in again with your email and password." data-cfyes="Sign out everywhere" style="margin-top:10px">Sign out of all devices</button><p class="muted" style="font-size:.75rem;margin:10px 0 0;opacity:.7">Version 29 Dec, 09:35</p></div>`:''}
+ ${GH&&UID?`<div class="card set"><h3>Account</h3><p class="muted">Signed in as <b>${esc(UEMAIL)}</b>. Your lists and photos sync on every device where you sign in.</p><div class="btns"><button class="go alt" data-act="chpw">Change password</button><button class="go ghost" data-act="signout">Sign out</button></div><button class="linkbtn" data-act="signoutall" data-confirm="Sign out everywhere" data-cfmsg="Cherry will close on every phone and computer where you are signed in, this one too. Your lists and photos stay safe online; you sign in again with your email and password." data-cfyes="Sign out everywhere" style="margin-top:10px">Sign out of all devices</button><p class="muted" style="font-size:.75rem;margin:10px 0 0;opacity:.7">Version 29 Dec, 09:45</p></div>`:''}
  <div class="card set"><h3>Import & export</h3><p class="muted">Everything saves by itself to your account. Export makes one backup file with your photos inside, to keep safe or to move your app to another version.</p>
   <div class="btns"><button class="go" data-act="export">Export backup</button><label class="go alt upl">Import backup<input type="file" id="impf" accept=".json,application/json"></label><button class="go alt" data-act="backup">Copy backup</button></div></div>`}
 
