@@ -704,6 +704,12 @@ html.sdark[data-skin=syrup] body{background:linear-gradient(165deg,#36121f,#1f0b
 html.sdark[data-skin=syrup] :is(.bub>img.bico,.rico,.albart){filter:brightness(0) invert(.9) sepia(.35) saturate(1.6) hue-rotate(300deg)}
 html.sdark[data-skin=syrup] .art{filter:brightness(1.25) saturate(.9)}html.sdark[data-skin=syrup] :is(.hlogo,img[src*="logo-line"]){filter:brightness(1.9) saturate(.75)}
 html.sdark[data-skin=syrup] :is(.go.danger,.tile.warn b){color:#ff9d97}html.sdark[data-skin=syrup] .cup{color:#d6b08a}
+/* plain icons */
+[data-skin=syrup] svg.si{color:var(--accent);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:none!important;opacity:1;overflow:visible}
+svg.si .f{fill:currentColor;fill-opacity:.2}svg.si .s{fill:currentColor;stroke:none}
+[data-skin=syrup] .bub>svg.bico{color:var(--ink);width:2.1rem;height:2.1rem;margin-bottom:2px}[data-skin=syrup] #p-home .bub:not(.add)>svg.bico{width:calc(2.2rem * var(--k,1));height:calc(2.2rem * var(--k,1))}
+[data-skin=syrup] .ab .cv svg.si{width:58px;height:58px;position:static;margin:auto}[data-skin=syrup] svg.art.si{max-width:72px}[data-skin=syrup] .pomoh svg.art.si{width:30px;height:30px}
+[data-skin=syrup] .hlogo{display:none}
 /* the carafe that fills, and the little mascots */
 .caraS{--fy:0px}.caraS svg{display:block;width:100%;height:auto;overflow:visible}
 .caraS .lv{animation:cfill 1.5s cubic-bezier(.3,1.25,.5,1)}@keyframes cfill{from{transform:translateY(var(--fy))}}
@@ -1012,6 +1018,33 @@ function rAlbum(){const a=A();if(!a){nav('albums');return}
  ${(()=>{const ln=S.boards.flatMap(b=>b.items.filter(i=>i.album===a.id).map(i=>b.name+': '+(i.title||'goal')));return ln.length?`<p class="muted" style="margin:-4px 0 10px">${ic('star').replace('<svg','<svg width="14" height="14" style="vertical-align:-2px"')} Linked to ${esc(ln.join(', '))}</p>`:''})()}
  ${a.photos.length?`<div class="mas">${phSorted(a.photos).map(p=>`<button data-ph="${p.id}" aria-label="Open photo">${pimg(p)}</button>`).join('')}</div>`:'<div class="empty">'+artImg('album',110)+'<p>No photos yet. Add the first one.</p></div>'}`}
 
+/* syrup themes: plain rounded icons in place of the detailed drawings */
+const SI={cal:'<rect class="f" x="5" y="7" width="22" height="20" rx="6"/><path d="M5 13.500H27M11 4.500V9M21 4.500V9"/><circle class="s" cx="16" cy="20" r="2.6"/>',
+ drop:'<path class="f" d="M16 4C21 10 25 14.5 25 19.500A9 9 0 0 1 7 19.500C7 14.5 11 10 16 4Z"/><path d="M12 20A4 4 0 0 0 15 24"/>',
+ star:'<path class="f" d="M16 5L19.3 12L27 13L21.4 18.300L22.8 26L16 22.300L9.2 26L10.6 18.300L5 13L12.7 12Z"/>',
+ pot:'<path class="f" d="M7 14H25V21A6 6 0 0 1 19 27H13A6 6 0 0 1 7 21Z"/><path d="M4 14H28M13 9V6M19 9V6"/>',
+ meal:'<circle class="f" cx="16" cy="16" r="6.5"/><path d="M4.5 6V11Q4.5 13 6 13V26M7.5 6V11Q7.5 13 6 13M26 26V6Q23.5 10 24 17H26"/>',
+ home:'<path class="f" d="M6 15L16 6L26 15V24A3 3 0 0 1 23 27H9A3 3 0 0 1 6 24Z"/><path d="M13 27V21A3 3 0 0 1 19 21V27"/>',
+ talk:'<path class="f" d="M10 6H22A5 5 0 0 1 27 11V17A5 5 0 0 1 22 22H15L9 27V22A5 5 0 0 1 5 17V11A5 5 0 0 1 10 6Z"/><path d="M11 14H11.010M16 14H16.010M21 14H21.010" stroke-width="3"/>',
+ folder:'<path class="f" d="M5 10A3 3 0 0 1 8 7H12L15 10H24A3 3 0 0 1 27 13V22A3 3 0 0 1 24 25H8A3 3 0 0 1 5 22Z"/>',
+ study:'<path class="f" d="M16 9Q11 5.5 5 7V24Q11 22.5 16 26Q21 22.5 27 24V7Q21 5.5 16 9Z"/><path d="M16 9V26"/>',
+ move:'<rect class="f" x="7" y="9" width="5" height="14" rx="2.5"/><rect class="f" x="20" y="9" width="5" height="14" rx="2.5"/><path d="M12 16H20M4 13.500V18.500M28 13.500V18.5"/>',
+ hobby:'<path class="f" d="M16 5A11 11 0 1 0 16 27C18.5 27 18.5 24.5 17.5 23C16.5 21 18 19.5 20 19.500H23A4 4 0 0 0 27 15.500C27 9.5 22 5 16 5Z"/><path d="M11 13H11.010M17 10H17.010M22 14H22.010M10 19H10.010" stroke-width="3"/>',
+ bars:'<rect class="f" x="5" y="17" width="5.5" height="10" rx="2.5"/><rect class="f" x="13.2" y="6" width="5.5" height="21" rx="2.5"/><rect class="f" x="21.5" y="12" width="5.5" height="15" rx="2.5"/>',
+ basket:'<path class="f" d="M5 13H27L24.5 24A3 3 0 0 1 21.5 26H10.500A3 3 0 0 1 7.5 24Z"/><path d="M10 13L14 5.500M22 13L18 5.500M13 18V21.500M19 18V21.5"/>',
+ check:'<rect class="f" x="5" y="5" width="22" height="22" rx="7"/><path d="M11 16.500L14.5 20L21.5 12.5"/>',
+ book:'<path class="f" d="M7 8A3 3 0 0 1 10 5H25V23H10A3 3 0 0 0 7 26Z"/><path d="M7 25A2.5 2.5 0 0 0 9.5 27H25V23M12 10.500H20"/>',
+ heart:'<path class="f" d="M16 27C8 21.5 4.5 17 5 12C5.6 6 13 5 16 11C19 5 26.4 6 27 12C27.5 17 24 21.5 16 27Z"/>',
+ gift:'<rect class="f" x="6" y="14" width="20" height="13" rx="3"/><path d="M4.5 14H27.500M16 14V27M16 13C9 13 9 5 12.5 5.500C15 6 16 13 16 13C16 13 17 6 19.5 5.500C23 5 23 13 16 13"/>',
+ bag:'<path class="f" d="M7.5 11H24.500L26 24A3 3 0 0 1 23 27H9A3 3 0 0 1 6 24Z"/><path d="M11.5 14V9.500A4.5 4.5 0 0 1 20.5 9.500V14"/>',
+ cup:'<path class="f" d="M6 11H22V19A6 6 0 0 1 16 25H12A6 6 0 0 1 6 19Z"/><path d="M22 13H24A3.5 3.5 0 0 1 24 20H22M11 7V5M17 7V5"/>',
+ clock:'<circle class="f" cx="16" cy="16" r="11"/><path d="M16 10V16L20 18.5"/>',
+ note:'<rect class="f" x="7" y="5" width="18" height="22" rx="5"/><path d="M12 12H20M12 17H20M12 22H16"/>',
+ photo:'<rect class="f" x="5" y="6" width="22" height="20" rx="6"/><path d="M6 22L12 16L17 21L20.5 17.500L26 22.5"/><circle class="s" cx="20.5" cy="12" r="2"/>'};
+const SIMAP={'ic-today':'cal','ic-water':'drop','ic-boards':'star','ic-recipes':'pot','ic-meals':'meal','ic-spaces':'home','ic-langs':'talk','ic-cald':'folder','ic-study':'study','ic-moves':'move','ic-hobbies':'hobby','ic-stats':'bars','ic-groc':'basket','ic-check':'check','ic-books':'book','ic-people':'heart','ic-gifts':'gift','ic-wishlist':'bag',album:'photo',basket:'basket',books:'book',calendar:'cal',cup:'cup',diary:'note',folder:'folder',recipe:'pot',shoes:'move',timer:'clock'};
+function simpleIcons(root){if(skin()!=='syrup')return;root.querySelectorAll('img[src^="art/"]').forEach(m=>{const k=SIMAP[m.getAttribute('src').slice(4,-4)];if(!k)return;const w=m.getAttribute('width');m.outerHTML=`<svg class="${m.className} si" width="${w}" height="${w}" viewBox="0 0 32 32" aria-hidden="true">${SI[k]}</svg>`})}
+new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1&&n.parentNode)simpleIcons(n.parentNode)}).observe(document.body,{childList:true,subtree:true});
+
 /* ---------- syrup themes: the filling carafe and the mascots ---------- */
 const sleepy=()=>inRange(S.settings.fFrom,S.settings.fTo);
 /* one face for everybody: awake, asleep, or happy */
@@ -1079,7 +1112,7 @@ function rSet(){const s=S.settings,sk=skin();const sw=(k,on)=>`<span class="sw">
  <div class="card set"><h3>Water</h3><label>Daily goal (ml) <input type="number" min="500" max="6000" step="100" data-set="goal" value="${s.goal}" style="width:110px"></label><label>Glasses shown <input type="number" min="4" max="20" data-set="glasses" value="${s.glasses}" style="width:90px"></label></div>
  <div class="card set"><h3>Home</h3><p class="muted">Pick the bubbles you use and put your favourites at the top.</p><button class="go alt" data-act="bubbles">Choose and order bubbles</button></div>
  ${installCard(false)}<div class="card set"><h3>Help</h3><p class="muted">Forgot where things are?</p><button class="go alt" data-act="tour">Show the welcome tour again</button></div>
- ${GH&&UID?`<div class="card set"><h3>Account</h3><p class="muted">Signed in as <b>${esc(UEMAIL)}</b>. Your lists and photos sync on every device where you sign in.</p><div class="btns"><button class="go alt" data-act="chpw">Change password</button><button class="go ghost" data-act="signout">Sign out</button></div><button class="linkbtn" data-act="signoutall" data-confirm="Sign out everywhere" data-cfmsg="Cherry will close on every phone and computer where you are signed in, this one too. Your lists and photos stay safe online; you sign in again with your email and password." data-cfyes="Sign out everywhere" style="margin-top:10px">Sign out of all devices</button><p class="muted" style="font-size:.75rem;margin:10px 0 0;opacity:.7">Version 29 Dec, 07:55</p></div>`:''}
+ ${GH&&UID?`<div class="card set"><h3>Account</h3><p class="muted">Signed in as <b>${esc(UEMAIL)}</b>. Your lists and photos sync on every device where you sign in.</p><div class="btns"><button class="go alt" data-act="chpw">Change password</button><button class="go ghost" data-act="signout">Sign out</button></div><button class="linkbtn" data-act="signoutall" data-confirm="Sign out everywhere" data-cfmsg="Cherry will close on every phone and computer where you are signed in, this one too. Your lists and photos stay safe online; you sign in again with your email and password." data-cfyes="Sign out everywhere" style="margin-top:10px">Sign out of all devices</button><p class="muted" style="font-size:.75rem;margin:10px 0 0;opacity:.7">Version 29 Dec, 08:05</p></div>`:''}
  <div class="card set"><h3>Import & export</h3><p class="muted">Everything saves by itself to your account. Export makes one backup file with your photos inside, to keep safe or to move your app to another version.</p>
   <div class="btns"><button class="go" data-act="export">Export backup</button><label class="go alt upl">Import backup<input type="file" id="impf" accept=".json,application/json"></label><button class="go alt" data-act="backup">Copy backup</button></div></div>`}
 
