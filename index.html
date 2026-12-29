@@ -664,6 +664,60 @@ nav.tabs button.on{color:var(--accent)}
 .ibi::before{content:"";position:absolute;inset:-11px}
 .bub.wbub{--w:clamp(126px,33vw,165px)}
 </style>
+<style>
+/* ---------- Syrup themes (light and dark): round, see-through, lit from below ---------- */
+:root{--sy1:#f6b3bc;--sy2:#cf5a70;--syg:#a8323e}
+[data-skin=dark]{--sy1:#c9576e;--sy2:#6d1529;--syg:#cfae80}
+[data-skin=syrup]{color-scheme:light;--bg:#f6e8ea;--card:#fcf3f4;--ink:#4f2a40;--soft:#7a566c;--accent:#ad3a62;--accent2:#ee9ab5;--blush:#f5dbe4;--line:#e8d0db;--gold:#b58fc4;--water:rgb(238 154 181 / .5);
+ --body:"Nunito",system-ui,sans-serif;--title:"Nunito",system-ui,sans-serif;--tw:900;--ts:normal;--bw:600;
+ --sk:#f48fb0;--ka:#f48fb0;--kb:#b9a8f0;--kc:#97d8c1;--kd:#f7b795;--hi:.95;--lo:.72;--rim:.5;--sh:120 50 95;--sy1:#fcb9cc;--sy2:#e36c94;--syg:#c0567e}
+html.sdark[data-skin=syrup]{color-scheme:dark;--bg:#1f0b13;--card:#32131f;--ink:#fbeaed;--soft:#cfa6b1;--accent:#f293ab;--accent2:#a83558;--blush:#481b2b;--line:#54263a;--gold:#d9a066;--water:rgb(168 53 88 / .6);
+ --title:"Cormorant Garamond",Georgia,serif;--tw:600;--ts:italic;
+ --sk:#b22c55;--ka:#b22c55;--kb:#7d4078;--kc:#a8743f;--kd:#8c2a3c;--hi:.8;--lo:.3;--rim:.2;--sh:0 0 0;--sy1:#ff86a2;--sy2:#97204a;--syg:#f3a5b8}
+[data-skin=syrup] body{background:linear-gradient(165deg,#f8e5e6,#ece4f4 58%,#e3efea) fixed}
+html.sdark[data-skin=syrup] body{background:linear-gradient(165deg,#36121f,#1f0b13 60%,#2a1220) fixed}
+[data-skin=syrup] :is(.bub:not(.add),.go:not(.alt):not(.ghost):not(.danger):not(.yes),.chip,.ib,.tm){
+ background:radial-gradient(ellipse 13% 8% at 28% 17%,rgb(255 255 255 / var(--hi)) 55%,transparent),radial-gradient(ellipse 66% 40% at 56% 94%,rgb(255 255 255 / var(--lo)),transparent),color-mix(in srgb,var(--sk) 72%,transparent)!important;
+ box-shadow:inset 2px 6px 10px rgb(var(--sh) / .17),inset 0 0 0 1px rgb(255 255 255 / var(--rim)),0 8px 15px -5px color-mix(in srgb,var(--sk) 75%,transparent);
+ border-color:transparent;color:var(--ink)}
+[data-skin=syrup] .bub:not(.add){--sk:var(--ka)}
+[data-skin=syrup] .bub:is(.s1,.s5):not(.add){--sk:var(--kb)}[data-skin=syrup] .bub:is(.s2,.s6):not(.add){--sk:var(--kc)}[data-skin=syrup] .bub.s4:not(.add){--sk:var(--kd)}
+[data-skin=syrup] .bub[data-open]{--sk:color-mix(in srgb,var(--c) 58%,#ffd3e4)!important}html.sdark[data-skin=syrup] .bub[data-open]{--sk:color-mix(in srgb,var(--c) 82%,#7a2447)!important}
+[data-skin=syrup] .bub{border-radius:50%;transition:transform .45s cubic-bezier(.3,2.3,.5,1),filter .2s}
+[data-skin=syrup] .bub:not(.add)::after{display:none}
+[data-skin=syrup] .bub small{color:color-mix(in srgb,var(--ink) 88%,transparent)}
+[data-skin=syrup] .grid.packed .bub:active{transform:rotate(var(--rot)) translateY(5px) scale(.95,.87)}
+[data-skin=syrup] .bub.wbub{background:radial-gradient(ellipse 13% 8% at 28% 17%,rgb(255 255 255 / var(--hi)) 55%,transparent),radial-gradient(ellipse 66% 40% at 56% 94%,rgb(255 255 255 / var(--lo)),transparent),linear-gradient(to top,color-mix(in srgb,var(--ka) 80%,transparent) var(--lvl),transparent var(--lvl)),color-mix(in srgb,var(--kb) 50%,transparent)!important}
+[data-skin=syrup] .go{border-radius:99px;transition:transform .4s cubic-bezier(.3,2.4,.5,1),filter .2s}
+[data-skin=syrup] :is(.chip,.ib){--sk:color-mix(in srgb,var(--kb) 62%,var(--card));transition:transform .4s cubic-bezier(.3,2.4,.5,1),filter .2s}
+[data-skin=syrup] .chip.on{--sk:var(--ka);font-weight:800}[data-skin=syrup] .chip.on{box-shadow:inset 2px 6px 10px rgb(var(--sh) / .17),inset 0 0 0 2px var(--accent)}
+[data-skin=syrup] :is(.go,.chip,.ib,.hc,.ab):active{transform:translateY(3px) scale(.96,.9)}
+[data-skin=syrup] .go.alt{border-radius:99px}
+@media(hover:hover){[data-skin=syrup] :is(.bub,.go,.chip,.ib):hover{filter:brightness(1.07) saturate(1.15)}}
+[data-skin=syrup] :is(.card,.it,.ab,.notice,.rwhy,.vb){background:radial-gradient(ellipse 70% 34% at 55% 104%,rgb(255 255 255 / calc(var(--lo)*.55)),transparent),color-mix(in srgb,var(--card) 88%,transparent);border-color:rgb(255 255 255 / var(--rim));box-shadow:inset 0 4px 10px rgb(var(--sh) / .06),0 8px 18px -10px rgb(var(--sh) / .4)}
+[data-skin=syrup] .card{border-radius:28px}[data-skin=syrup] .it{border-radius:24px}[data-skin=syrup] .ab{border-radius:28px}[data-skin=syrup] .ab .cv{border-radius:21px}
+[data-skin=syrup] :is(.addf input,.field){border-radius:99px}[data-skin=syrup] textarea.field{border-radius:22px}
+[data-skin=syrup] :is(.tick span,.hc i){width:27px;height:27px;border-color:var(--accent);box-shadow:inset 1px 3px 5px rgb(var(--sh) / .2)}
+[data-skin=syrup] .bar{height:12px;box-shadow:inset 0 2px 4px rgb(var(--sh) / .2)}[data-skin=syrup] .bar i{background:linear-gradient(var(--sy1),var(--sy2))}
+[data-skin=syrup] .week7 i{border-radius:99px;background:linear-gradient(var(--sy1),var(--sy2))}
+[data-skin=syrup] .ging{display:none}
+html.sdark[data-skin=syrup] :is(.bub>img.bico,.rico,.albart){filter:brightness(0) invert(.9) sepia(.35) saturate(1.6) hue-rotate(300deg)}
+html.sdark[data-skin=syrup] .art{filter:brightness(1.25) saturate(.9)}html.sdark[data-skin=syrup] :is(.hlogo,img[src*="logo-line"]){filter:brightness(1.9) saturate(.75)}
+html.sdark[data-skin=syrup] :is(.go.danger,.tile.warn b){color:#ff9d97}html.sdark[data-skin=syrup] .cup{color:#d6b08a}
+/* the carafe that fills, and the little mascots */
+.caraS{--fy:0px}.caraS svg{display:block;width:100%;height:auto;overflow:visible}
+.caraS .lv{animation:cfill 1.5s cubic-bezier(.3,1.25,.5,1)}@keyframes cfill{from{transform:translateY(var(--fy))}}
+.caraS .wv{animation:cwave 5s linear infinite}.caraS .wv.b{animation-duration:8s;animation-direction:reverse}@keyframes cwave{to{transform:translateX(-100px)}}
+.caraS .fl{animation:cbob 3.6s ease-in-out infinite}@keyframes cbob{50%{transform:translateY(4px) rotate(3deg)}}
+.popimg.caraS{width:110px}
+.eyes{transform-box:fill-box;transform-origin:center;animation:mblink 5s infinite}@keyframes mblink{0%,95%,100%{transform:none}97.5%{transform:scaleY(.1)}}
+.masc{all:unset;display:none;cursor:pointer;flex:none;width:58px;margin:-6px 0 -8px;-webkit-tap-highlight-color:transparent}[data-skin=syrup] .masc{display:block}
+header .masc{position:absolute;right:2px;top:10px;width:86px;margin:0}[data-skin=syrup] header h1{padding-right:88px;font-size:2.35rem}
+.masc svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 100%;animation:mfl 3.4s ease-in-out infinite}@keyframes mfl{50%{transform:translateY(-3px) rotate(2deg)}}
+.masc.j svg,.caraS.j svg{transform-origin:50% 100%;animation:mjump .75s}@keyframes mjump{20%{transform:scale(1.12,.82)}50%{transform:translateY(-14px) scale(.93,1.08)}75%{transform:scale(1.06,.93)}}
+.masc.z svg{animation-duration:6s}.zz{animation:mzz 3s ease-in-out infinite}@keyframes mzz{0%{opacity:0}50%{opacity:1}100%{opacity:0;transform:translate(5px,-9px)}}
+@media(prefers-reduced-motion:reduce){.zz{opacity:1}}
+</style>
 </div>
 <nav class="tabs" aria-label="Pages"><div id="tabs"></div></nav>
 <div class="sheet" id="sheet"><div id="sheetIn"></div></div>
@@ -709,7 +763,7 @@ const TYPES={
  check:{name:'Checklist',icon:'star',f:[['text','Add something']],empty:'Nothing here yet.'},
  books:{name:'Bookshelf',icon:'book',f:[['text','Title'],['note','Author']],empty:'A little shelf that fills up.'}
 };
-const DEF={mode:'auto',darkFrom:'09:00',darkTo:'18:00',filter:true,fFrom:'21:30',fTo:'07:00',fs:{coquette:1,dark:1.1,formal:1},goal:2000,glasses:10,remWater:true,remEvery:2,remFrom:'09:00',remTo:'21:00',remTodo:true,remTodoAt:'09:00',units:'metric',wake:'05:00',sleep:'22:00',cafLimit:400,cafCut:6};
+const DEF={mode:'auto',darkFrom:'09:00',darkTo:'18:00',filter:true,fFrom:'21:30',fTo:'07:00',fs:{coquette:1,dark:1.1,formal:1,syrup:1},goal:2000,glasses:10,remWater:true,remEvery:2,remFrom:'09:00',remTo:'21:00',remTodo:true,remTodoAt:'09:00',units:'metric',wake:'05:00',sleep:'22:00',cafLimit:400,cafCut:6};
 const habitSeed=()=>['Wake up early','Morning pilates','Water bottle','Show in Spanish','SPF in the morning','Remove makeup'].map(n=>({id:uid(),name:n,days:{}}));
 function fresh(){return{v:2,updated:0,notes:[],settings:{...DEF},habits:habitSeed(),todos:[],water:{},coffee:{},recipes:[],vision:{bg:null,items:[]},boards:[],albums:[{id:uid(),name:'Style',photos:[]},{id:uid(),name:'Pilates',photos:[]}],lists:[
  {id:uid(),type:'grocery',name:'Groceries',icon:'basket',color:COLORS[1],items:[]},
@@ -758,7 +812,8 @@ async function push(){if(navigator.onLine===false)return;try{await ref.set({json
 /* ---------- theme + night filter ---------- */
 const mins=t=>{const [h,m]=String(t||'0:0').split(':').map(Number);return h*60+(m||0)};
 const inRange=(f,t)=>{const n=new Date(),x=n.getHours()*60+n.getMinutes(),a=mins(f),b=mins(t);return a<=b?x>=a&&x<b:x>=a||x<b};
-const skin=()=>S.settings.mode==='auto'?(inRange(S.settings.darkFrom,S.settings.darkTo)?'dark':'coquette'):S.settings.mode==='formaldark'?'formal':S.settings.mode;
+const sdark=()=>S.settings.mode==='syrupdark'||S.settings.mode==='syrupauto'&&inRange(S.settings.darkFrom,S.settings.darkTo);
+const skin=()=>/^syrup/.test(S.settings.mode)?'syrup':S.settings.mode==='auto'?(inRange(S.settings.darkFrom,S.settings.darkTo)?'dark':'coquette'):S.settings.mode==='formaldark'?'formal':S.settings.mode;
 const STK={coquette:['c-bow','c-envelope','c-laceheart','c-gingheart','c-gingframe','c-star','c-anatomy','c-frame','c-redheart','c-rose','c-heart1','c-heart2','c-pearls','c-photo','c-lady','c-cherries','c-perfume'],
  dark:['d-ribbon','d-corset','d-mirror','d-ringbox','d-cherries','d-lacebow','d-perfume','d-pearls','d-bouquet','d-heels','d-velvetbow','d-key','d-necklace','d-headband','d-rose','d-heartmirror','d-earring','d-perfume2','d-teacup','d-books','d-lipstick','d-blackbow','d-garter','d-cherries2','d-candle','d-bow2']};
 function layoutBg(s){const W=innerWidth,H=innerHeight,key=s+W+'x'+H,bg=$('bg');if(bg.dataset.k===key)return;bg.dataset.k=key;
@@ -767,11 +822,11 @@ function layoutBg(s){const W=innerWidth,H=innerHeight,key=s+W+'x'+H,bg=$('bg');i
  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){if(rnd()<.38)continue;const sz=Math.min(cw,ch)*(.5+rnd()*.2),x=c*cw+rnd()*(cw-sz),y=r*ch+rnd()*(ch-sz),rot=Math.round((rnd()-.5)*24),k=list[n++%list.length];
   out+=`<img src="st/${k}.webp" alt="" style="left:${x|0}px;top:${y|0}px;width:${sz|0}px;height:${sz|0}px;transform:rotate(${rot}deg)">`}
  bg.innerHTML=out;const hd=$('hdeco');hd.src=s==='dark'?'st/d-velvetbow.webp':'st/c-bow.webp';hd.style.width='76px'}
-function applyLook(){const s=skin(),r=document.documentElement,fd=S.settings.mode==='formaldark';r.dataset.skin=s;r.classList.toggle('fdark',fd);r.style.setProperty('--fs',S.settings.fs[s]||1);
+function applyLook(){const s=skin(),r=document.documentElement,fd=S.settings.mode==='formaldark';r.dataset.skin=s;r.classList.toggle('fdark',fd);r.classList.toggle('sdark',s==='syrup'&&sdark());r.style.setProperty('--fs',S.settings.fs[s]||1);
  $('nightf').style.display=S.settings.filter&&(S.settings.fAlways||inRange(S.settings.fFrom,S.settings.fTo))?'block':'none';{const L=S.settings.fLevel??1,dk=s==='dark'||fd,nf=$('nightf');nf.style.setProperty('--nfc','rgb(255 237 212)')}
  $('tag').textContent='Pretty, but make it work.';
 
- document.querySelector('meta[name=theme-color]').content=s==='dark'?'#1b0c0f':fd?'#121a26':s==='formal'?'#3a5a86':'#a8323e'}
+ document.querySelector('meta[name=theme-color]').content=s==='syrup'?(sdark()?'#36121f':'#f8e5e6'):s==='dark'?'#1b0c0f':fd?'#121a26':s==='formal'?'#3a5a86':'#a8323e'}
 const deco=()=>'';
 
 /* ---------- helpers ---------- */
@@ -842,7 +897,8 @@ const BICO={today:1,water:1,boards:1,recipes:1,meals:1,spaces:1,langs:1,cald:1,s
  <path d="M160 112 C182 112 188 132 186 150 C184 170 174 182 162 186" class="cfl" stroke-width="3.2"/>
  <path d="M52 132 C52 112 60 98 72 90" stroke="#ffffff" stroke-width="4" opacity=".7"/>
  <g transform="translate(150 54)" stroke="#a7bcd8" stroke-width="1.8"><path d="M0 -9V9M-7.8 -4.5L7.8 4.5M-7.8 4.5L7.8 -4.5"/></g>${over?`<g class="spill"><path d="M76 39 C66 40 58 46 52 56 C46 66 42 80 39 98 C36 120 35 150 35 180 C35 205 36 228 40 244" stroke="#b9cbe3" stroke-width="7" opacity=".95"/><path d="M76 39 C66 40 58 46 52 56 C46 66 42 80 39 98" stroke="#7f9cc4" stroke-width="2"/><path d="M124 39 C134 40 140 44 144 50" stroke="#b9cbe3" stroke-width="6"/><ellipse cx="96" cy="248" rx="80" ry="8" fill="#d6e2f0" stroke="#8aa4c6" stroke-width="1.8"/><circle class="drop d1" cx="30" cy="120" r="3.5" fill="#9fb7d8"/><circle class="drop d2" cx="25" cy="170" r="3" fill="#9fb7d8"/><circle class="drop d3" cx="150" cy="62" r="3" fill="#9fb7d8"/></g>`:''}</svg></span>`};
-const cara=(st,cls,alt,over)=>skin()==='formal'?caraF(st,cls,alt,over):`<span class="cara ${cls}${over?' over':''}" role="img" aria-label="${esc(alt||'')}"${alt?'':' aria-hidden="true"'}><img src="art/carafe-fill.png" alt="" style="filter:grayscale(${(Math.pow(1-Math.min(1,st),1.5)*.85).toFixed(2)}) opacity(${(.8+.2*Math.min(1,st)).toFixed(2)})"><img src="art/carafe-line.png" alt="">${over?'<svg class="cspill" viewBox="0 0 200 260" aria-hidden="true"><circle class="drop d1" cx="60" cy="46" r="4" fill="var(--accent2)"/><circle class="drop d2" cx="48" cy="70" r="3" fill="var(--accent2)"/><ellipse cx="100" cy="250" rx="90" ry="8" fill="var(--accent2)" opacity=".55"/><circle class="drop d1" cx="28" cy="128" r="4" fill="var(--accent2)"/><circle class="drop d2" cx="20" cy="156" r="3" fill="var(--accent2)"/><circle class="drop d3" cx="178" cy="62" r="3.5" fill="var(--accent2)"/></svg>':''}</span>`;const ARTI={run:'shoes',note:'diary',book:'books',books:'books',cap:'diary',basket:'basket'};const artImg=(k,w)=>`<img class="art" src="art/${k}.png" alt="" width="${w||120}" height="${w||120}" loading="lazy">`;
+const cara=(st,cls,alt,over)=>skin()==='formal'?caraF(st,cls,alt,over):caraS(st,cls,alt,over);
+const ARTI={run:'shoes',note:'diary',book:'books',books:'books',cap:'diary',basket:'basket'};const artImg=(k,w)=>`<img class="art" src="art/${k}.png" alt="" width="${w||120}" height="${w||120}" loading="lazy">`;
 const emptyNice=(icon,msg,cta)=>`<div class="empty">${ARTI[icon]?artImg(ARTI[icon]):ic(icon).replace('<svg','<svg width="38" height="38"')}<p>${esc(msg)}</p>${cta?`<button class="linkbtn" data-act="focusadd">${esc(cta)}</button>`:''}</div>`;
 function rList(){const l=L();if(!l){nav('home');return}if(l.type==='books')return rBooks(l);if(l.type==='people')return rPeople(l);const T=TYPES[l.type]||TYPES.check;if(l.type==='grocery'){l.shops=l.shops||[];let ch=false;l.items.forEach(i=>{if(!i.shop)return;const v=i.shop.trim(),m=l.shops.find(x=>x.toLowerCase()===v.toLowerCase());if(m){if(i.shop!==m){i.shop=m;ch=true}}else if(v){l.shops.push(v);i.shop=v;ch=true}else{delete i.shop;ch=true}});if(ch)save()}
  const shop=l.type==='grocery'&&l.shop&&(l.shops||[]).includes(l.shop)?l.shop:'';
@@ -956,17 +1012,48 @@ function rAlbum(){const a=A();if(!a){nav('albums');return}
  ${(()=>{const ln=S.boards.flatMap(b=>b.items.filter(i=>i.album===a.id).map(i=>b.name+': '+(i.title||'goal')));return ln.length?`<p class="muted" style="margin:-4px 0 10px">${ic('star').replace('<svg','<svg width="14" height="14" style="vertical-align:-2px"')} Linked to ${esc(ln.join(', '))}</p>`:''})()}
  ${a.photos.length?`<div class="mas">${phSorted(a.photos).map(p=>`<button data-ph="${p.id}" aria-label="Open photo">${pimg(p)}</button>`).join('')}</div>`:'<div class="empty">'+artImg('album',110)+'<p>No photos yet. Add the first one.</p></div>'}`}
 
+/* ---------- syrup themes: the filling carafe and the mascots ---------- */
+const sleepy=()=>inRange(S.settings.fFrom,S.settings.fTo);
+/* one face for everybody: awake, asleep, or happy */
+const face=(x,y,k,m)=>`<g transform="translate(${x} ${y}) scale(${k})" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" fill="none">${m==='z'?'<path d="M-15 0q5 5 10 0M5 0q5 5 10 0"/><circle cx="0" cy="9" r="2"/>':m==='h'?'<path d="M-15 2q5 -7 10 0M5 2q5 -7 10 0M-6 8q6 8 12 0"/>':'<g class="eyes" fill="var(--ink)" stroke="none"><ellipse cx="-10" cy="0" rx="3.4" ry="4.2"/><ellipse cx="10" cy="0" rx="3.4" ry="4.2"/></g><path d="M-4 8q4 5 8 0"/>'}<g fill="var(--ka)" stroke="none" opacity=".55"><ellipse cx="-19" cy="8" rx="4.5" ry="3"/><ellipse cx="19" cy="8" rx="4.5" ry="3"/></g></g>`;
+let lastLv=0;
+const caraS=(st,cls,alt,over)=>{st=Math.max(0,Math.min(1,+st||0));const syr=skin()==='syrup',main=cls==='carafe',id='cs'+uid(),Y=v=>+(238-(238-(over?46:70))*v).toFixed(1),y=Y(st),from=Y(main?lastLv:0);if(main)lastLv=st;
+ const body='M75 40H125L123 64C156 78 172 110 172 148C172 208 142 240 100 240C58 240 28 208 28 148C28 110 44 78 77 64Z',wave=(a,b)=>`M-50 0q25 ${a} 50 0t50 0t50 0t50 0t50 0t50 0t50 0V${b}H-50Z`;
+ return `<span class="cara caraS ${cls}" role="img" aria-label="${esc(alt||'')}"${alt?'':' aria-hidden="true"'}><svg viewBox="0 0 212 260" fill="none" stroke-linecap="round" stroke-linejoin="round" style="--fy:${from}px">
+ <defs><clipPath id="${id}"><path d="${body}"/></clipPath><linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sy2)"/><stop offset="1" style="stop-color:var(--sy1)"/></linearGradient><radialGradient id="${id}b"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+ <path d="M166 104C196 102 206 126 202 150C198 176 184 188 166 190" stroke="var(--syg)" stroke-width="9" opacity=".45"/>
+ <path d="${body}" fill="var(--sy1)" opacity=".16"/>
+ <g clip-path="url(#${id})">${st>0?`<g class="lv" style="transform:translateY(${y}px)"><g class="wv b"><path d="${wave(9,260)}" fill="var(--sy1)" opacity=".6" transform="translate(0 -5)"/></g><g class="wv"><path d="${wave(-9,260)}" fill="url(#${id}a)" opacity=".86"/></g>
+ ${st>.18?`<g class="fl"><g transform="translate(132 13)"><path d="M-9 3Q-6 -14 6 -20Q8 -8 11 5" stroke="#8fae84" stroke-width="2.6"/><circle cx="-10" cy="10" r="10" fill="var(--sy2)"/><circle cx="11" cy="12" r="10" fill="var(--sy2)"/><ellipse cx="-13" cy="6" rx="3" ry="2" fill="#fff" opacity=".8"/><ellipse cx="8" cy="8" rx="3" ry="2" fill="#fff" opacity=".8"/></g></g>`:''}</g>`:''}
+ <ellipse cx="108" cy="230" rx="62" ry="34" fill="url(#${id}b)" opacity="${syr||skin()==='coquette'?.8:.35}"/></g>
+ <path d="${body}" stroke="var(--syg)" stroke-width="3.4" opacity=".75"/><path d="M69 40H131" stroke="var(--syg)" stroke-width="8" opacity=".75"/>
+ <path d="M44 138C46 114 56 98 70 88" stroke="#fff" stroke-width="7" opacity=".75"/><circle cx="43" cy="156" r="3.6" fill="#fff" opacity=".75"/>
+ ${syr?face(100,166,1.15,sleepy()?'z':st>=1?'h':''):''}
+ ${over?`<ellipse cx="100" cy="250" rx="88" ry="8" fill="var(--sy1)" opacity=".7"/><path d="M73 42C52 52 30 80 22 118" stroke="var(--sy1)" stroke-width="7" opacity=".85"/><g fill="var(--sy2)"><circle class="drop d1" cx="20" cy="136" r="4"/><circle class="drop d2" cx="18" cy="170" r="3.4"/><circle class="drop d3" cx="24" cy="200" r="3.4"/></g>`:''}</svg></span>`};
+const MASC={home:'cherry',habits:'cherry',todos:'cherry',notes:'cloud',spaces:'cloud',boards:'star',board:'star',albums:'heart',album:'heart',lists:'heart'};
+function mascot(kind){const z=sleepy(),m=z?'z':'',id='m'+uid(),drop=(shape,k,hx,hy)=>`<g fill="var(${k})" opacity=".8">${shape}</g><g fill="url(#${id})">${shape}</g><ellipse cx="${hx}" cy="${hy}" rx="5" ry="3" fill="#fff" opacity=".95" transform="rotate(-24 ${hx} ${hy})"/>`;
+ const cl='<path d="M26 78C10 78 6 58 21 52C20 34 42 26 51 38C62 26 84 36 80 53C96 58 91 78 76 78Z"/>',stp='<path d="M50 18L60 40L84 43L66 59L71 82L50 70L29 82L34 59L16 43L40 40Z" stroke-width="13" stroke-linejoin="round" stroke="var(--kd)"/>',ht='<path d="M50 84C22 68 10 52 14 36C18 20 40 18 50 34C60 18 82 20 86 36C90 52 78 68 50 84Z"/>';
+ const art=kind==='cherry'?`<path d="M28 48Q34 20 56 10Q68 24 73 46" stroke="#86a57d" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M56 10Q70 0 83 11Q69 21 56 10" fill="#a9c5a0"/>${drop('<circle cx="27" cy="64" r="25"/>','--ka',17,49)}${drop('<circle cx="74" cy="66" r="25"/>','--ka',64,51)}${face(27,64,.62,m)}${face(74,66,.62,m)}`
+  :kind==='cloud'?drop(cl,'--kb',34,42)+face(51,60,.95,m):kind==='star'?drop(stp,'--kd',46,27)+face(50,53,.85,m):drop(ht,'--ka',27,34)+face(50,48,.95,m);
+ return `<button class="masc${z?' z':''}" data-masc aria-label="Say hi"><svg viewBox="0 0 102 94" aria-hidden="true"><defs><radialGradient id="${id}" cx=".55" cy=".98" r=".62"><stop offset="0" stop-color="#fff" style="stop-opacity:var(--lo)"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>${art}${z?'<text class="zz" x="86" y="22" font-size="17" font-weight="800" fill="var(--accent)">z</text>':''}</svg></button>`}
+function placeMascot(){document.querySelectorAll('.masc').forEach(x=>x.remove());if(skin()!=='syrup'||!MASC[page])return;
+ if(page==='home'){document.querySelector('header').insertAdjacentHTML('beforeend',mascot('cherry'));return}
+ const h=document.querySelector('#p-'+page+'>.top h2');if(h)h.insertAdjacentHTML('afterend',mascot(MASC[page]))}
+function mjump(){setTimeout(()=>{if(skin()!=='syrup')return;document.querySelectorAll('.masc,.caraS').forEach(x=>{x.classList.remove('j');void x.offsetWidth;x.classList.add('j');setTimeout(()=>x.classList.remove('j'),800)})},30)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-masc],[data-w],.tick,.hc'))mjump()});
+document.addEventListener('submit',e=>{if(e.target.id==='wf')mjump()});
+
 /* ---------- water ---------- */
 function rWater(){const t=TODAY(),g=S.settings.goal,w=waterOf(t),p=Math.min(1,w/g),lvl=320-p*245,N=S.settings.glasses,per=g/N;
  const step=Math.min(1,Math.floor(w/per+.001)/N),fullNow=w>=g;
- const svg=`<div class="cwrap${fullNow?' full':''}">${cara(p,'carafe',(w>g?'Overflowing carafe, ':'Carafe of lemon water, ')+Math.round(w/g*100)+' percent',w>g)}${fullNow?'<svg class="spark" aria-hidden="true"><use href="#spk"/></svg><svg class="spark s2" aria-hidden="true"><use href="#spk"/></svg>':''}</div>`;
+ const svg=`<div class="cwrap${fullNow?' full':''}">${cara(p,'carafe',(w>g?'Overflowing carafe, ':'Carafe, ')+Math.round(w/g*100)+' percent',w>g)}${fullNow?'<svg class="spark" aria-hidden="true"><use href="#spk"/></svg><svg class="spark s2" aria-hidden="true"><use href="#spk"/></svg>':''}</div>`;
  const gl=Array.from({length:N},(_,i)=>{const f=Math.max(0,Math.min(1,(w-i*per)/per));return `<svg viewBox="0 0 26 34" aria-hidden="true"><defs><clipPath id="g${i}"><path d="M3 2H23L20 32H6Z"/></clipPath></defs><rect clip-path="url(#g${i})" x="0" y="${34-f*32}" width="26" height="34" fill="var(--accent2)"/><path d="M3 2H23L20 32H6Z" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round"/></svg>`}).join('');
  const wk=Array.from({length:7},(_,i)=>addD(t,i-6)),mx=Math.max(g,...wk.map(waterOf));
  const log=(S.water[t]||[]);
  const wat=S.waterAt[t]||[],wn=S.waterN[t]||[],wlog=log.map((v,i)=>({v,at:wat[i],n:wn[i]})).reverse(),lastAt=wat.length?wat[wat.length-1]:0;
  $('p-water').innerHTML=`<div class="top">${back('home')}<h2>Water & coffee</h2><button class="ib" data-act="wset" aria-label="Water settings" style="margin-left:auto">${ic('gear')}</button></div>
  <div class="card"><div class="wtop">${svg}<div><p class="big">${ml(w)}</p><p class="muted" style="font-size:1rem">of ${ml(g)} today · ${Math.round(p*100)}%</p>
-  <p class="muted">${p>=1?'Full colour. You did it.':p>=.75?'Almost in full colour, keep sipping.':p>=.4?'The colours are coming back.':p>0?'Every glass adds a little colour.':'Start with a glass to bring the carafe to life.'}</p>
+  <p class="muted">${p>=1?'Full to the brim. You did it.':p>=.75?'Almost full, keep sipping.':p>=.4?'Filling up nicely.':p>0?'Every glass fills it a little more.':'Start with a glass to fill the carafe.'}</p>
   <div class="chips">${S.cups.map(c=>`<button class="chip" data-w="${c.ml}" data-wn="${esc(c.n)}">+ ${c.n?esc(c.n)+' · ':''}${c.ml} ml</button>`).join('')}</div>
   <form class="addf" id="wf"><input name="ml" inputmode="numeric" placeholder="Other ml" style="flex:1 1 80px"><button class="go">Add</button></form>
   ${log.length?`<button class="chip" data-act="wundo">Undo last (${log[log.length-1]} ml)</button>`:''}</div></div>
@@ -977,11 +1064,11 @@ function rWater(){const t=TODAY(),g=S.settings.goal,w=waterOf(t),p=Math.min(1,w/
 /* ---------- settings ---------- */
 function rSet(){const s=S.settings,sk=skin();const sw=(k,on)=>`<span class="sw"><input type="checkbox" data-set="${k}" ${on?'checked':''}><span></span></span>`;
  $('p-set').innerHTML=`<div class="top"><h2>Settings</h2></div>
- <div class="card set"><h3>Theme</h3><div class="chips">${[['auto','By time'],['coquette','Light'],['dark','Dark'],['formal','Formal light'],['formaldark','Formal dark']].map(([k,n])=>`<button class="chip${s.mode===k?' on':''}" data-mode="${k}">${n}</button>`).join('')}</div>
-  ${s.mode==='auto'?`<label>Dark from <input type="time" data-set="darkFrom" value="${s.darkFrom}"></label><label>until <input type="time" data-set="darkTo" value="${s.darkTo}"></label><p class="muted">Light the rest of the day. Now showing: ${sk==='dark'?'Dark':'Light'}.</p>`:''}</div>
+ <div class="card set"><h3>Theme</h3><div class="chips">${[['auto','By time'],['coquette','Light'],['dark','Dark'],['formal','Formal light'],['formaldark','Formal dark']].map(([k,n])=>`<button class="chip${s.mode===k?' on':''}" data-mode="${k}">${n}</button>`).join('')}</div><p class="muted" style="margin:0 0 6px">New: syrup</p><div class="chips">${[['syrup','Syrup light'],['syrupdark','Syrup dark'],['syrupauto','Syrup by time']].map(([k,n])=>`<button class="chip${s.mode===k?' on':''}" data-mode="${k}">${n}</button>`).join('')}</div>
+  ${s.mode==='auto'||s.mode==='syrupauto'?`<label>Dark from <input type="time" data-set="darkFrom" value="${s.darkFrom}"></label><label>until <input type="time" data-set="darkTo" value="${s.darkTo}"></label><p class="muted">Light the rest of the day. Now showing: ${sk==='dark'||sdark()?'Dark':'Light'}.</p>`:''}</div>
  <div class="card set"><h3>Night filter</h3><label>Warm filter against blue light ${sw('filter',s.filter)}</label>
   ${s.filter?`<label>Always on ${sw('fAlways',s.fAlways)}</label>${s.fAlways?'':`<label>From <input type="time" data-set="fFrom" value="${s.fFrom}"></label><label>until <input type="time" data-set="fTo" value="${s.fTo}"></label>`}<p class="muted sm" style="margin:0">${(s.fAlways||inRange(s.fFrom,s.fTo))?'On now.':`Off now: it turns on at ${s.fFrom}.`}</p>`:''}</div>
- <details class="card set fold"><summary>Text size</summary>${[['coquette','Light'],['dark','Dark'],['formal','Formal']].map(([k,n])=>`<label>${n}<span class="fsz"><button class="ib" data-fs="${k}|-1" aria-label="Smaller">A−</button><b>${Math.round((s.fs[k]||1)*100)}%</b><button class="ib" data-fs="${k}|1" aria-label="Bigger">A+</button></span></label>`).join('')}</details>
+ <details class="card set fold"><summary>Text size</summary>${[['coquette','Light'],['dark','Dark'],['formal','Formal'],['syrup','Syrup']].map(([k,n])=>`<label>${n}<span class="fsz"><button class="ib" data-fs="${k}|-1" aria-label="Smaller">A−</button><b>${Math.round((s.fs[k]||1)*100)}%</b><button class="ib" data-fs="${k}|1" aria-label="Bigger">A+</button></span></label>`).join('')}</details>
  <div class="card set"><h3>Reminders</h3><p class="muted">Shown inside the app while it's open.</p>
   <label>Water reminder ${sw('remWater',s.remWater)}</label>${s.remWater?`<label>If I haven't drunk for (hours) <input type="number" min="1" max="6" data-set="remEvery" value="${s.remEvery}" style="width:80px"></label><label>From <input type="time" data-set="remFrom" value="${s.remFrom}"></label><label>until <input type="time" data-set="remTo" value="${s.remTo}"></label>`:''}
   <label>Plan-my-day reminder ${sw('remTodo',s.remTodo)}</label>${s.remTodo?`<label>From <input type="time" data-set="remTodoAt" value="${s.remTodoAt}"></label>`:''}</div>
@@ -992,7 +1079,7 @@ function rSet(){const s=S.settings,sk=skin();const sw=(k,on)=>`<span class="sw">
  <div class="card set"><h3>Water</h3><label>Daily goal (ml) <input type="number" min="500" max="6000" step="100" data-set="goal" value="${s.goal}" style="width:110px"></label><label>Glasses shown <input type="number" min="4" max="20" data-set="glasses" value="${s.glasses}" style="width:90px"></label></div>
  <div class="card set"><h3>Home</h3><p class="muted">Pick the bubbles you use and put your favourites at the top.</p><button class="go alt" data-act="bubbles">Choose and order bubbles</button></div>
  ${installCard(false)}<div class="card set"><h3>Help</h3><p class="muted">Forgot where things are?</p><button class="go alt" data-act="tour">Show the welcome tour again</button></div>
- ${GH&&UID?`<div class="card set"><h3>Account</h3><p class="muted">Signed in as <b>${esc(UEMAIL)}</b>. Your lists and photos sync on every device where you sign in.</p><div class="btns"><button class="go alt" data-act="chpw">Change password</button><button class="go ghost" data-act="signout">Sign out</button></div><button class="linkbtn" data-act="signoutall" data-confirm="Sign out everywhere" data-cfmsg="Cherry will close on every phone and computer where you are signed in, this one too. Your lists and photos stay safe online; you sign in again with your email and password." data-cfyes="Sign out everywhere" style="margin-top:10px">Sign out of all devices</button><p class="muted" style="font-size:.75rem;margin:10px 0 0;opacity:.7">Version 28 Dec, 09:35</p></div>`:''}
+ ${GH&&UID?`<div class="card set"><h3>Account</h3><p class="muted">Signed in as <b>${esc(UEMAIL)}</b>. Your lists and photos sync on every device where you sign in.</p><div class="btns"><button class="go alt" data-act="chpw">Change password</button><button class="go ghost" data-act="signout">Sign out</button></div><button class="linkbtn" data-act="signoutall" data-confirm="Sign out everywhere" data-cfmsg="Cherry will close on every phone and computer where you are signed in, this one too. Your lists and photos stay safe online; you sign in again with your email and password." data-cfyes="Sign out everywhere" style="margin-top:10px">Sign out of all devices</button><p class="muted" style="font-size:.75rem;margin:10px 0 0;opacity:.7">Version 29 Dec, 07:55</p></div>`:''}
  <div class="card set"><h3>Import & export</h3><p class="muted">Everything saves by itself to your account. Export makes one backup file with your photos inside, to keep safe or to move your app to another version.</p>
   <div class="btns"><button class="go" data-act="export">Export backup</button><label class="go alt upl">Import backup<input type="file" id="impf" accept=".json,application/json"></label><button class="go alt" data-act="backup">Copy backup</button></div></div>`}
 
@@ -1721,7 +1808,7 @@ document.addEventListener('change',e=>{const f=e.target.closest&&e.target.closes
  if(e.target.name==='pre'&&sets[e.target.value])f.querySelectorAll('[name=wd]').forEach(c=>c.checked=sets[e.target.value].includes(+c.value));
  if(e.target.name==='wd'){const v=[...f.querySelectorAll('[name=wd]:checked')].map(c=>c.value).join(''),k=v==='0123456'?'all':v==='01234'?'wk':v==='56'?'we':'custom';const r=f.querySelector(`[name=pre][value=${k}]`);if(r)r.checked=true}},true);
 function cele(k,title,sub){let o=$('cele');if(!o){o=document.createElement('div');o.id='cele';document.body.appendChild(o);o.onclick=()=>o.classList.remove('show')}
- o.innerHTML=`<div class="celec">${artImg(k,150)}<b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;o.classList.add('show');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}clearTimeout(cele.t);cele.t=setTimeout(()=>o.classList.remove('show'),2600)}
+ o.innerHTML=`<div class="celec">${k==='carafe'?cara(1,'popimg',''):artImg(k,150)}<b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;o.classList.add('show');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}clearTimeout(cele.t);cele.t=setTimeout(()=>o.classList.remove('show'),2600)}
 /* ---------- events for the new pages ---------- */
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;let hit=true;
  if(d.sta){st.area=d.sta;render()}
@@ -2122,7 +2209,7 @@ const ROOT={hroutine:'cal',gall:'groc',guide:'cal',favs:'groc',pantry:'groc',ghi
 const PAGES={favs:rFavs,pantry:rPantry,ghist:rGhist,cald:rCald,calist:rCalist,study:rStudy,groc:rGroc,gall:rGall,routine:rRoutine,recipes:rRecipes,recipe:rRecipe,boards:rBoards,board:rBoard,home:rHome,list:rList,cal:rCal,day:rDay,todos:rTodos,habits:rHabits,habit:rHabit,hroutine:rHroutine,guide:rGuide,albums:rAlbums,album:rAlbum,water:rWater,notes:rNotes,note:rNote,stats:rStats,meals:rMeals,langs:rLangs,lang:rLang,moves:rMoves,hobbies:rHobbies,hobby:rHobby,proj:rProj,spaces:rSpaces,space:rSpace,set:rSet};
 function render(){applyLook();const d=new Date();$('date').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
  for(const p in PAGES)$('p-'+p).style.display=p===page?'':'none';document.body.classList.toggle('guiding',page==='guide');if(page!=='guide'&&typeof gStop==='function')gStop();
- document.querySelector('header').style.display=page==='home'?'':'none';PAGES[page]();oneAdd();if(typeof pdfLink==='function')pdfLink();hydrate();bindSort();renderAlerts();renderTimers();setTimeout(checkPop,600);if(page==='board')vbBind();
+ document.querySelector('header').style.display=page==='home'?'':'none';PAGES[page]();placeMascot();oneAdd();if(typeof pdfLink==='function')pdfLink();hydrate();bindSort();renderAlerts();renderTimers();setTimeout(checkPop,600);if(page==='board')vbBind();
  const root=ROOT[page]||page;$('tabs').innerHTML=TABS.map(([k,n,i])=>`<button class="${root===k?'on':''}" data-go="${k}">${ic(i)}${n}</button>`).join('')}
 const navStack=[];let ignorePop=false;
 const snap=()=>({page,cur,aid,bid,rid,hid,sel,nid,cfid:typeof cfid==='undefined'?'':cfid,clid:typeof clid==='undefined'?'':clid,rtid:typeof rtid==='undefined'?'':rtid});
