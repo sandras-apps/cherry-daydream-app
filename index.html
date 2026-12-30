@@ -1148,9 +1148,9 @@ function rAlbums(){$('p-albums').innerHTML=`<div class="top"><h2>Albums</h2></di
  <button class="ab new" data-act="newalbum"><span class="cv" style="background:none">${ic('plus').replace('<svg','<svg style="width:36px;height:36px"')}</span><b>New album</b><small>&nbsp;</small></button></div>`}
 function rAlbum(){const a=A();if(!a){nav('albums');return}
  $('p-album').innerHTML=`<div class="top">${back('albums')}<h2>${esc(a.name)}</h2><button class="ib" data-act="editalbum" aria-label="Edit album">${ic('pen')}</button></div>
- <div class="chips"><label class="go upl">${ic('plus').replace('<svg','<svg width="20" height="20"')} Add photos or videos<input type="file" id="pf" accept="image/*,video/*" multiple></label></div><p class="muted" id="upm" aria-live="polite">${upMsg}</p>
+ <div class="chips"><label class="go upl">${ic('plus').replace('<svg','<svg width="20" height="20"')} Add photos or videos<input type="file" id="pf" accept="image/*,video/*" multiple></label></div><p class="muted upm" id="upm" aria-live="polite">${upLine()}</p>
  ${(()=>{const ln=S.boards.flatMap(b=>b.items.filter(i=>i.album===a.id).map(i=>b.name+': '+(i.title||'goal')));return ln.length?`<p class="muted" style="margin:-4px 0 10px">${ic('star').replace('<svg','<svg width="14" height="14" style="vertical-align:-2px"')} Linked to ${esc(ln.join(', '))}</p>`:''})()}
- ${a.photos.length?`<div class="mas">${masCols(phSorted(a.photos),p=>`<button data-ph="${p.id}" data-pid="${p.id}" aria-label="${p.v?'Open video':'Open photo'}">${pimg(p)}${p.v?`<span class="vbd"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1v10l8-5z"/></svg>${vLen(p.v.d)}</span>`:''}</button>`)}</div>`:'<div class="empty">'+artImg('album',110)+'<p>No photos yet. Add the first one.</p></div>'}${a.photos.some(p=>p.v)?`<p class="muted" style="margin-top:14px;text-align:center">All your videos: ${vMB(vTotal())}${GH?' of the 1 GB your account shares with photos':''}</p>`:''}`}
+ ${a.photos.length?`<div class="mas">${masCols(phSorted(a.photos),p=>`<button data-ph="${p.id}" data-pid="${p.id}" aria-label="${p.v?'Open video':'Open photo'}">${pimg(p)}${vBadge(p)}</button>`)}</div>`:'<div class="empty">'+artImg('album',110)+'<p>No photos yet. Add the first one.</p></div>'}${a.photos.some(p=>p.v)?`<p class="muted" style="margin-top:14px;text-align:center">All your videos: ${vMB(vTotal())}${GH?' of the 1 GB your account shares with photos':''}</p>`:''}`}
 
 /* syrup themes: plain rounded icons in place of the detailed drawings */
 const SI={cal:'<rect class="f" x="5" y="7" width="22" height="20" rx="6"/><path d="M5 13.500H27M11 4.500V9M21 4.500V9"/><circle class="s" cx="16" cy="20" r="2.6"/>',
@@ -1261,7 +1261,7 @@ function rSet(){const s=S.settings,sk=skin();const sw=(k,on)=>`<span class="sw">
  <div class="card set"><h3>Water</h3><label>Daily goal (ml) <input type="number" min="500" max="6000" step="100" data-set="goal" value="${s.goal}" style="width:110px"></label><label>Glasses shown <input type="number" min="4" max="20" data-set="glasses" value="${s.glasses}" style="width:90px"></label></div>
  <div class="card set"><h3>Home</h3><p class="muted">Pick the bubbles you use and put your favourites at the top.</p><button class="go alt" data-act="bubbles">Choose and order bubbles</button></div>
  ${installCard(false)}<div class="card set"><h3>Help</h3><p class="muted">Forgot where things are?</p><button class="go alt" data-act="tour">Show the welcome tour again</button></div>
- ${GH&&UID?`<div class="card set"><h3>Account</h3><p class="muted">Signed in as <b>${esc(UEMAIL)}</b>. Your lists and photos sync on every device where you sign in.</p><div class="btns"><button class="go alt" data-act="chpw">Change password</button><button class="go ghost" data-act="signout">Sign out</button></div><button class="linkbtn" data-act="signoutall" data-confirm="Sign out everywhere" data-cfmsg="Cherry will close on every phone and computer where you are signed in, this one too. Your lists and photos stay safe online; you sign in again with your email and password." data-cfyes="Sign out everywhere" style="margin-top:10px">Sign out of all devices</button><p class="muted" style="font-size:.75rem;margin:10px 0 0;opacity:.7">Version 30 Dec, 09:45</p></div>`:''}
+ ${GH&&UID?`<div class="card set"><h3>Account</h3><p class="muted">Signed in as <b>${esc(UEMAIL)}</b>. Your lists and photos sync on every device where you sign in.</p><div class="btns"><button class="go alt" data-act="chpw">Change password</button><button class="go ghost" data-act="signout">Sign out</button></div><button class="linkbtn" data-act="signoutall" data-confirm="Sign out everywhere" data-cfmsg="Cherry will close on every phone and computer where you are signed in, this one too. Your lists and photos stay safe online; you sign in again with your email and password." data-cfyes="Sign out everywhere" style="margin-top:10px">Sign out of all devices</button><p class="muted" style="font-size:.75rem;margin:10px 0 0;opacity:.7">Version 30 Dec, 11:00</p></div>`:''}
  <div class="card set"><h3>Import & export</h3><p class="muted">Everything saves by itself to your account. Export makes one backup file with your photos inside, to keep safe or to move your app to another version.</p>
   <div class="btns"><button class="go" data-act="export">Export backup</button><label class="go alt upl">Import backup<input type="file" id="impf" accept=".json,application/json"></label><button class="go alt" data-act="backup">Copy backup</button></div></div>`}
 
@@ -1854,12 +1854,13 @@ function rCald(){if(cfid&&!CF(cfid))cfid='';const f=CF(cfid),kids=cfKids(cfid).s
  const path=cfPath(cfid);
  $('p-cald').innerHTML=`<div class="top"><button class="ib" data-act="cfup" aria-label="Back">${ic('back')}</button><h2>${esc(f.name)}</h2><button class="ib" data-act="cfedit" aria-label="Edit folder" style="margin-left:auto">${ic('pen')}</button><button class="ib" data-act="caladd" aria-label="Add">${ic('plus')}</button></div>
  <div class="crumb"><button data-act="cfgo" data-id="">Calderone</button>${path.map((x,i)=>`<span>›</span>${i===path.length-1?`<b>${esc(x.name)}</b>`:`<button data-act="cfgo" data-id="${x.id}">${esc(x.name)}</button>`}`).join('')}</div>
+ <p class="muted upm" aria-live="polite" style="margin:0 0 8px">${upLine()}</p>
  ${fgrid}
- ${ph.length?`<h3 class="lbl ch">Photos</h3><div class="cph">${ph.map(x=>`<button data-act="cph" data-id="${x.id}" aria-label="Open photo">${pimg(x.photo)}${okUrl(x.link)?`<i class="phlk">${ic('link')}</i>`:''}</button>`).join('')}</div>`:''}
+ ${ph.length?`<h3 class="lbl ch">${ph.some(x=>vOf(x))?'Photos & videos':'Photos'}</h3><div class="cph">${ph.map(x=>`<button data-act="cph" data-id="${x.id}" aria-label="${vOf(x)?'Open video':'Open photo'}">${pimg(x.photo)}${vBadge(x.photo)}${okUrl(x.link)?`<i class="phlk">${ic('link')}</i>`:''}</button>`).join('')}</div>`:''}
  ${nt.length?`<h3 class="lbl ch">Notes</h3>${nt.map(x=>`<button class="card cnote" data-act="cnote" data-id="${x.id}"><small>Note · ${nice(x.date||TODAY())}</small><b>${esc(x.title||'Untitled')}</b>${x.text?`<p>${esc(x.text)}</p>`:''}</button>`).join('')}`:''}
  ${ls.length?`<h3 class="lbl ch">Lists</h3>${ls.map(x=>`<button class="card clist" data-act="clopen" data-id="${x.id}"><div><b>${esc(x.name)}</b><small>${x.type==='check'?`Checklist · ${clDone(x)} of ${x.items.length} done`:`Wishlist · ${x.items.length} item${x.items.length===1?'':'s'}`}</small></div>${chev()}</button>`).join('')}`:''}
  ${lk.length?`<h3 class="lbl ch">Links</h3>${lk.map(x=>`<div class="card clink"><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${ic('link')}<div><b>${esc(x.title||lkHost(x.url)||x.url)}</b><small>${esc(lkHost(x.url))}</small>${x.note?`<p>${esc(x.note)}</p>`:''}</div></a><button class="ib sm" data-act="lkedit" data-id="${x.id}" aria-label="Edit link">${ic('pen')}</button></div>`).join('')}`:''}
- ${!kids.length&&!its.length?`<div class="empty">${ic('folder').replace('<svg','<svg width="38" height="38"')}<p>Empty for now. Add photos, notes, lists, links or another folder.</p><button class="linkbtn" data-act="caladd">Add something</button></div>`:''}`}
+ ${!kids.length&&!its.length?`<div class="empty">${ic('folder').replace('<svg','<svg width="38" height="38"')}<p>Empty for now. Add photos, videos, notes, lists, links or another folder.</p><button class="linkbtn" data-act="caladd">Add something</button></div>`:''}`}
 function rCalist(){const x=CI(clid);if(!x){nav('cald');return}const wish=x.type==='wish',tot=sumA(x.items.map(i=>+String(i.price||'').replace(',','.')||0)),dn=clDone(x);
  const rows=[...x.items.filter(i=>!i.done),...x.items.filter(i=>i.done)];
  $('p-calist').innerHTML=`<div class="top"><button class="ib" data-act="clback" aria-label="Back">${ic('back')}</button><h2>${esc(x.name)}</h2><button class="ib" data-act="cledit" aria-label="Edit list" style="margin-left:auto">${ic('pen')}</button></div>
@@ -1874,11 +1875,8 @@ function cfSheet(f,parent){const e=!!f;sheet(`<h2>${e?'Edit folder':'New folder'
  ${e?`<label>Inside<select class="field" name="parent"><option value="">Calderone (top level)</option>${cfOpts(f.parent,f.id)}</select></label>`:''}
  <button class="go">Save</button>${e?`<button type="button" class="linkbtn danger" data-act="cfdel" data-confirm="Delete this folder and everything inside it" style="justify-self:center">Delete folder</button>`:''}<button type="button" class="go ghost" data-act="close">Cancel</button></form>`);const fm=$('cff');fm.dataset.id=e?f.id:'';fm.dataset.parent=e?'':(parent||'')}
 function calAdd(){const f=CF(cfid);if(!f)return cfSheet(null,'');sheet(`<h2>Add to ${esc(f.name)}</h2><p class="muted sm" style="margin:-4px 0 12px">It goes in Calderone › ${esc(cfLabel(cfid))}</p>
- <div class="addg"><button data-act="cfnew2">${ic('folder')}Folder</button><label>${ic('img')}Photos<input type="file" id="calpf" accept="image/*" multiple hidden></label><button data-act="cnnew">${ic('note')}Note</button><button data-act="clnew" data-t="check">${ic('clist')}Checklist</button><button data-act="clnew" data-t="wish">${ic('bag')}Wishlist</button><button data-act="lknew">${ic('link')}Link</button></div>
- <p class="muted sm" id="calupm" style="text-align:center;margin:10px 0 0"></p><button class="go ghost" data-act="close" style="margin-top:8px;width:100%">Cancel</button>`)}
-async function calPhotos(files){const fid=cfid;if(!fid||!files.length)return;let ok=0,bad=0;for(let i=0;i<files.length;i++){const m=$('calupm');if(m)m.textContent=`Saving ${i+1} of ${files.length}…`;
- try{const b=await shrink(files[i],1600,.85);const ph=await storeBlob(b);S.cal.items.push({id:uid(),folder:fid,type:'photo',photo:ph,date:TODAY(),upd:Date.now()});ok++;save()}catch(e){bad++}}
- close();render();toast(bad?`${ok} saved, ${bad} couldn't be read`:`${ok} photo${ok===1?'':'s'} added`,null)}
+ <div class="addg"><button data-act="cfnew2">${ic('folder')}Folder</button><label>${ic('img')}Photos & videos<input type="file" id="calpf" accept="image/*,video/*" multiple hidden></label><button data-act="cnnew">${ic('note')}Note</button><button data-act="clnew" data-t="check">${ic('clist')}Checklist</button><button data-act="clnew" data-t="wish">${ic('bag')}Wishlist</button><button data-act="lknew">${ic('link')}Link</button></div>
+ <button class="go ghost" data-act="close" style="margin-top:8px;width:100%">Cancel</button>`)}
 function cnSheet(x){const e=!!x;x=x||{folder:cfid};sheet(`<h2>${e?'Note':'New note'}</h2><form id="cnf" style="display:grid;gap:10px">
  <label>Title<input class="field" name="title" value="${esc(x.title||'')}" placeholder="A little title" autocomplete="off"></label>
  <label>Note<textarea class="field" name="text" rows="9" placeholder="Write anything…">${esc(x.text||'')}</textarea></label>
@@ -1888,11 +1886,11 @@ function clSheet(x,t){const e=!!x;sheet(`<h2>${e?'Edit list':t==='wish'?'New wis
  <label>Name<input class="field" name="name" required value="${esc(e?x.name:'')}" placeholder="${t==='wish'||(e&&x.type==='wish')?'Souvenirs, Things for the flat…':'Before leaving, To pack…'}" autocomplete="off"></label>
  ${e?`<label>Folder<select class="field" name="folder">${cfOpts(x.folder)}</select></label>`:''}
  <button class="go">${e?'Save':'Create'}</button>${e?`<button type="button" class="linkbtn danger" data-act="cidel" data-id="${x.id}" data-confirm="Delete this list" style="justify-self:center">Delete list</button>`:''}<button type="button" class="go ghost" data-act="close">Cancel</button></form>`);const fm=$('clf');fm.dataset.id=e?x.id:'';fm.dataset.t=t||''}
-function cphSheet(x){sheet(`<div class="viewer">${pimg(x.photo)}</div><p class="muted">Added ${nice(x.date||TODAY())}</p>${okUrl(x.link)?`<div class="btns" style="margin:0 0 12px">${linkBtn(x.link)}</div>`:''}<form id="cphf" style="display:grid;gap:10px" data-id="${x.id}">
+function cphSheet(x){const v=vOf(x);sheet(`<div class="viewer">${v?vBox:pimg(x.photo)}</div><p class="muted">Added ${nice(x.date||TODAY())}${v?` · ${vLen(v.d)} · ${vMB(v.s)}`:''}</p>${okUrl(x.link)?`<div class="btns" style="margin:0 0 12px">${linkBtn(x.link)}</div>`:''}<form id="cphf" style="display:grid;gap:10px" data-id="${x.id}">
  <label>Link (optional)<input class="field" name="link" inputmode="url" autocapitalize="off" spellcheck="false" value="${esc(x.link||'')}" placeholder="Where it comes from, where to buy it…"></label>
  <label>Caption (optional)<input class="field" name="cap" value="${esc(x.cap||'')}" placeholder="A few words" autocomplete="off"></label>
  <label>Folder<select class="field" name="folder">${cfOpts(x.folder)}</select></label>
- <button class="go">Save</button><button type="button" class="linkbtn danger" data-act="cidel" data-id="${x.id}" data-confirm="Delete this photo" style="justify-self:center">Delete photo</button><button type="button" class="go ghost" data-act="close">Close</button></form>`);hydrate()}
+ <button class="go">Save</button><button type="button" class="linkbtn danger" data-act="cidel" data-id="${x.id}" data-confirm="Delete this ${v?'video':'photo'}" style="justify-self:center">Delete ${v?'video':'photo'}</button><button type="button" class="go ghost" data-act="close">Close</button></form>`);hydrate();if(v)vPlay(x.photo)}
 let cliNew=null;
 function cliSheet(i){const x=CI(clid),e=!!i,wish=x.type==='wish';i=i||{};cliNew=null;const cats=[...new Set(x.items.map(z=>z.cat).filter(Boolean))];
  sheet(`<h2>${e?'Edit item':'Add with details'}</h2><form id="clief" style="display:grid;gap:10px">
@@ -2093,7 +2091,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   case 'cfnew':hit=true;cfSheet(null,cfid);break;
   case 'cfnew2':hit=true;cfSheet(null,cfid);break;
   case 'cfedit':hit=true;cfSheet(CF(cfid));break;
-  case 'cfdel':{hit=true;const id=$('cff').dataset.id,f=CF(id);if(!f)break;const tr=new Set(cfTree(id)),oldF=S.cal.folders.slice(),oldI=S.cal.items.slice();S.cal.folders=S.cal.folders.filter(x=>!tr.has(x.id));S.cal.items=S.cal.items.filter(x=>!tr.has(x.folder));cfid=f.parent;close();save();render();toast('Folder deleted',()=>{S.cal.folders=oldF;S.cal.items=oldI});break}
+  case 'cfdel':{hit=true;const id=$('cff').dataset.id,f=CF(id);if(!f)break;const tr=new Set(cfTree(id)),oldF=S.cal.folders.slice(),oldI=S.cal.items.slice();S.cal.folders=S.cal.folders.filter(x=>!tr.has(x.id));vBin(oldI.filter(x=>tr.has(x.folder)).map(x=>x.photo));S.cal.items=S.cal.items.filter(x=>!tr.has(x.folder));cfid=f.parent;close();save();render();toast('Folder deleted',()=>{S.cal.folders=oldF;S.cal.items=oldI});break}
   case 'caladd':hit=true;calAdd();break;
   case 'cnnew':hit=true;cnSheet(null);break;
   case 'cnote':hit=true;cnSheet(CI(d.id));break;
@@ -2102,7 +2100,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   case 'clback':{hit=true;const x=CI(clid),top=navStack[navStack.length-1];if(top&&top.page==='cald'&&x&&top.cfid===x.folder)history.back();else{if(x)cfid=x.folder;nav('cald')}break}
   case 'cledit':hit=true;clSheet(CI(clid));break;
   case 'cph':hit=true;cphSheet(CI(d.id));break;
-  case 'cidel':{hit=true;const ix=S.cal.items.findIndex(x=>x.id===d.id);if(ix<0)break;const [x]=S.cal.items.splice(ix,1);close();save();if(page==='calist'){cfid=x.folder;nav('cald')}else render();toast((x.type==='photo'?'Photo':x.type==='note'?'Note':'List')+' deleted',()=>{S.cal.items.splice(ix,0,x)});break}
+  case 'cidel':{hit=true;const ix=S.cal.items.findIndex(x=>x.id===d.id);if(ix<0)break;const [x]=S.cal.items.splice(ix,1);vBin([x.photo]);close();save();if(page==='calist'){cfid=x.folder;nav('cald')}else render();toast((vOf(x)?'Video':x.type==='photo'?'Photo':x.type==='note'?'Note':'List')+' deleted',()=>{S.cal.items.splice(ix,0,x)});break}
   case 'clie':{hit=true;const x=CI(clid);if(x)cliSheet(d.id?x.items.find(z=>z.id===d.id):null);break}
   case 'clph':{hit=true;const x=CI(clid),i=x&&x.items.find(z=>z.id===d.id);if(i){sheet(`<div class="viewer">${pimg(i.photo)}</div><button class="go ghost" data-act="close" style="width:100%">Close</button>`);hydrate()}break}
   case 'cliphx':{hit=true;const id=$('clief').dataset.id,x=CI(clid),i=x&&x.items.find(z=>z.id===id);if(i){delete i.photo;save();cliSheet(i)}break}
@@ -2472,10 +2470,12 @@ async function hydrate(){hydrateSB();for(const im of document.querySelectorAll('
 async function shrink(f,max,q){const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',q))}catch(e){throw new Error('not a picture')}finally{URL.revokeObjectURL(u)}}
 /* videos: a still picture stands for the video everywhere, the film itself is in p.v {sb|local,t,s,d}.
    Big films are made lighter on the phone first (vendor/mediabunny.js), since one file can be 50 MB at most. */
-let upMsg='',upBusy=0;const VMAX=48e6;
+let upMsg='',upAt='',upBusy=0;const VMAX=48e6;
+const vOf=x=>x&&x.photo&&x.photo.v,vBadge=p=>p&&p.v?`<span class="vbd"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1v10l8-5z"/></svg>${vLen(p.v.d)}</span>`:'';
+const vBox='<video id="vplay" controls playsinline preload="metadata"></video><p class="muted" id="vmsg" aria-live="polite"></p>';
 const vLen=d=>{d=Math.round(+d||0);return Math.floor(d/60)+':'+pad(d%60)},vMB=b=>b>=1e9?(b/1e9).toFixed(1)+' GB':Math.max(1,Math.round(b/1e6))+' MB';
-const vAll=()=>{const m=new Map();for(const a of S.albums)for(const p of a.photos)if(p&&p.v)m.set(p.v.sb||p.v.local,p.v);return m},vTotal=()=>[...vAll().values()].reduce((n,v)=>n+(+v.s||0),0);
-const upSay=t=>{upMsg=t;const m=$('upm');if(m)m.textContent=t};
+const vAll=()=>{const m=new Map();for(const p of [...S.albums.flatMap(a=>a.photos),...S.cal.items.map(x=>x.photo)])if(p&&p.v)m.set(p.v.sb||p.v.local,p.v);return m},vTotal=()=>[...vAll().values()].reduce((n,v)=>n+(+v.s||0),0);
+const upHere=()=>page==='album'?'a'+aid:page==='cald'?'c'+cfid:'',upLine=()=>upAt===upHere()?upMsg:'',upSay=t=>{upMsg=t;document.querySelectorAll('.upm').forEach(m=>m.textContent=upLine())};
 async function vStill(file){const u=URL.createObjectURL(file),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
  const ev=(n,ms)=>new Promise((ok,ko)=>{const t=setTimeout(()=>ko(new Error('unreadable')),ms);v.addEventListener(n,()=>{clearTimeout(t);ok()},{once:true});v.addEventListener('error',()=>{clearTimeout(t);ko(new Error('unreadable'))},{once:true})});
  try{const l=ev('loadeddata',20000);v.src=u;v.load();await l;const d=isFinite(v.duration)?v.duration:0,sk=ev('seeked',15000);v.currentTime=Math.min(1,d/3||.1);await sk;
@@ -2492,27 +2492,30 @@ async function vLight(file,d,on){if(file.size<12e6)return file;
  catch(e){if(file.size<=VMAX)return file;throw new Error(e.message==='long'?'long':'big')}}
 async function storeVid(b){const t=b.type||'video/mp4';if(sb&&UID){const path=UID+'/'+uid()+(/webm/.test(t)?'.webm':/quicktime/.test(t)?'.mov':'.mp4');const {error}=await sb.storage.from('photos').upload(path,b,{contentType:t});if(error)throw error;return {sb:path,t,s:b.size}}
  const id=uid();await idbDo('readwrite',st=>st.put(b,id));return {local:id,t,s:b.size}}
-async function addPhotos(files){const a0=A();if(!a0||!files.length)return;if(upBusy){toast('Wait for the first ones to finish',null);return}const id=a0.id;let ok=0,nv=0;const why=[];upBusy=1;let lock=null;
+function addPhotos(files){const a=A();if(a)return mediaIn(files,'a'+a.id,ph=>{const x=S.albums.find(z=>z.id===a.id);if(!x)return false;x.photos.push(ph);return true})}
+function calPhotos(files){const fid=cfid;if(!fid)return;close();return mediaIn(files,'c'+fid,ph=>{if(!CF(fid))return false;S.cal.items.push({id:uid(),folder:fid,type:'photo',photo:ph,date:TODAY(),upd:Date.now()});return true})}
+/* photos and videos, one after the other, for albums and Calderone folders. put() files each one and says no if its place is gone */
+async function mediaIn(files,at,put){if(!files.length)return;if(upBusy){toast('Wait for the first ones to finish',null);return}upAt=at;let ok=0,nv=0;const why=[];upBusy=1;let lock=null;
  try{if(navigator.wakeLock&&files.some(f=>/^video/.test(f.type)))lock=await navigator.wakeLock.request('screen')}catch(e){}
  for(let i=0;i<files.length;i++){const f=files[i],n=files.length>1?` ${i+1} of ${files.length}`:'',film=/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm)$/i.test(f.name);
   try{let ph;if(film){upSay(`Reading video${n}…`);const {d,still}=await vStill(f),b=await vLight(f,d,x=>upSay(`Making video${n} lighter… ${Math.round(x*100)}%. Keep Cherry open.`));upSay(`Saving video${n} (${vMB(b.size)})… Keep Cherry open.`);const v=await storeVid(b);ph=await storeBlob(still);ph.v={...v,d:Math.round(d)}}
    else{upSay(`Saving${n}…`);ph=await storeBlob(await shrink(f,1600,.85))}
-   const a=S.albums.find(x=>x.id===id);if(!a)break;a.photos.push(ph);ok++;if(film)nv++;save();if(page==='album'&&aid===id)render()}
+   if(!put(ph)){vBin([ph]);break}ok++;if(film)nv++;save();if(upHere()===at&&!$('sheet').classList.contains('open'))render()}
   catch(e){why.push(film?(e.message==='long'?'one video is too long, try under 10 minutes':e.message==='big'?'one video is over 50 MB and this phone could not make it lighter: trim it first':e.message==='unreadable'?'this phone could not read one of the videos':'one video could not be uploaded, check your connection'):'one photo could not be saved, try JPG or PNG')}}
  upBusy=0;try{lock&&lock.release()}catch(e){}const np=ok-nv,done=[np?`${np} photo${np===1?'':'s'}`:'',nv?`${nv} video${nv===1?'':'s'}`:''].filter(Boolean).join(' and ');
- const msg=(done?done+' saved. ':'')+(why.length?'Not saved: '+[...new Set(why)].join('; ')+'.':'');upSay(msg.trim());if(page!=='album'||aid!==id)toast(msg.trim(),null);setTimeout(()=>{if(!upBusy&&!why.length)upSay('')},6000)}
+ const msg=(done?done+' saved. ':'')+(why.length?'Not saved: '+[...new Set(why)].join('; ')+'.':'');upSay(msg.trim());if(upHere()!==at||at[0]==='c')toast(msg.trim(),null);setTimeout(()=>{if(!upBusy&&!why.length)upSay('')},6000)}
 async function vPlay(p){const el=$('vplay');if(!el)return;const fail=()=>{const m=$('vmsg');if(m)m.textContent=navigator.onLine===false?'You need internet to watch this video.':'This video could not be opened here.'};
  try{let u;if(p.v.local){const b=await idbDo('readonly',st=>st.get(p.v.local));if(!b)throw 0;u=URL.createObjectURL(b)}else{const {data,error}=await sb.storage.from('photos').createSignedUrl(p.v.sb,7200);if(error)throw error;u=data.signedUrl}
   if($('vplay')!==el)return;el.addEventListener('error',fail,{once:true});el.src=u}catch(e){fail()}}
 /* a deleted video frees its space a minute later, so Undo still works */
-function vBin(ps){const x=ps.filter(p=>p&&p.v).map(p=>({k:p.v.sb||p.v.local,sb:!!p.v.sb,at:Date.now()}));if(!x.length)return;S.vbin=[...(S.vbin||[]),...x];setTimeout(vPurge,65000)}
+function vBin(ps){const x=ps.filter(p=>p&&p.v).map(p=>({k:p.v.sb||p.v.local,sb:!!p.v.sb,at:Date.now()}));if(!x.length)return;S.vbin=[...(S.vbin||[]).filter(o=>!x.some(n=>n.k===o.k)),...x];setTimeout(vPurge,65000)}
 async function vPurge(){if(!(S.vbin||[]).length||navigator.onLine===false)return;const live=vAll(),old=S.vbin.filter(x=>Date.now()-x.at>6e4);if(!old.length)return;const gone=[];
  for(const x of old){if(live.has(x.k)){gone.push(x.k);continue}try{if(x.sb){if(!sb||!UID)continue;const {error}=await sb.storage.from('photos').remove([x.k]);if(error)continue}else await idbDo('readwrite',st=>st.delete(x.k));gone.push(x.k)}catch(e){}}
  if(gone.length){S.vbin=(S.vbin||[]).filter(x=>!gone.includes(x.k));save()}}
 setTimeout(vPurge,90000);
 async function delPhoto(a,p){a.photos=a.photos.filter(x=>x!==p);save();
  try{if(p.sb&&sb)await sb.storage.from('photos').remove([p.sb]);else if(p.local)await idbDo('readwrite',st=>st.delete(p.id));else if(p.a&&ASSETS)await ASSETS.delete(p.a)}catch(e){}}
-function viewer(p){const a=A();sheet(`<div class="viewer">${p.v?'<video id="vplay" controls playsinline preload="metadata"></video><p class="muted" id="vmsg" aria-live="polite"></p>':pimg(p)}</div><p class="muted">Added ${nice(p.at||TODAY())} · ${esc(a.name)}${p.v?` · ${vLen(p.v.d)} · ${vMB(p.v.s)}`:''}</p><div class="btns"><button class="go danger" data-delph="${p.id}">Delete ${p.v?'video':'photo'}</button><button class="go ghost" data-act="close">Close</button></div>`);hydrate();if(p.v)vPlay(p)}
+function viewer(p){const a=A();sheet(`<div class="viewer">${p.v?vBox:pimg(p)}</div><p class="muted">Added ${nice(p.at||TODAY())} · ${esc(a.name)}${p.v?` · ${vLen(p.v.d)} · ${vMB(p.v.s)}`:''}</p><div class="btns"><button class="go danger" data-delph="${p.id}">Delete ${p.v?'video':'photo'}</button><button class="go ghost" data-act="close">Close</button></div>`);hydrate();if(p.v)vPlay(p)}
 function dupName(arr,v,self,f,what){const k=v.trim().toLowerCase(),hit=arr.find(x=>x!==self&&String(x.name||'').trim().toLowerCase()===k);if(!hit)return false;
  let m=f.querySelector('.amsg');if(!m){m=document.createElement('p');m.className='amsg';f.querySelector('button.go,button[type=submit]')?.before(m)}m.textContent=`You already have ${what} called "${hit.name}". Choose another name.`;const i=f.querySelector('input[name=name],input:not([type=hidden])');i&&(i.focus(),i.select&&i.select());return true}
 function nameSheet(title,val,act,extra){sheet(`<h2>${title}</h2><form id="nf" style="display:grid;gap:10px" data-act="${act}"><input class="field" name="name" required value="${esc(val||'')}" placeholder="Style, Pilates, Outfits…"><button class="go">Save</button>${extra||''}<button type="button" class="go ghost" data-act="close">Cancel</button></form>`)}
